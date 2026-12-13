@@ -1,0 +1,40 @@
+name: Headless baseline
+
+on:
+  push:
+    branches:
+      - main
+      - chore/codespaces-baseline
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux-headless:
+    name: Linux headless build and ROM-free checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes build-essential cmake ninja-build
+
+      - name: Configure without SDL frontend
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DZAMN_BUILD_SDL=OFF
+
+      - name: Build all headless targets
+        run: cmake --build build --parallel 2
+
+      - name: Run ROM-free tests
+        run: |
+          ./build/zamn_test_video
+          ./build/zamn_test_registers
+          ./build/zamn_test_scale
+          ./build/zamn_test_smooth
+          ./build/zamn_test_twinstick
