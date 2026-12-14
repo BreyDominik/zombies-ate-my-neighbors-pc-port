@@ -1,0 +1,35 @@
+# Four-player camera follow and group-bounds audit
+
+## Legacy camera behavior
+
+The native `camera_follow_target()` at `$80:A93F` is explicitly two-player:
+
+- If both `W_PLAYER_A_RECORD` and `W_PLAYER_B_RECORD` are nonzero, it computes their midpoint independently on X and Y.
+- If only A exists, it follows A.
+- If only B exists, it follows B.
+- If neither exists, or the camera-held flag is set, it does not produce a target.
+
+The midpoint calculation preserves the original 16-bit SNES arithmetic, including its wrap behavior. The camera then moves one pixel per call toward the target and streams map strips when crossing tile boundaries. The tilemap is a 64x32 toroidal structure rendered as two 32x32 screens.
+
+A four-player camera cannot be implemented by changing the two record pointers to a four-entry loop alone. It must preserve camera-held behavior, map bounds, one-pixel smoothing, tilemap strip allocation, VRAM queue behavior and the original P1/P2 path.
+
+## New camera group bounds module
+
+`camera_group.*` is a pure geometry helper for the future Four Survivors Camera Manager. It computes the active players' axis-aligned bounding box, span and integer midpoint. It accepts only correctly indexed logical PlayerIds and ignores inactive or misindexed entries.
+
+The caller must normalize all coordinates into one consistent world-space coordinate system before calling it. The helper does not unwrap 16-bit coordinates across map seams, clamp to map bounds, calculate a viewport fit metric, select Shared/Split mode, choose split-screen layouts or read/write camera state.
+
+Seven ROM-free tests cover two-player and four-player bounds, inactive/misindexed filtering, negative midpoint rounding, extreme signed coordinates, empty groups and a single player.
+
+## Integration requirements
+
+1. Obtain world positions from actual PlayerRuntime bindings, not from PlayerId-derived handles.
+2. Normalize map coordinates and handle wrap/map-boundary semantics before calculating group bounds.
+3. Feed the bounds to the existing Shared/Split mode controller using calibrated viewport dimensions and fit thresholds.
+4. In Shared mode, follow a group target while preserving the existing camera smoothing and tilemap streaming pipeline.
+5. In Split mode, implement and validate layouts separately; no four-quadrant or horizontal/vertical layout is assumed here.
+6. Preserve the legacy camera path for original one- and two-player sessions.
+
+## Validation status
+
+Static source audit and isolated geometry tests only. No camera-follow routine, scroll pipeline, map boundary behavior, split-screen layout or gameplay camera was modified.
