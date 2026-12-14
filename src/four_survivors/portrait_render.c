@@ -2,13 +2,6 @@
 
 #include <stddef.h>
 
-static bool portrait_destination_fits_legacy_copy_region(uint16_t offset) {
-  const uint32_t end = (uint32_t)offset +
-      (uint32_t)(PORTRAIT_ROWS - 1) * PORTRAIT_MAP_ROW +
-      PORTRAIT_ROW_BYTES;
-  return end <= 0x0400u;
-}
-
 static bool portrait_destinations_overlap(
     const FourSurvivorsPortraitPlan *plan) {
   for (size_t i = 0; i < PLAYER_MANAGER_CAPACITY; ++i) {
@@ -39,9 +32,8 @@ static bool portrait_plan_valid(const FourSurvivorsPortraitPlan *plan) {
         (plan->portrait_visible[i] && !plan->joined[i]))
       return false;
     if (plan->portrait_visible[i] &&
-        (!portrait_copy_at_supported(plan->portrait_x[i],
-                                     plan->tilemap_offset[i]) ||
-         !portrait_destination_fits_legacy_map(plan->tilemap_offset[i])))
+        !portrait_copy_at_supported(plan->portrait_x[i],
+                                    plan->tilemap_offset[i]))
       return false;
   }
   return !portrait_destinations_overlap(plan);
