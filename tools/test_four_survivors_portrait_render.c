@@ -210,6 +210,6 @@ int main(void) {
   test_nonempty_output_handles_are_not_overwritten();
   test_overlapping_and_wrapping_destinations_are_rejected();
   test_null_inputs_fail_closed();
-  puts("Four Survivors portrait render integration: 6/6 tests passed");
+  puts("Four Survivors portrait render integration: 7/7 tests passed");
   return 0;
 }
