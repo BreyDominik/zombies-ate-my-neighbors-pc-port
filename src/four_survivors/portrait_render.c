@@ -15,6 +15,30 @@ static bool portrait_map_regions_overlap(uint16_t a, uint16_t b) {
   return false;
 }
 
+static bool portrait_destinations_overlap(
+    const FourSurvivorsPortraitPlan *plan) {
+  for (size_t i = 0; i < PLAYER_MANAGER_CAPACITY; ++i) {
+    if (!plan->portrait_visible[i]) continue;
+    for (size_t j = i + 1u; j < PLAYER_MANAGER_CAPACITY; ++j) {
+      if (!plan->portrait_visible[j]) continue;
+      for (size_t row_i = 0; row_i < PORTRAIT_ROWS; ++row_i) {
+        const uint32_t start_i =
+            (uint32_t)PORTRAIT_MAP_AT + plan->tilemap_offset[i] +
+            (uint32_t)row_i * PORTRAIT_MAP_ROW;
+        const uint32_t end_i = start_i + PORTRAIT_ROW_BYTES;
+        for (size_t row_j = 0; row_j < PORTRAIT_ROWS; ++row_j) {
+          const uint32_t start_j =
+              (uint32_t)PORTRAIT_MAP_AT + plan->tilemap_offset[j] +
+              (uint32_t)row_j * PORTRAIT_MAP_ROW;
+          const uint32_t end_j = start_j + PORTRAIT_ROW_BYTES;
+          if (start_i < end_j && start_j < end_i) return true;
+        }
+      }
+    }
+  }
+  return false;
+}
+
 static bool portrait_plan_valid(const FourSurvivorsPortraitPlan *plan) {
   for (size_t i = 0; i < PLAYER_MANAGER_CAPACITY; ++i) {
     if ((plan->ready[i] && !plan->joined[i]) ||
@@ -31,7 +55,7 @@ static bool portrait_plan_valid(const FourSurvivorsPortraitPlan *plan) {
         return false;
     }
   }
-  return true;
+  return !portrait_destinations_overlap(plan);
 }
 
 FourSurvivorsPortraitRenderResult four_survivors_portrait_render_apply(
