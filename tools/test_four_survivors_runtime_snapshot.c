@@ -67,6 +67,44 @@ static bool resolves_actual_actor_handles_and_positions(void) {
   return true;
 }
 
+static bool snapshots_all_four_players_with_eight_distinct_actor_records(void) {
+  FourSurvivorsSession session;
+  PlayerRuntimeRegistry registry;
+  FourSurvivorsRuntimeSnapshot snapshot;
+  Wram w;
+  memset(&w, 0, sizeof w);
+  four_survivors_session_init(&session);
+  player_runtime_registry_init(&registry);
+  const PlayerId ids[] = {
+      PLAYER_ID_P1, PLAYER_ID_P2, PLAYER_ID_P3, PLAYER_ID_P4};
+  const int slots[] = {0, 2, 4, 6};
+  const uint16_t pages[] = {0x2000, 0x2080, 0x2100, 0x2180};
+  const uint16_t actors[] = {
+      0x185e, 0x1886, 0x18ae, 0x18d6};
+  const uint16_t weapons[] = {
+      0x1872, 0x189a, 0x18c2, 0x18ea};
+  for (size_t i = 0; i < PLAYER_MANAGER_CAPACITY; ++i) {
+    CHECK(add_player(&session, ids[i], 10, true));
+    CHECK(bind_player(&registry, ids[i], slots[i], pages[i],
+                      actors[i], weapons[i]));
+    set_actor(&w, actors[i], ACTOR_ACTIVE | ACTOR_DRAW,
+              (uint16_t)(100 + i * 100), (uint16_t)(200 + i * 100));
+  }
+  CHECK(four_survivors_runtime_snapshot_build(&session, &registry, &w,
+                                               &snapshot));
+  CHECK(snapshot.registered_count == 4 && snapshot.active_count == 4);
+  CHECK(snapshot.bound_count == 4 && snapshot.position_count == 4);
+  CHECK(snapshot.targetable_count == 4);
+  for (size_t i = 0; i < PLAYER_MANAGER_CAPACITY; ++i) {
+    CHECK(snapshot.players[i].runtime_bound);
+    CHECK(snapshot.players[i].actor_record == actors[i]);
+    CHECK(snapshot.players[i].weapon_record == weapons[i]);
+    CHECK(snapshot.players[i].position_valid &&
+          snapshot.players[i].targetable);
+  }
+  return true;
+}
+
 static bool ignores_unregistered_ready_and_unbound_players(void) {
   FourSurvivorsSession session;
   PlayerRuntimeRegistry registry;
@@ -152,6 +190,7 @@ static bool rejects_null_inputs(void) {
 int main(void) {
   const struct { const char *name; bool (*run)(void); } tests[] = {
       {"resolves_actual_actor_handles_and_positions", resolves_actual_actor_handles_and_positions},
+      {"snapshots_all_four_players_with_eight_distinct_actor_records", snapshots_all_four_players_with_eight_distinct_actor_records},
       {"ignores_unregistered_ready_and_unbound_players", ignores_unregistered_ready_and_unbound_players},
       {"health_zero_and_missing_actor_flags_remove_targetability", health_zero_and_missing_actor_flags_remove_targetability},
       {"screen_space_actor_is_not_a_world_position", screen_space_actor_is_not_a_world_position},
