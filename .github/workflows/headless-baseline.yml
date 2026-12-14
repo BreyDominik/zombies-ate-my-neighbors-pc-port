@@ -34,6 +34,7 @@ jobs:
       - name: Run ROM-free tests
         run: |
           ./build/zamn_test_four_survivors
+          ./build/zamn_test_four_survivors_state
           ./build/zamn_test_video
           ./build/zamn_test_registers
           ./build/zamn_test_scale
