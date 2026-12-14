@@ -37,7 +37,7 @@ All calls are synchronous. The owner must serialize access; this module introduc
 
 ## Tests
 
-The seven tests cover coordinated initialization, active-state input gating, teardown of input bindings/state/selection/action requests, per-frame selection expiry, normalized action dispatch and lifecycle reset, four-player independence, and invalid arguments. The headless CI builds the module with warnings as errors and runs the suite without ROM or SDL.
+The eight tests cover coordinated initialization, active-state input gating, teardown of input bindings/state/selection/action requests, per-frame selection expiry, normalized action dispatch and lifecycle reset, gamepad-disconnect cleanup/recovery, four-player independence, and invalid arguments. The headless CI builds the module with warnings as errors and runs the suite without ROM or SDL.
 
 ## Integration status
 
