@@ -112,7 +112,7 @@ static bool session_frame_ages_selection_requests(void) {
   CHECK(selection_cycle_request(&session.selection_cycle, PLAYER_ID_P4,
                                 SELECTION_CYCLE_ITEM, -1) ==
         SELECTION_CYCLE_OK);
-  for (int frame = 0; frame < SELECTION_CYCLE_TTL_FRAMES - 1; ++frame)
+  for (unsigned int frame = 0; frame < SELECTION_CYCLE_TTL_FRAMES - 1u; ++frame)
     CHECK(four_survivors_session_begin_frame(&session) ==
           FOUR_SURVIVORS_SESSION_OK);
   CHECK(selection_cycle_pending(&session.selection_cycle, PLAYER_ID_P4,
