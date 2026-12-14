@@ -102,7 +102,7 @@ SelectionCycleResult selection_cycle_restore(
     for (channel = 0; channel < SELECTION_CYCLE_CHANNEL_COUNT; ++channel) {
       if (steps[player][channel] < -SELECTION_CYCLE_MAX_PENDING ||
           steps[player][channel] > SELECTION_CYCLE_MAX_PENDING)
-        return SELECTION_CYCLE_ERROR_INVALID_DIRECTION;
+        return SELECTION_CYCLE_ERROR_INVALID_SNAPSHOT;
     }
   }
 
