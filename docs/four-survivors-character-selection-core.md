@@ -6,7 +6,7 @@ This module stores one opaque character ID per logical PlayerId (P1–P4). It is
 
 ## Catalog contract
 
-The caller supplies a catalog of character IDs that have already been validated against the actual game assets. The module deliberately does not hardcode a character count, character IDs, portrait indices or sprite mappings.
+The caller supplies a catalog of character IDs validated against the game's character/portrait path. The lobby audit has now established that the original two-player portrait routine accepts character IDs 0 and 2 (`portrait_copy_supported()` accepts doubled X values 0 and 4). The module remains catalog-driven rather than hardcoding these IDs, because gameplay sprite/metasprite mappings and the final four-player duplicate-selection policy still need integration validation.
 
 The catalog storage is borrowed, immutable for the lifetime of the selection object, and must outlive it. Initialization rejects a missing/empty catalog and duplicate IDs in the catalog.
 
@@ -33,4 +33,4 @@ Failed updates are atomic: an unknown or conflicting character leaves the previo
 
 ## Tests
 
-Seven ROM-free tests cover independent P1–P4 selections, configurable duplicate policy, same-player reselection, rejection of unknown IDs without mutation, per-player clearing, invalid catalogs and invalid arguments. The target is included in the headless CI workflow.
+Eight ROM-free tests cover independent P1–P4 selections, configurable duplicate policy, same-player reselection, rejection of unknown IDs without mutation, per-player clearing, invalid catalogs, invalid arguments and assigning the two original portrait IDs (0 and 2) across four players when duplicates are enabled. The target is included in the headless CI workflow.
