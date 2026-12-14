@@ -19,6 +19,8 @@ These are logical actions, not SDL button constants, keyboard keys or SNES port 
 
 - The dispatcher keeps the previous action mask independently for P1–P4.
 - Only newly pressed bits are reported in pressed_actions; a held action does not generate repeated presses.
+- Newly pressed bits accumulate in a per-player frame mask until begin_frame resets it, so a second sample publication in the same frame cannot erase an earlier edge.
+- The session exposes the per-frame pressed mask to a future native player-frame consumer.
 - A rising CYCLE_WEAPON bit adds one forward weapon-cycle request for that PlayerId.
 - A rising CYCLE_ITEM bit adds one forward item-cycle request for that PlayerId.
 - FIRE and USE_ITEM remain semantic edge bits for the future native player-frame consumer; this module does not execute combat or item-use behavior.
@@ -35,4 +37,4 @@ Session input publication dispatches these actions after the normalized sample i
 
 ## Tests
 
-Six ROM-free tests cover per-player routing, held-button suppression, release/repress edges, simultaneous semantic actions, per-player reset and invalid arguments. Session tests also verify dispatch through normalized input publication and lifecycle cleanup.
+Seven ROM-free tests cover per-player routing, held-button suppression, release/repress edges, simultaneous semantic actions, per-player reset, frame-scoped edge retention/reset and invalid arguments. Session tests also verify dispatch through normalized input publication and lifecycle cleanup.
