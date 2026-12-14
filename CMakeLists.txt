@@ -871,6 +871,16 @@ add_executable(zamn_test_four_survivors_camera_manager
 target_link_libraries(zamn_test_four_survivors_camera_manager
   PRIVATE zamn_four_survivors_camera_manager)
 
+add_library(zamn_four_survivors_camera_layout STATIC
+  src/four_survivors/camera_layout.c)
+target_include_directories(zamn_four_survivors_camera_layout
+  PUBLIC src/four_survivors)
+
+add_executable(zamn_test_four_survivors_camera_layout
+  tools/test_four_survivors_camera_layout.c)
+target_link_libraries(zamn_test_four_survivors_camera_layout
+  PRIVATE zamn_four_survivors_camera_layout)
+
 add_library(zamn_four_survivors_hud_snapshot STATIC
   src/four_survivors/hud_snapshot.c)
 target_include_directories(zamn_four_survivors_hud_snapshot
