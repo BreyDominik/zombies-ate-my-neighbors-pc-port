@@ -9,6 +9,34 @@ static bool scheduler_slot_valid(int slot) {
   return slot >= 0 && slot < THREAD_SPAWN_LOW_SLOTS * 2 && (slot & 1) == 0;
 }
 
+
+static bool actor_list_valid(const Wram *wram) {
+  bool seen[ACTOR_SLOT_COUNT] = {false};
+  uint16_t record = wram_r16(wram, W_ACTOR_LIST_HEAD);
+  size_t visited = 0u;
+  while (record != 0u) {
+    if (record < W_ACTOR_SLOTS || record > ACTOR_SLOT_LAST ||
+        (record - W_ACTOR_SLOTS) % ACTOR_SLOT_STRIDE != 0 ||
+        visited >= ACTOR_SLOT_COUNT)
+      return false;
+    const size_t index = (record - W_ACTOR_SLOTS) / ACTOR_SLOT_STRIDE;
+    if (seen[index] ||
+        (wram_r16(wram, (uint32_t)record + ACTOR_FLAGS) & ACTOR_ACTIVE) == 0)
+      return false;
+    seen[index] = true;
+    record = wram_r16(wram, (uint32_t)record + ACTOR_NEXT);
+    ++visited;
+  }
+  for (size_t i = 0; i < ACTOR_SLOT_COUNT; ++i) {
+    const uint16_t at =
+        (uint16_t)(W_ACTOR_SLOTS + i * ACTOR_SLOT_STRIDE);
+    const bool active =
+        (wram_r16(wram, (uint32_t)at + ACTOR_FLAGS) & ACTOR_ACTIVE) != 0;
+    if (active != seen[i]) return false;
+  }
+  return true;
+}
+
 static bool record_is_active(const Wram *wram, uint16_t record) {
   return (wram_r16(wram, (uint32_t)record + ACTOR_FLAGS) & ACTOR_ACTIVE) != 0;
 }
@@ -52,6 +80,8 @@ PlayerRuntimeActorAllocatorResult player_runtime_allocate_actor_pair(
     return PLAYER_RUNTIME_ACTOR_ALLOCATOR_ERROR_THREAD_NOT_LIVE;
   if (wram_r16(wram, W_SCHED_CUR_TASK) != (uint16_t)scheduler_slot)
     return PLAYER_RUNTIME_ACTOR_ALLOCATOR_ERROR_NOT_CURRENT_THREAD;
+  if (!actor_list_valid(wram))
+    return PLAYER_RUNTIME_ACTOR_ALLOCATOR_ERROR_CORRUPT_ACTOR_LIST;
 
   const uint16_t owner = (uint16_t)scheduler_slot;
   const uint16_t original_list_head = wram_r16(wram, W_ACTOR_LIST_HEAD);
