@@ -233,7 +233,7 @@ static void test_null_inputs_fail_closed(void) {
 int main(void) {
   test_lobby_plan_renders_original_portraits_for_four_slots();
   test_invalid_plan_fails_before_allocating_frames();
-  test_third_visible_portrait_exceeds_legacy_dma_capacity();
+  test_third_visible_portrait_exceeds_legacy_copy_region();
   test_overlapping_portrait_destinations_fail_before_allocation();
   test_invalid_slot_visibility_and_readiness_fail_closed();
   test_nonempty_output_handles_are_not_overwritten();
