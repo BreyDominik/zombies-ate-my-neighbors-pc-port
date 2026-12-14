@@ -23,6 +23,7 @@ The snapshot is read-only. It does not allocate actors, mutate WRAM, create thre
 
 - `player_target_select_from_runtime()` passes active/alive/targetable state and actual world coordinates into the Manhattan target selector.
 - `camera_group_bounds_from_runtime()` passes camera-eligible positions into the four-player bounding-box helper.
+- `player_spawn_plan_from_runtime()` converts a caller-selected mask of already-positioned players into fixed occupants, then plans P3/P4 candidates without moving them.
 
 This closes the data path from actual actor records to policy decisions without changing the legacy AI or camera loop. The game still needs a runtime coordinator to call these adapters at the correct points in each frame.
 
@@ -30,7 +31,7 @@ This closes the data path from actual actor records to policy decisions without 
 
 Runtime snapshot: five synthetic-WRAM tests cover actual handle resolution, unregistered/READY/unbound players, zero health, actor flags, screen-space exclusion and invalid arguments.
 
-Runtime policy adapters: four tests cover selecting a target from real actor-record positions, deriving camera bounds from all eligible players, excluding dead/undrawn actors from the appropriate policy, and null snapshots.
+Runtime policy adapters: five tests cover selecting a target from real actor-record positions, deriving camera bounds from all eligible players, excluding dead/undrawn actors from the appropriate policy, runtime-position-aware supplemental spawn planning, and null snapshots.
 
 ## Remaining runtime work
 
