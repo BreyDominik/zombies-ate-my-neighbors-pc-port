@@ -28,3 +28,12 @@ The operation requires the current scheduler task to be a live slot and validate
 ## Tests
 
 Five synthetic tests cover portrait data copied from a synthetic ROM into a caller-selected map offset, rejection of invalid copy requests without mutation, successful four-frame allocation, rollback when only three actor slots remain, and rejection of an invalid thread or corrupt actor list. These tests validate the new helper contracts, not the actual visual layout in the game.
+
+
+## Lobby-to-portrait render plan
+
+`portrait_plan.*` bridges the ROM-independent four-player lobby state to the frontend rendering primitives. For each joined player it reads the selected original portrait ID and maps ID 0 to the native copy selector 0, and ID 2 to selector 4. It carries caller-supplied tilemap offsets and four frame positions without inventing a layout. Unjoined slots retain their frame position but request no portrait copy.
+
+The plan builder is read-only and transactional: it validates all offsets and all joined-player selections into a temporary result, then publishes the plan only after every slot is valid. The caller can use the resulting plan with `portrait_copy_at()` and `portrait_sprites_begin_four()`. It does not copy ROM data, allocate actor records, or choose screen/tilemap coordinates.
+
+Five ROM-free tests cover original-ID mapping across P1–P4, unjoined slots, joined-but-unselected rejection, odd-offset rejection and invalid/uninitialized inputs.
