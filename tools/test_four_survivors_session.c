@@ -142,6 +142,49 @@ static bool four_logical_players_remain_independent(void) {
   return true;
 }
 
+
+static bool queued_cycles_apply_to_each_active_inventory(void) {
+  FourSurvivorsSession session;
+  PlayerInputSample p1 = {0}, p4 = {0};
+  four_survivors_session_init(&session);
+  for (int id = 0; id < (int)PLAYER_MANAGER_CAPACITY; ++id) {
+    CHECK(four_survivors_session_register_player(&session, (PlayerId)id, 0u,
+                                                 2u, 10u) ==
+          FOUR_SURVIVORS_SESSION_OK);
+    CHECK(four_survivors_session_activate_player(&session, (PlayerId)id) ==
+          FOUR_SURVIVORS_SESSION_OK);
+  }
+  CHECK(player_gameplay_add_weapon(&session.gameplay, PLAYER_ID_P1, 1u, 1u) ==
+        PLAYER_GAMEPLAY_OK);
+  CHECK(player_gameplay_add_weapon(&session.gameplay, PLAYER_ID_P1, 4u, 1u) ==
+        PLAYER_GAMEPLAY_OK);
+  CHECK(player_gameplay_add_weapon(&session.gameplay, PLAYER_ID_P4, 7u, 1u) ==
+        PLAYER_GAMEPLAY_OK);
+  CHECK(four_survivors_session_assign_gamepad(&session, PLAYER_ID_P1, 11) ==
+        FOUR_SURVIVORS_SESSION_OK);
+  CHECK(four_survivors_session_assign_gamepad(&session, PLAYER_ID_P4, 44) ==
+        FOUR_SURVIVORS_SESSION_OK);
+  CHECK(four_survivors_session_begin_frame(&session) ==
+        FOUR_SURVIVORS_SESSION_OK);
+  p1.valid = true;
+  p1.actions = PLAYER_ACTION_CYCLE_WEAPON;
+  p4.valid = true;
+  p4.actions = PLAYER_ACTION_CYCLE_WEAPON;
+  CHECK(four_survivors_session_publish_input(&session, PLAYER_ID_P1, &p1) ==
+        FOUR_SURVIVORS_SESSION_OK);
+  CHECK(four_survivors_session_publish_input(&session, PLAYER_ID_P4, &p4) ==
+        FOUR_SURVIVORS_SESSION_OK);
+  CHECK(four_survivors_session_apply_selection_cycles(&session) ==
+        FOUR_SURVIVORS_SESSION_OK);
+  CHECK(four_survivors_session_get_gameplay(&session, PLAYER_ID_P1)->selected_weapon == 1u);
+  CHECK(four_survivors_session_get_gameplay(&session, PLAYER_ID_P4)->selected_weapon == 7u);
+  CHECK(selection_cycle_pending(&session.selection_cycle, PLAYER_ID_P1,
+                                SELECTION_CYCLE_WEAPON) == 0);
+  CHECK(selection_cycle_pending(&session.selection_cycle, PLAYER_ID_P4,
+                                SELECTION_CYCLE_WEAPON) == 0);
+  return true;
+}
+
 static bool invalid_arguments_are_rejected(void) {
   FourSurvivorsSession session;
   four_survivors_session_init(&session);
@@ -247,6 +290,7 @@ int main(void) {
       {"four_logical_players_remain_independent", four_logical_players_remain_independent},
       {"session_frame_ages_selection_requests", session_frame_ages_selection_requests},
       {"invalid_arguments_are_rejected", invalid_arguments_are_rejected},
+      {"queued_cycles_apply_to_each_active_inventory", queued_cycles_apply_to_each_active_inventory},
       {"published_actions_dispatch_once_and_reset_on_deactivate", published_actions_dispatch_once_and_reset_on_deactivate},
       {"gamepad_disconnect_clears_action_edges_and_pending_cycles", gamepad_disconnect_clears_action_edges_and_pending_cycles},
   };
