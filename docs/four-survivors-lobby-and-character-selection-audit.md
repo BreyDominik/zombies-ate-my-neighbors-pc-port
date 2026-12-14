@@ -39,7 +39,7 @@ W_PLAYERS_CHARACTERS is at WRAM 0x1e84. players_screen_swap() reads the two word
 
 menus_portraits_first() and menus_portraits_second() each read exactly one of those two words, double the character index, and call the portrait-copy routine with screen side 0 or 2. There is no third or fourth character slot in this flow.
 
-The native `portrait_copy_supported(x, y)` guard accepts only doubled character indices `x = 0` or `x = 4`, with portrait screen sides `y = 0` or `y = 2`. Since `portrait_ask()` doubles the selected character ID before the copy call, the two IDs accepted by this portrait path are 0 and 2. Four Survivors now has a ROM-independent selection-state helper exposing exactly those two portrait IDs, with duplicate policy supplied explicitly by its caller. This does not establish a complete playable-character roster, gameplay metasprite mapping or in-level animation compatibility.
+The native `portrait_copy_supported(x, y)` guard accepts only doubled character indices `x = 0` or `x = 4`, with portrait screen sides `y = 0` or `y = 2`. Since `portrait_ask()` doubles the selected character ID before the copy call, the two IDs accepted by this portrait path are 0 and 2. `portrait_sprites_begin()` also allocates exactly two display records, and `portrait_copy()` obtains the destination map offset from the two-entry `PORTRAIT_PLACES` table. Four Survivors has a ROM-independent selection-state helper exposing the two verified portrait IDs, with duplicate policy supplied explicitly by its caller. The existing renderer therefore does not support P3/P4 portrait positions; a separate four-position lobby renderer/layout is required.
 
 ## 3. WRAM lifetime alias: character choices become score-side ownership
 
@@ -51,7 +51,7 @@ This is a phase/lifetime reuse, not proof of simultaneous storage:
 - The score system later uses the same two words as side IDs. score_slot() searches the pair for side 0 or side 2 and returns score slot 0 or 2.
 - score_add() drops an award when the collision side matches neither of those two entries.
 
-The current code therefore has no four-entry score ownership table and no evidence that side IDs 4 and 6 are valid. Reusing the two menu words as a four-player character array would overwrite or conflict with the later score-side contract unless the lifecycle and storage are redesigned.
+The current code therefore has no four-entry score ownership table and no evidence that side IDs 4 and 6 are valid. Reusing the two menu words as a four-player character array would overwrite or conflict with the later score-side contract. Four Survivors must keep logical PlayerId (P1–P4), selected portrait character ID (0 or 2), and runtime/score ownership identity as separate concepts. Duplicate portrait choices may be permitted by the selection store, but they must never collapse two logical players into the same score or collision owner.
 
 ## 4. Game-start handoff
 
@@ -69,15 +69,17 @@ Consequently, expanding only the lobby or portrait drawing would create a false 
 A future Four Survivors lobby should be native and separate from the original two-player menu path. It needs:
 
 1. Four independent join states and four independent input sources, without extending MOVIE_PORTS or routing P3/P4 into SNES ports 3/4.
-2. A character-selection model whose IDs are validated against actual ROM-backed character/portrait data. Do not assume the character count or duplicate-selection policy.
-3. A distinct four-player side/ownership identity model for collision attribution, score, HUD and rescue accounting. Do not invent legacy side values 4/6.
-4. A four-player level-start contract. The original level record only contains two coordinate pairs, so supplemental players require a native spawn planner and validated safe candidate positions.
-5. An explicit lifetime boundary between pre-game character selection and in-game score/side ownership. Do not treat 0x1e84 as a four-entry array merely because it held two character IDs before gameplay.
-6. A compatibility adapter that leaves the original two-player menu, movie/replay and level-start behavior unchanged.
+2. A separate four-position portrait renderer/layout. The original `portrait_copy_supported()` and `portrait_sprites_begin()` path supports only two screen positions; do not index the original two-entry destination table for P3/P4.
+3. A character-selection model that keeps selected portrait IDs separate from logical player and gameplay ownership identities. The verified portrait choices are 0 and 2; duplicate-selection policy remains explicit.
+4. A distinct four-player side/ownership identity model for collision attribution, score, HUD and rescue accounting. Do not invent legacy side values 4/6.
+5. A four-player level-start contract. The original level record only contains two coordinate pairs, so supplemental players require a native spawn planner and validated safe candidate positions.
+6. An explicit lifetime boundary between pre-game portrait selection and in-game score/side ownership. Do not treat 0x1e84 as a four-entry array merely because it held two character IDs before gameplay.
+7. A compatibility adapter that leaves the original two-player menu, movie/replay and level-start behavior unchanged.
 
 ## 6. Validation still required
 
-- Extract the portrait/character lookup tables and trace the in-level player sprite/metasprite path; the two portrait IDs 0 and 2 must not be treated as proof of gameplay character compatibility.
+- Extract the portrait lookup tables (`PORTRAIT_PICTURES` and `PORTRAIT_PLACES`) and trace the in-level player sprite/metasprite path; the two portrait IDs 0 and 2 must not be treated as proof of gameplay character compatibility.
+- Define and validate a native four-position portrait destination layout without changing the original two-position path.
 - Trace the routine at $80:9A31 and its copy job through the complete portrait asset path.
 - Confirm when 0x1e84 changes from character IDs to score-side ownership and whether every menu/game transition resets it.
 - Trace all collision-ID sign/side consumers and score/HUD ownership lookups before defining supplemental player identities.
@@ -85,4 +87,4 @@ A future Four Survivors lobby should be native and separate from the original tw
 
 ## Conclusion
 
-The original lobby is a two-player join-and-swap flow, not a generic player-slot manager. Four Survivors should introduce a separate four-player lobby and identity model, while retaining the original menu as the unchanged two-player path. The portrait path accepts IDs 0 and 2; duplicate policy remains a caller decision. Gameplay sprite compatibility, supplemental collision identities and score ownership rules remain data/behavior questions requiring ROM-backed evidence.
+The original lobby is a two-player join-and-swap flow, not a generic player-slot manager. Four Survivors should introduce a separate four-player lobby and identity model, while retaining the original menu as the unchanged two-player path. The portrait path accepts IDs 0 and 2 but only for its two original screen positions. Duplicate policy remains a caller decision. Logical player identity must remain distinct from portrait choice and gameplay ownership. Gameplay sprite compatibility, supplemental collision identities and score ownership rules remain data/behavior questions requiring ROM-backed evidence.
