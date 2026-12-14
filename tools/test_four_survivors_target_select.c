@@ -26,7 +26,7 @@ static bool selects_nearest_eligible_player(void) {
   c[0] = (PlayerTargetCandidate){PLAYER_ID_P1, 30, 0, true, true, true};
   c[2] = (PlayerTargetCandidate){PLAYER_ID_P3, 4, 0, true, true, true};
   PlayerTargetResult r = player_target_select(0, 0, c, PLAYER_TARGET_NONE, 0);
-  CHECK(r.found && r.target == PLAYER_ID_P3 && r.distance_squared == 16);
+  CHECK(r.found && r.target == PLAYER_ID_P3 && r.distance == 2);
   return true;
 }
 
@@ -57,8 +57,8 @@ static bool hysteresis_retains_current_target_within_margin(void) {
   setup(c);
   c[0] = (PlayerTargetCandidate){PLAYER_ID_P1, 10, 0, true, true, true};
   c[1] = (PlayerTargetCandidate){PLAYER_ID_P2, 9, 0, true, true, true};
-  PlayerTargetResult r = player_target_select(0, 0, c, PLAYER_ID_P1, 20);
-  CHECK(r.found && r.target == PLAYER_ID_P1 && r.distance_squared == 100);
+  PlayerTargetResult r = player_target_select(0, 0, c, PLAYER_ID_P1, 2);
+  CHECK(r.found && r.target == PLAYER_ID_P1 && r.distance == 10);
   return true;
 }
 
@@ -68,7 +68,7 @@ static bool switches_when_challenger_exceeds_margin(void) {
   c[0] = (PlayerTargetCandidate){PLAYER_ID_P1, 20, 0, true, true, true};
   c[1] = (PlayerTargetCandidate){PLAYER_ID_P2, 2, 0, true, true, true};
   PlayerTargetResult r = player_target_select(0, 0, c, PLAYER_ID_P1, 10);
-  CHECK(r.found && r.target == PLAYER_ID_P2 && r.distance_squared == 4);
+  CHECK(r.found && r.target == PLAYER_ID_P2 && r.distance == 4);
   return true;
 }
 
@@ -101,7 +101,7 @@ static bool saturates_extreme_coordinate_distance(void) {
   PlayerTargetResult r =
       player_target_select(INT32_MAX, INT32_MAX, c, PLAYER_TARGET_NONE, 0);
   CHECK(r.found && r.target == PLAYER_ID_P1 &&
-        r.distance_squared == UINT64_MAX);
+        r.distance == UINT64_C(8589934590));
   return true;
 }
 
