@@ -162,6 +162,6 @@ Los valores iniciales, máximos y reglas de inventario no se deben copiar como d
 - No se cambió la lógica del motor.
 - No se modificó el formato de ROM, WRAM ni películas.
 - No se ejecutaron compilaciones, pruebas automatizadas, ROM ni perfiles de rendimiento.
-- No se ha localizado todavía el escritor del rescate ordinario; el análisis anterior de `docs/rescue-and-spawn-record-trace.md` sigue vigente.
+- Se identificaron en `level_end.c` dos escrituras secundarias de `W_SAVED`: el ajuste de presentación `$82:C093` y la bonificación por puntuación `$82:D492`. Ninguna es el escritor del rescate ordinario; el análisis actualizado está en `docs/rescue-and-spawn-record-trace.md`.
 - Las decisiones de cámara, agrupación, tether y presentación del HUD siguen sujetas a validación de diseño y runtime.
 
