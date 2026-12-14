@@ -13,10 +13,12 @@ static bool record_is_active(const Wram *wram, uint16_t record) {
   return (wram_r16(wram, (uint32_t)record + ACTOR_FLAGS) & ACTOR_ACTIVE) != 0;
 }
 
-static bool rollback_record(Wram *wram, uint16_t record) {
+static bool rollback_record(Wram *wram, uint16_t record,
+                           uint16_t original_list_head) {
   SlotFreeRegs freed;
   actor_slot_free(wram, record, 0, 0, 0, &freed);
   return !record_is_active(wram, record) &&
+         wram_r16(wram, W_ACTOR_LIST_HEAD) == original_list_head &&
          actor_list_place(wram, record) == -2;
 }
 
@@ -37,6 +39,7 @@ PlayerRuntimeActorAllocatorResult player_runtime_allocate_actor_pair(
     return PLAYER_RUNTIME_ACTOR_ALLOCATOR_ERROR_NOT_CURRENT_THREAD;
 
   const uint16_t owner = (uint16_t)scheduler_slot;
+  const uint16_t original_list_head = wram_r16(wram, W_ACTOR_LIST_HEAD);
   SlotAllocRegs player;
   actor_slot_alloc(wram, caller_db, &player);
   if (player.c)
@@ -46,7 +49,7 @@ PlayerRuntimeActorAllocatorResult player_runtime_allocate_actor_pair(
   SlotAllocRegs weapon;
   actor_slot_alloc(wram, caller_db, &weapon);
   if (weapon.c) {
-    return rollback_record(wram, player.a)
+    return rollback_record(wram, player.a, original_list_head)
                ? PLAYER_RUNTIME_ACTOR_ALLOCATOR_ERROR_NO_RECORDS
                : PLAYER_RUNTIME_ACTOR_ALLOCATOR_ERROR_ROLLBACK_FAILED;
   }
