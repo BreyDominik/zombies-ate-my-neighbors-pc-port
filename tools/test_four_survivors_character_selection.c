@@ -180,6 +180,69 @@ static void test_original_roster_duplicate_policy_is_explicit(void) {
          CHARACTER_SELECTION_ERROR_DUPLICATE_CHARACTER);
 }
 
+
+static void test_cycle_wraps_in_both_directions(void) {
+  CharacterSelection selection;
+  uint16_t id = 99u;
+  assert(character_selection_init_original_roster(&selection, true) ==
+         CHARACTER_SELECTION_OK);
+  assert(character_selection_cycle(&selection, PLAYER_ID_P1, 1, &id) ==
+         CHARACTER_SELECTION_OK);
+  assert(id == 0u);
+  assert(character_selection_cycle(&selection, PLAYER_ID_P1, 1, &id) ==
+         CHARACTER_SELECTION_OK);
+  assert(id == 2u);
+  assert(character_selection_cycle(&selection, PLAYER_ID_P1, 1, &id) ==
+         CHARACTER_SELECTION_OK);
+  assert(id == 0u);
+  assert(character_selection_cycle(&selection, PLAYER_ID_P1, -1, &id) ==
+         CHARACTER_SELECTION_OK);
+  assert(id == 2u);
+}
+
+static void test_unique_cycle_skips_taken_characters(void) {
+  CharacterSelection selection;
+  uint16_t id = 0;
+  assert(character_selection_init_original_roster(&selection, false) ==
+         CHARACTER_SELECTION_OK);
+  assert(character_selection_set(&selection, PLAYER_ID_P1, 0u) ==
+         CHARACTER_SELECTION_OK);
+  assert(character_selection_set(&selection, PLAYER_ID_P2, 2u) ==
+         CHARACTER_SELECTION_OK);
+  assert(character_selection_cycle(&selection, PLAYER_ID_P1, 1, &id) ==
+         CHARACTER_SELECTION_OK);
+  assert(id == 0u);
+}
+
+static void test_cycle_fails_atomically_when_no_character_is_available(void) {
+  CharacterSelection selection;
+  uint16_t id = 77u;
+  assert(character_selection_init_original_roster(&selection, false) ==
+         CHARACTER_SELECTION_OK);
+  assert(character_selection_set(&selection, PLAYER_ID_P1, 0u) ==
+         CHARACTER_SELECTION_OK);
+  assert(character_selection_set(&selection, PLAYER_ID_P2, 2u) ==
+         CHARACTER_SELECTION_OK);
+  assert(character_selection_cycle(&selection, PLAYER_ID_P3, 1, &id) ==
+         CHARACTER_SELECTION_ERROR_NO_AVAILABLE_CHARACTER);
+  assert(id == 77u);
+  assert(character_selection_get(&selection, PLAYER_ID_P3, &id) ==
+         CHARACTER_SELECTION_ERROR_NOT_SELECTED);
+}
+
+static void test_cycle_rejects_invalid_direction_and_arguments(void) {
+  CharacterSelection selection;
+  uint16_t id = 77u;
+  assert(character_selection_init_original_roster(&selection, true) ==
+         CHARACTER_SELECTION_OK);
+  assert(character_selection_cycle(&selection, PLAYER_ID_P1, 0, &id) ==
+         CHARACTER_SELECTION_ERROR_INVALID_DIRECTION);
+  assert(character_selection_cycle(&selection, PLAYER_ID_P1, 1, NULL) ==
+         CHARACTER_SELECTION_ERROR_NULL_ARGUMENT);
+  assert(character_selection_cycle(NULL, PLAYER_ID_P1, 1, &id) ==
+         CHARACTER_SELECTION_ERROR_NULL_ARGUMENT);
+}
+
 int main(void) {
   test_four_players_select_independently();
   test_duplicate_policy_is_configurable();
@@ -190,6 +253,10 @@ int main(void) {
   test_invalid_arguments_are_rejected();
   test_original_two_portrait_ids_can_be_shared_by_four_players();
   test_original_roster_duplicate_policy_is_explicit();
-  puts("Four Survivors character selection: 9/9 tests passed");
+  test_cycle_wraps_in_both_directions();
+  test_unique_cycle_skips_taken_characters();
+  test_cycle_fails_atomically_when_no_character_is_available();
+  test_cycle_rejects_invalid_direction_and_arguments();
+  puts("Four Survivors character selection: 13/13 tests passed");
   return 0;
 }
