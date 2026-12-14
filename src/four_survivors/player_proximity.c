@@ -74,3 +74,15 @@ bool player_tether_step_closes(int32_t current_x, int32_t current_y,
       manhattan_distance(proposed_x, proposed_y, anchor_x, anchor_y);
   return proposed < current;
 }
+
+bool player_proximity_any_above(
+    int32_t world_y,
+    const PlayerProximityCandidate candidates[PLAYER_MANAGER_CAPACITY]) {
+  if (candidates == NULL) return false;
+  for (size_t i = 0; i < PLAYER_MANAGER_CAPACITY; ++i) {
+    if (candidate_eligible(&candidates[i], i, false, PLAYER_PROXIMITY_NONE) &&
+        candidates[i].y < world_y)
+      return true;
+  }
+  return false;
+}
