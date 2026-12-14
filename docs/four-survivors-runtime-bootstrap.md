@@ -4,6 +4,12 @@
 
 `runtime_bootstrap.*` defines the lifecycle boundary between the native Four Survivors session/state modules and a future engine-specific player actor creator. It does not allocate scheduler slots, direct pages or OAM records itself. Instead, it requires a narrow engine adapter to return the actual handles after successful creation.
 
+## Resource-capacity preflight
+
+`runtime_capacity.*` performs a read-only check before an engine adapter attempts allocation. It counts free entries in the first 15 low-priority scheduler slots, active/free records across all 32 OAM actor slots, the global live-thread count and the weighted `W_SPAWN_LOAD` ledger. For each requested player it budgets one low-priority thread, two actor records (player plus hand weapon) and `PAGE_PLAYER_WEIGHT` (28). It accepts exact ceiling values of 18 live threads and 138 weighted load, matching the admission comparisons: the limit is refused when the pre-spawn value is already at the ceiling. Seven ROM-free tests cover exact boundaries and each independent exhaustion condition.
+
+This is a snapshot, not a reservation. The caller must serialize preflight with allocation; another actor/thread spawn between the check and engine creation can invalidate the result. It also cannot prove that a legacy player page or P3/P4 identity tables are valid.
+
 ## Start transaction
 
 1. Register the logical player and initialize score/lives/gameplay state through `FourSurvivorsSession`.
