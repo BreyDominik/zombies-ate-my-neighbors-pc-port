@@ -1,4 +1,4 @@
-#include "four_survivors/selection_cycle.h"
+#include "selection_cycle.h"
 
 #include <assert.h>
 #include <stdio.h>
