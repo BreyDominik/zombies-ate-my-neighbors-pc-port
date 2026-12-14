@@ -44,7 +44,9 @@ static PlayerRuntimeBootstrapResult unregister_after_failed_start(
 PlayerRuntimeBootstrapResult player_runtime_bootstrap_start(
     PlayerRuntimeBootstrap *bootstrap, PlayerId player,
     uint64_t initial_score, uint32_t initial_lives, uint32_t initial_health) {
-  if (bootstrap == NULL) return PLAYER_RUNTIME_BOOTSTRAP_ERROR_NULL_ARGUMENT;
+  if (bootstrap == NULL || bootstrap->session == NULL ||
+      bootstrap->registry == NULL || !ops_valid(bootstrap->ops))
+    return PLAYER_RUNTIME_BOOTSTRAP_ERROR_NULL_ARGUMENT;
   if (!player_valid(player))
     return PLAYER_RUNTIME_BOOTSTRAP_ERROR_INVALID_PLAYER;
 
