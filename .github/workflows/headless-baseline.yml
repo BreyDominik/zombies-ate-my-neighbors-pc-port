@@ -72,3 +72,26 @@ jobs:
           ./build/zamn_test_four_survivors_camera_group
           ./build/zamn_test_four_survivors_camera_manager
           ./build/zamn_test_four_survivors_hud_snapshot
+
+  linux-sdl-frontend:
+    name: Linux SDL frontend compile
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install SDL build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes build-essential cmake ninja-build libsdl2-dev
+
+      - name: Configure SDL frontend
+        run: cmake -S . -B build-sdl -G Ninja -DCMAKE_BUILD_TYPE=Release -DZAMN_BUILD_SDL=ON -DZAMN_BUNDLE_SDL=OFF
+
+      - name: Build interactive SDL executables
+        run: cmake --build build-sdl --target zamn zamn_with_ppu --parallel 2
+
+      - name: Verify full Four Survivors window title is embedded
+        run: |
+          strings build-sdl/zamn | grep -F "Zombies Ate My Neighbors: Four Survivors"
