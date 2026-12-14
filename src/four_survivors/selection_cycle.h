@@ -38,6 +38,10 @@ SelectionCycleResult selection_cycle_request(SelectionCycleQueue *queue,
                                              unsigned int channel,
                                              int direction);
 
+/* Clear pending requests and expiry for one logical player. */
+SelectionCycleResult selection_cycle_clear_player(SelectionCycleQueue *queue,
+                                                   PlayerId player);
+
 /* Age once per game frame. Expiry clears both channels for that player. */
 SelectionCycleResult selection_cycle_age(SelectionCycleQueue *queue);
 
