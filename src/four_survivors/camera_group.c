@@ -1,5 +1,7 @@
 #include "camera_group.h"
 
+#include <math.h>
+
 CameraGroupBounds camera_group_bounds_compute(
     const CameraPlayerPoint players[PLAYER_MANAGER_CAPACITY]) {
   CameraGroupBounds result = {0};
@@ -36,4 +38,25 @@ CameraGroupBounds camera_group_bounds_compute(
   result.center_y = (int32_t)((int64_t)min_y + span_y / 2);
   result.found = true;
   return result;
+}
+
+bool camera_group_fit_metric(const CameraGroupBounds *bounds,
+                             double viewport_width, double viewport_height,
+                             double padding_x, double padding_y,
+                             double *fit_metric) {
+  if (bounds == NULL || fit_metric == NULL || !bounds->found ||
+      !isfinite(viewport_width) || !isfinite(viewport_height) ||
+      !isfinite(padding_x) || !isfinite(padding_y) ||
+      viewport_width <= 0.0 || viewport_height <= 0.0 ||
+      padding_x < 0.0 || padding_y < 0.0)
+    return false;
+
+  const double required_width = (double)bounds->span_x + 2.0 * padding_x;
+  const double required_height = (double)bounds->span_y + 2.0 * padding_y;
+  const double fit_x = required_width / viewport_width;
+  const double fit_y = required_height / viewport_height;
+  const double metric = fit_x > fit_y ? fit_x : fit_y;
+  if (!isfinite(metric)) return false;
+  *fit_metric = metric;
+  return true;
 }
