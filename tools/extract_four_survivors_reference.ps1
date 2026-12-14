@@ -32,6 +32,12 @@ if (-not (Test-Path -LiteralPath $assets -PathType Leaf)) {
 }
 
 New-Item -ItemType Directory -Force -Path $levelsDirectory | Out-Null
+Get-ChildItem -LiteralPath $levelsDirectory -Filter 'level-??-*.txt' -File |
+    Remove-Item -Force
+$oldFailures = Join-Path $output 'failures.txt'
+if (Test-Path -LiteralPath $oldFailures) {
+    Remove-Item -LiteralPath $oldFailures -Force
+}
 
 $romHash = (Get-FileHash -LiteralPath $rom -Algorithm SHA256).Hash
 $toolHash = (Get-FileHash -LiteralPath $assets -Algorithm SHA256).Hash
