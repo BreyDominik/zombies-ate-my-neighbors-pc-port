@@ -92,6 +92,7 @@ static void test_save_restore_and_validation_are_atomic(void) {
   selection_cycle_init(&q);
   assert(selection_cycle_restore(&q, saved) == SELECTION_CYCLE_OK);
   assert(selection_cycle_pending(&q, PLAYER_ID_P3, SELECTION_CYCLE_ITEM) == -1);
+  assert(q.ttl[PLAYER_ID_P3] == 0);
   invalid[PLAYER_ID_P3][SELECTION_CYCLE_ITEM] = 4;
   assert(selection_cycle_restore(&q, invalid) == SELECTION_CYCLE_ERROR_INVALID_SNAPSHOT);
   assert(selection_cycle_pending(&q, PLAYER_ID_P3, SELECTION_CYCLE_ITEM) == -1);
