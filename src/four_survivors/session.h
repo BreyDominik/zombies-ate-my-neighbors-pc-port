@@ -2,6 +2,7 @@
 #define ZAMN_FOUR_SURVIVORS_SESSION_H
 
 #include "input_manager.h"
+#include "input_actions.h"
 #include "player_gameplay_state.h"
 #include "player_manager.h"
 #include "player_state.h"
@@ -22,6 +23,7 @@ typedef struct {
   PlayerStateStore score_lives;
   PlayerGameplayStateStore gameplay;
   InputManager input;
+  PlayerActionDispatcher action_dispatcher;
   SelectionCycleQueue selection_cycle;
 } FourSurvivorsSession;
 
