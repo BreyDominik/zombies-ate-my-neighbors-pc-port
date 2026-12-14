@@ -48,5 +48,6 @@ jobs:
           ./build/zamn_test_four_survivors_runtime_binding
           ./build/zamn_test_four_survivors_target_select
           ./build/zamn_test_four_survivors_spawn_plan
+          ./build/zamn_test_four_survivors_spawn_terrain
           ./build/zamn_test_four_survivors_camera_group
           ./build/zamn_test_four_survivors_hud_snapshot
