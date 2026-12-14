@@ -98,6 +98,34 @@ jobs:
           strings zamn | grep -F "Zombies Ate My Neighbors: Four Survivors"
           strings zamn_launcher | grep -F "Zombies Ate My Neighbors: Four Survivors"
 
+
+  windows-msvc-frontend:
+    name: Windows MSVC frontend build
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Build Windows game and launcher
+        shell: pwsh
+        run: pwsh -NoLogo -NoProfile -File tools/build.ps1
+
+      - name: Verify full Four Survivors title in Windows binaries
+        shell: pwsh
+        run: |
+          $title = 'Zombies Ate My Neighbors: Four Survivors'
+          foreach ($file in @('zamn.exe', 'zamn_launcher.exe')) {
+            if (-not (Test-Path -LiteralPath $file -PathType Leaf)) {
+              throw "Expected Windows executable not found: $file"
+            }
+            $binary = [System.Text.Encoding]::ASCII.GetString(
+              [System.IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $file)))
+            if (-not $binary.Contains($title)) {
+              throw "Full project title not found in $file"
+            }
+          }
+
   windows-extraction-script:
     name: Windows PowerShell extraction script syntax
     runs-on: windows-latest
