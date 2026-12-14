@@ -148,12 +148,66 @@ static void test_four_portrait_sprites_reject_invalid_thread_and_actor_list(void
   for (size_t i = 0; i < 4; ++i) assert(records[i] == 0);
 }
 
+
+static void test_four_portrait_sprite_teardown_is_idempotent(void) {
+  Wram wram;
+  PortCpu cpu;
+  uint16_t records[4] = {0};
+  const PortraitSpritePosition positions[4] = {
+      {24, 40}, {120, 40}, {24, 144}, {120, 144}};
+  setup_live_thread(&wram, &cpu);
+  assert(portrait_sprites_begin_four(&wram, &cpu, positions, records) ==
+         PORTRAIT_SPRITES_FOUR_OK);
+  assert(portrait_sprites_end_four(&wram, records) == PORTRAIT_SPRITES_FOUR_OK);
+  assert(wram_r16(&wram, W_ACTOR_LIST_HEAD) == 0u);
+  for (size_t i = 0; i < 4; ++i)
+    assert((wram_r16(&wram, records[i] + ACTOR_FLAGS) & ACTOR_ACTIVE) == 0);
+  assert(portrait_sprites_end_four(&wram, records) == PORTRAIT_SPRITES_FOUR_OK);
+}
+
+static void test_four_portrait_sprite_teardown_requires_original_owner(void) {
+  Wram wram;
+  PortCpu cpu;
+  uint16_t records[4] = {0};
+  const PortraitSpritePosition positions[4] = {
+      {24, 40}, {120, 40}, {24, 144}, {120, 144}};
+  setup_live_thread(&wram, &cpu);
+  assert(portrait_sprites_begin_four(&wram, &cpu, positions, records) ==
+         PORTRAIT_SPRITES_FOUR_OK);
+  wram_w16(&wram, W_THREAD_WAIT + 2, THREAD_WAIT_NEW);
+  wram_w16(&wram, W_SCHED_CUR_TASK, 2);
+  assert(portrait_sprites_end_four(&wram, records) ==
+         PORTRAIT_SPRITES_FOUR_ERROR_OWNER_MISMATCH);
+  for (size_t i = 0; i < 4; ++i)
+    assert((wram_r16(&wram, records[i] + ACTOR_FLAGS) & ACTOR_ACTIVE) != 0);
+  wram_w16(&wram, W_SCHED_CUR_TASK, 0);
+  assert(portrait_sprites_end_four(&wram, records) == PORTRAIT_SPRITES_FOUR_OK);
+}
+
+static void test_four_portrait_sprite_teardown_accepts_prior_partial_cleanup(void) {
+  Wram wram;
+  PortCpu cpu;
+  uint16_t records[4] = {0};
+  const PortraitSpritePosition positions[4] = {
+      {24, 40}, {120, 40}, {24, 144}, {120, 144}};
+  setup_live_thread(&wram, &cpu);
+  assert(portrait_sprites_begin_four(&wram, &cpu, positions, records) ==
+         PORTRAIT_SPRITES_FOUR_OK);
+  SlotFreeRegs freed;
+  actor_slot_free(&wram, records[0], 0, 0, 0, &freed);
+  assert(portrait_sprites_end_four(&wram, records) == PORTRAIT_SPRITES_FOUR_OK);
+  assert(wram_r16(&wram, W_ACTOR_LIST_HEAD) == 0u);
+}
+
 int main(void) {
   test_portrait_copy_at_uses_original_art_and_custom_destination();
   test_portrait_copy_at_rejects_invalid_request_without_mutation();
   test_four_portrait_sprites_allocate_and_use_caller_positions();
   test_four_portrait_sprite_allocation_rolls_back_on_shortage();
   test_four_portrait_sprites_reject_invalid_thread_and_actor_list();
-  puts("Four Survivors portrait primitives: 5/5 tests passed");
+  test_four_portrait_sprite_teardown_is_idempotent();
+  test_four_portrait_sprite_teardown_requires_original_owner();
+  test_four_portrait_sprite_teardown_accepts_prior_partial_cleanup();
+  puts("Four Survivors portrait primitives: 8/8 tests passed");
   return 0;
 }
