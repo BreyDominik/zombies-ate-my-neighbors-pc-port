@@ -2,13 +2,16 @@
 
 ## Purpose
 
-The engine allocates three different resources for a live player actor:
+The engine allocates four distinct resources for a live player:
 
 - a scheduler slot returned by `thread_spawn_low`;
 - a direct-page address obtained from the scheduler's ROM-backed thread tables;
-- an actor display-record offset returned by the OAM allocator.
+- the player's display-record offset returned by the OAM allocator;
+- the separate hand-weapon display-record offset, also returned by the OAM allocator.
 
 These are runtime handles, not values derivable from logical PlayerId. The registry retains the actual values after the engine has allocated them and rejects aliasing between players.
+
+Both actor records must be retained independently. The original `player_page_records()` path initializes a player record and a separate weapon record; tracking only the visible player record would lose ownership of the second allocation.
 
 ## Validated geometry
 
@@ -42,4 +45,4 @@ This module does not allocate or free engine resources, read/write WRAM, start t
 
 ## Tests
 
-Six ROM-free tests cover binding real opaque values, invalid handles, alias prevention, duplicate identity, stale teardown and invalid arguments. The headless workflow compiles with warnings as errors and runs the tests without SDL or a ROM.
+Six ROM-free tests cover binding both actor records, invalid handles, cross-role alias prevention, duplicate identity, stale teardown and invalid arguments. The headless workflow compiles with warnings as errors and runs the tests without SDL or a ROM.
