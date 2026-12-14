@@ -177,7 +177,8 @@ int main(void) {
       {"camera_bounds_include_all_camera_eligible_players", camera_bounds_include_all_camera_eligible_players},
       {"dead_and_undrawn_players_are_excluded_by_policy", dead_and_undrawn_players_are_excluded_by_policy},
       {"supplemental_spawn_planning_uses_fixed_runtime_positions", supplemental_spawn_planning_uses_fixed_runtime_positions},
-      {"null_snapshot_returns_empty_policy_results", null_snapshot_returns_empty_policy_results},\n      {"martian_vertical_query_uses_all_present_runtime_players", martian_vertical_query_uses_all_present_runtime_players},
+      {"null_snapshot_returns_empty_policy_results", null_snapshot_returns_empty_policy_results},
+      {"martian_vertical_query_uses_all_present_runtime_players", martian_vertical_query_uses_all_present_runtime_players},
       {"proximity_adapter_uses_present_runtime_positions", proximity_adapter_uses_present_runtime_positions},
       {"proximity_partner_adapter_uses_strict_axis_span", proximity_partner_adapter_uses_strict_axis_span},
   };
