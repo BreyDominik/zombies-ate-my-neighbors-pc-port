@@ -120,7 +120,7 @@ jobs:
               throw "Expected Windows executable not found: $file"
             }
             $binary = [System.Text.Encoding]::ASCII.GetString(
-              [System.IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $file)))
+              [System.IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $file).Path))
             if (-not $binary.Contains($title)) {
               throw "Full project title not found in $file"
             }
