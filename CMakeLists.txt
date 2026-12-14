@@ -686,6 +686,20 @@ add_executable(zamn_test_four_survivors_enemy_spawn_select
 target_link_libraries(zamn_test_four_survivors_enemy_spawn_select
   PRIVATE zamn_four_survivors_enemy_spawn_select)
 
+add_library(zamn_four_survivors_enemy_spawnlist_adapter STATIC
+  src/four_survivors/enemy_spawnlist_adapter.c)
+target_include_directories(zamn_four_survivors_enemy_spawnlist_adapter
+  PUBLIC src/four_survivors)
+target_link_libraries(zamn_four_survivors_enemy_spawnlist_adapter
+  PUBLIC zamn_four_survivors_runtime_snapshot
+         zamn_four_survivors_player_proximity
+         zamn_port)
+
+add_executable(zamn_test_four_survivors_enemy_spawnlist_adapter
+  tools/test_four_survivors_enemy_spawnlist_adapter.c)
+target_link_libraries(zamn_test_four_survivors_enemy_spawnlist_adapter
+  PRIVATE zamn_four_survivors_enemy_spawnlist_adapter)
+
 add_executable(zamn_test_four_survivors_portrait
   tools/test_four_survivors_portrait.c)
 target_link_libraries(zamn_test_four_survivors_portrait
