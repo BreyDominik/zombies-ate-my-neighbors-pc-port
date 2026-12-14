@@ -41,8 +41,8 @@ void player_action_dispatcher_clear_player(PlayerActionDispatcher *dispatcher,
 /*
  * Process one normalized sample for a player. pressed_actions receives rising
  * edges only. Weapon/item cycle edges enqueue one forward step in that
- * player's independent selection queue. Call at most once per player per
- * input frame; held actions do not repeat.
+ * player's independent selection queue. Repeated publication of an unchanged
+ * action mask does not repeat a held action; frame edges accumulate until reset.
  */
 PlayerActionDispatchResult player_action_dispatch(
     PlayerActionDispatcher *dispatcher, SelectionCycleQueue *selection,
