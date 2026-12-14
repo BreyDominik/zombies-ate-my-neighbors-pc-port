@@ -33,7 +33,7 @@ typedef struct {
 /*
  * Choose distinct, prevalidated positions for supplemental P3/P4.
  * Existing occupants (normally original P1/P2) are never moved.
- * A candidate is eligible only when map_valid and hazard_free are true.
+ * A candidate is eligible only when map_valid, actors_clear and hazard_free are all true.
  * The selected pair maximizes its minimum squared distance to every existing
  * occupant and to each other, subject to minimum_separation_sq.
  * Equal-scoring pairs resolve by ascending candidate indices.
