@@ -130,6 +130,7 @@ int thread_spawn(Wram* w, const Rom* rom, uint16_t entry, uint16_t bank,
 #define THREAD_SPAWN_LOW_PC 0x808248u
 #define THREAD_SPAWN_LOW_FULL_RTL_PC 0x80825du
 #define THREAD_SPAWN_LOW_SLOTS 15
+#define THREAD_SLOT_COUNT 24
 int thread_spawn_low(Wram* w, const Rom* rom, uint16_t entry, uint16_t bank,
                      uint16_t caller_dp);
 
