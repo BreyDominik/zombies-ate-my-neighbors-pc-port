@@ -21,6 +21,7 @@ extern "C" {
 
 typedef struct {
   uint32_t previous_actions[PLAYER_MANAGER_CAPACITY];
+  uint32_t pressed_actions[PLAYER_MANAGER_CAPACITY];
 } PlayerActionDispatcher;
 
 typedef enum {
@@ -31,6 +32,9 @@ typedef enum {
 } PlayerActionDispatchResult;
 
 void player_action_dispatcher_init(PlayerActionDispatcher *dispatcher);
+void player_action_dispatcher_begin_frame(PlayerActionDispatcher *dispatcher);
+uint32_t player_action_dispatcher_get_pressed(
+    const PlayerActionDispatcher *dispatcher, PlayerId player);
 void player_action_dispatcher_clear_player(PlayerActionDispatcher *dispatcher,
                                            PlayerId player);
 
