@@ -707,6 +707,8 @@ if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
       zamn_four_survivors_session
       zamn_four_survivors_runtime_binding
       zamn_test_four_survivors_runtime_binding
+      zamn_four_survivors_runtime_bootstrap
+      zamn_test_four_survivors_runtime_bootstrap
       zamn_four_survivors_runtime_snapshot
       zamn_test_four_survivors_runtime_snapshot
       zamn_four_survivors_runtime_policy_adapters
@@ -715,6 +717,12 @@ if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
       zamn_test_four_survivors_target_select
       zamn_four_survivors_spawn_plan
       zamn_test_four_survivors_spawn_plan
+      zamn_four_survivors_spawn_clearance
+      zamn_test_four_survivors_spawn_clearance
+      zamn_four_survivors_spawn_actor_snapshot
+      zamn_test_four_survivors_spawn_actor_snapshot
+      zamn_four_survivors_spawn_candidate_validation
+      zamn_test_four_survivors_spawn_candidate_validation
       zamn_four_survivors_spawn_terrain
       zamn_test_four_survivors_spawn_terrain
       zamn_four_survivors_camera_group
