@@ -23,6 +23,7 @@ void four_survivors_session_init(FourSurvivorsSession *session) {
   player_state_store_init(&session->score_lives);
   player_gameplay_store_init(&session->gameplay);
   input_manager_init(&session->input);
+  selection_cycle_init(&session->selection_cycle);
 }
 
 FourSurvivorsSessionResult four_survivors_session_register_player(
@@ -66,6 +67,7 @@ FourSurvivorsSessionResult four_survivors_session_unregister_player(
     (void)player_manager_deactivate(&session->players, player);
 
   (void)input_frame_clear_player(&session->input.frame, player);
+  (void)selection_cycle_clear_player(&session->selection_cycle, player);
   const InputPlayerBinding *binding =
       input_manager_get_binding(&session->input, player);
   if (binding != NULL && binding->gamepad_assigned)
@@ -103,6 +105,7 @@ FourSurvivorsSessionResult four_survivors_session_deactivate_player(
     return FOUR_SURVIVORS_SESSION_ERROR_NOT_ACTIVE;
 
   (void)input_frame_clear_player(&session->input.frame, player);
+  (void)selection_cycle_clear_player(&session->selection_cycle, player);
   return player_manager_deactivate(&session->players, player) == PLAYER_MANAGER_OK
              ? FOUR_SURVIVORS_SESSION_OK
              : FOUR_SURVIVORS_SESSION_ERROR_STATE_REJECTED;
@@ -146,9 +149,11 @@ FourSurvivorsSessionResult four_survivors_session_disconnect_gamepad(
 FourSurvivorsSessionResult four_survivors_session_begin_frame(
     FourSurvivorsSession *session) {
   if (session == NULL) return FOUR_SURVIVORS_SESSION_ERROR_NULL_ARGUMENT;
-  return input_manager_begin_frame(&session->input) == INPUT_MANAGER_OK
+  if (input_manager_begin_frame(&session->input) != INPUT_MANAGER_OK)
+    return FOUR_SURVIVORS_SESSION_ERROR_INPUT_REJECTED;
+  return selection_cycle_age(&session->selection_cycle) == SELECTION_CYCLE_OK
              ? FOUR_SURVIVORS_SESSION_OK
-             : FOUR_SURVIVORS_SESSION_ERROR_INPUT_REJECTED;
+             : FOUR_SURVIVORS_SESSION_ERROR_STATE_REJECTED;
 }
 
 FourSurvivorsSessionResult four_survivors_session_publish_input(
