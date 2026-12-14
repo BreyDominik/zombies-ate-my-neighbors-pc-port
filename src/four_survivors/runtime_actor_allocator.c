@@ -1,0 +1,58 @@
+#include "runtime_actor_allocator.h"
+
+#include "port/oam.h"
+#include "port/thread.h"
+
+#include <stddef.h>
+
+static bool scheduler_slot_valid(int slot) {
+  return slot >= 0 && slot < THREAD_SPAWN_LOW_SLOTS * 2 && (slot & 1) == 0;
+}
+
+static bool record_is_active(const Wram *wram, uint16_t record) {
+  return (wram_r16(wram, (uint32_t)record + ACTOR_FLAGS) & ACTOR_ACTIVE) != 0;
+}
+
+static bool rollback_record(Wram *wram, uint16_t record) {
+  SlotFreeRegs freed;
+  actor_slot_free(wram, record, 0, 0, 0, &freed);
+  return !record_is_active(wram, record) &&
+         actor_list_place(wram, record) == -2;
+}
+
+PlayerRuntimeActorAllocatorResult player_runtime_allocate_actor_pair(
+    Wram *wram, int scheduler_slot, uint16_t caller_db,
+    PlayerRuntimeActorAllocation *allocation) {
+  if (wram == NULL || allocation == NULL)
+    return PLAYER_RUNTIME_ACTOR_ALLOCATOR_ERROR_NULL_ARGUMENT;
+  allocation->player_record = 0;
+  allocation->weapon_record = 0;
+
+  if (!scheduler_slot_valid(scheduler_slot))
+    return PLAYER_RUNTIME_ACTOR_ALLOCATOR_ERROR_INVALID_THREAD_SLOT;
+  if ((wram_r16(wram, W_THREAD_WAIT + (uint32_t)scheduler_slot) &
+       0x8000u) == 0)
+    return PLAYER_RUNTIME_ACTOR_ALLOCATOR_ERROR_THREAD_NOT_LIVE;
+  if (wram_r16(wram, W_SCHED_CUR_TASK) != (uint16_t)scheduler_slot)
+    return PLAYER_RUNTIME_ACTOR_ALLOCATOR_ERROR_NOT_CURRENT_THREAD;
+
+  const uint16_t owner = (uint16_t)scheduler_slot;
+  SlotAllocRegs player;
+  actor_slot_alloc(wram, caller_db, &player);
+  if (player.c)
+    return PLAYER_RUNTIME_ACTOR_ALLOCATOR_ERROR_NO_RECORDS;
+  wram_w16(wram, (uint32_t)player.a + ACTOR_THREAD, owner);
+
+  SlotAllocRegs weapon;
+  actor_slot_alloc(wram, caller_db, &weapon);
+  if (weapon.c) {
+    return rollback_record(wram, player.a)
+               ? PLAYER_RUNTIME_ACTOR_ALLOCATOR_ERROR_NO_RECORDS
+               : PLAYER_RUNTIME_ACTOR_ALLOCATOR_ERROR_ROLLBACK_FAILED;
+  }
+  wram_w16(wram, (uint32_t)weapon.a + ACTOR_THREAD, owner);
+
+  allocation->player_record = player.a;
+  allocation->weapon_record = weapon.a;
+  return PLAYER_RUNTIME_ACTOR_ALLOCATOR_OK;
+}
