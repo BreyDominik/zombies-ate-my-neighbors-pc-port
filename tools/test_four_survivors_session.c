@@ -53,11 +53,16 @@ static bool active_state_gates_input_publication(void) {
         FOUR_SURVIVORS_SESSION_OK);
   CHECK(four_survivors_session_publish_input(&session, PLAYER_ID_P2, &s) ==
         FOUR_SURVIVORS_SESSION_OK);
+  CHECK(selection_cycle_request(&session.selection_cycle, PLAYER_ID_P2,
+                                 SELECTION_CYCLE_WEAPON, 1) ==
+        SELECTION_CYCLE_OK);
   const PlayerInputSample *published =
       four_survivors_session_get_input(&session, PLAYER_ID_P2);
   CHECK(published != NULL && published->actions == 0x20u);
   CHECK(four_survivors_session_deactivate_player(&session, PLAYER_ID_P2) ==
         FOUR_SURVIVORS_SESSION_OK);
+  CHECK(selection_cycle_pending(&session.selection_cycle, PLAYER_ID_P2,
+                                SELECTION_CYCLE_WEAPON) == 0);
   CHECK(four_survivors_session_get_input(&session, PLAYER_ID_P2) == NULL);
   CHECK(four_survivors_session_publish_input(&session, PLAYER_ID_P2, &s) ==
         FOUR_SURVIVORS_SESSION_ERROR_NOT_ACTIVE);
@@ -77,6 +82,9 @@ static bool unregister_releases_bindings_and_state(void) {
   CHECK(four_survivors_session_set_keyboard_enabled(&session, PLAYER_ID_P3,
                                                     true) ==
         FOUR_SURVIVORS_SESSION_OK);
+  CHECK(selection_cycle_request(&session.selection_cycle, PLAYER_ID_P3,
+                                SELECTION_CYCLE_ITEM, -1) ==
+        SELECTION_CYCLE_OK);
   CHECK(four_survivors_session_unregister_player(&session, PLAYER_ID_P3) ==
         FOUR_SURVIVORS_SESSION_OK);
   CHECK(four_survivors_session_get_player(&session, PLAYER_ID_P3) == NULL);
@@ -86,6 +94,8 @@ static bool unregister_releases_bindings_and_state(void) {
       input_manager_get_binding(&session.input, PLAYER_ID_P3);
   CHECK(binding != NULL && !binding->gamepad_assigned &&
         !binding->keyboard_enabled);
+  CHECK(selection_cycle_pending(&session.selection_cycle, PLAYER_ID_P3,
+                                SELECTION_CYCLE_ITEM) == 0);
   CHECK(four_survivors_session_unregister_player(&session, PLAYER_ID_P3) ==
         FOUR_SURVIVORS_SESSION_ERROR_NOT_REGISTERED);
   return true;
