@@ -551,7 +551,8 @@ target_link_libraries(zamn_four_survivors_session
     zamn_four_survivors_player_manager
     zamn_four_survivors_player_state
     zamn_four_survivors_player_gameplay_state
-    zamn_four_survivors_input_manager)
+    zamn_four_survivors_input_manager
+    zamn_four_survivors_selection_cycle)
 
 add_executable(zamn_test_four_survivors_session
   tools/test_four_survivors_session.c)
