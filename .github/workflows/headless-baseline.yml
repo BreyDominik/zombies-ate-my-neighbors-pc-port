@@ -46,6 +46,7 @@ jobs:
           ./build/zamn_test_four_survivors_character_selection
           ./build/zamn_test_four_survivors_lobby
           ./build/zamn_test_four_survivors_portrait_plan
+          ./build/zamn_test_four_survivors_portrait_render
           ./build/zamn_test_four_survivors_input_actions
           ./build/zamn_test_four_survivors_selection_cycle
           ./build/zamn_test_four_survivors_legacy_adapter
