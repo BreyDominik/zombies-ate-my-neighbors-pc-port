@@ -42,6 +42,38 @@ PlayerProximityResult player_proximity_nearest_chebyshev(
   return result;
 }
 
+static uint16_t axis_distance_u16(uint16_t a, uint16_t b) {
+  const uint16_t difference = (uint16_t)(a - b);
+  return (difference & 0x8000u) != 0u
+             ? (uint16_t)(~difference + 1u)
+             : difference;
+}
+
+PlayerProximityResult player_proximity_nearest_chebyshev_u16(
+    uint16_t origin_x, uint16_t origin_y,
+    const PlayerProximityCandidate candidates[PLAYER_MANAGER_CAPACITY],
+    bool exclude_player, PlayerId excluded) {
+  PlayerProximityResult result = {PLAYER_PROXIMITY_NONE, UINT64_MAX, false};
+  if (candidates == NULL) return result;
+
+  for (size_t i = 0; i < PLAYER_MANAGER_CAPACITY; ++i) {
+    const PlayerProximityCandidate *candidate = &candidates[i];
+    if (!candidate_eligible(candidate, i, exclude_player, excluded) ||
+        candidate->x < 0 || candidate->x > UINT16_MAX ||
+        candidate->y < 0 || candidate->y > UINT16_MAX)
+      continue;
+    const uint16_t dx = axis_distance_u16(origin_x, (uint16_t)candidate->x);
+    const uint16_t dy = axis_distance_u16(origin_y, (uint16_t)candidate->y);
+    const uint16_t distance = dx > dy ? dx : dy;
+    if (!result.found || distance < result.distance) {
+      result.player = candidate->id;
+      result.distance = distance;
+      result.found = true;
+    }
+  }
+  return result;
+}
+
 PlayerProximityResult player_proximity_nearest_within_axis_span(
     int32_t origin_x, int32_t origin_y,
     const PlayerProximityCandidate candidates[PLAYER_MANAGER_CAPACITY],
