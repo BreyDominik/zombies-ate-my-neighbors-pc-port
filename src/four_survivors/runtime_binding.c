@@ -52,7 +52,7 @@ size_t player_runtime_registry_bound_count(
 
 PlayerRuntimeBindingResult player_runtime_registry_bind(
     PlayerRuntimeRegistry *registry, PlayerId player, int scheduler_slot,
-    uint16_t direct_page, uint16_t actor_record) {
+    uint16_t direct_page, uint16_t actor_record, uint16_t weapon_record) {
   if (registry == NULL) return PLAYER_RUNTIME_BINDING_ERROR_NULL_ARGUMENT;
   if (!player_valid(player))
     return PLAYER_RUNTIME_BINDING_ERROR_INVALID_PLAYER;
@@ -60,7 +60,8 @@ PlayerRuntimeBindingResult player_runtime_registry_bind(
     return PLAYER_RUNTIME_BINDING_ERROR_INVALID_THREAD_SLOT;
   if (!direct_page_valid(direct_page))
     return PLAYER_RUNTIME_BINDING_ERROR_INVALID_DIRECT_PAGE;
-  if (!actor_record_valid(actor_record))
+  if (!actor_record_valid(actor_record) || !actor_record_valid(weapon_record) ||
+      actor_record == weapon_record)
     return PLAYER_RUNTIME_BINDING_ERROR_INVALID_ACTOR_RECORD;
   if (registry->players[player].bound)
     return PLAYER_RUNTIME_BINDING_ERROR_ALREADY_BOUND;
@@ -70,7 +71,10 @@ PlayerRuntimeBindingResult player_runtime_registry_bind(
     if (!other->bound) continue;
     if (other->scheduler_slot == (uint8_t)scheduler_slot ||
         other->direct_page == direct_page ||
-        other->actor_record == actor_record)
+        other->actor_record == actor_record ||
+        other->weapon_record == actor_record ||
+        other->actor_record == weapon_record ||
+        other->weapon_record == weapon_record)
       return PLAYER_RUNTIME_BINDING_ERROR_HANDLE_IN_USE;
   }
 
@@ -79,13 +83,14 @@ PlayerRuntimeBindingResult player_runtime_registry_bind(
   binding->scheduler_slot = (uint8_t)scheduler_slot;
   binding->direct_page = direct_page;
   binding->actor_record = actor_record;
+  binding->weapon_record = weapon_record;
   binding->bound = true;
   return PLAYER_RUNTIME_BINDING_OK;
 }
 
 PlayerRuntimeBindingResult player_runtime_registry_unbind(
     PlayerRuntimeRegistry *registry, PlayerId player, int scheduler_slot,
-    uint16_t direct_page, uint16_t actor_record) {
+    uint16_t direct_page, uint16_t actor_record, uint16_t weapon_record) {
   if (registry == NULL) return PLAYER_RUNTIME_BINDING_ERROR_NULL_ARGUMENT;
   if (!player_valid(player))
     return PLAYER_RUNTIME_BINDING_ERROR_INVALID_PLAYER;
@@ -93,12 +98,14 @@ PlayerRuntimeBindingResult player_runtime_registry_unbind(
   if (!binding->bound) return PLAYER_RUNTIME_BINDING_ERROR_NOT_BOUND;
   if (scheduler_slot != (int)binding->scheduler_slot ||
       direct_page != binding->direct_page ||
-      actor_record != binding->actor_record)
+      actor_record != binding->actor_record ||
+      weapon_record != binding->weapon_record)
     return PLAYER_RUNTIME_BINDING_ERROR_STALE_HANDLES;
 
   binding->bound = false;
   binding->scheduler_slot = 0;
   binding->direct_page = 0;
   binding->actor_record = 0;
+  binding->weapon_record = 0;
   return PLAYER_RUNTIME_BINDING_OK;
 }
