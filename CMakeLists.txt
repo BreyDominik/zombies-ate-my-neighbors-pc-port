@@ -630,7 +630,8 @@ target_link_libraries(zamn_four_survivors_runtime_policy_adapters
          zamn_four_survivors_target_select
          zamn_four_survivors_camera_group
          zamn_four_survivors_spawn_plan
-         zamn_four_survivors_player_proximity)
+         zamn_four_survivors_player_proximity
+         zamn_four_survivors_enemy_spawn_select)
 
 add_executable(zamn_test_four_survivors_runtime_policy_adapters
   tools/test_four_survivors_runtime_policy_adapters.c)
@@ -660,6 +661,18 @@ add_executable(zamn_test_four_survivors_player_proximity
   tools/test_four_survivors_player_proximity.c)
 target_link_libraries(zamn_test_four_survivors_player_proximity
   PRIVATE zamn_four_survivors_player_proximity)
+
+add_library(zamn_four_survivors_enemy_spawn_select STATIC
+  src/four_survivors/enemy_spawn_select.c)
+target_include_directories(zamn_four_survivors_enemy_spawn_select
+  PUBLIC src/four_survivors)
+target_link_libraries(zamn_four_survivors_enemy_spawn_select
+  PUBLIC zamn_four_survivors_player_proximity)
+
+add_executable(zamn_test_four_survivors_enemy_spawn_select
+  tools/test_four_survivors_enemy_spawn_select.c)
+target_link_libraries(zamn_test_four_survivors_enemy_spawn_select
+  PRIVATE zamn_four_survivors_enemy_spawn_select)
 
 add_executable(zamn_test_four_survivors_portrait
   tools/test_four_survivors_portrait.c)
