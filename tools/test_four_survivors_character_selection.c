@@ -143,13 +143,10 @@ static void test_invalid_arguments_are_rejected(void) {
 }
 
 static void test_original_two_portrait_ids_can_be_shared_by_four_players(void) {
-  static const uint16_t original_ids[] = {0u, 2u};
-  const CharacterSelectionCatalog original_catalog = {
-      original_ids, sizeof original_ids / sizeof original_ids[0], true};
   CharacterSelection selection;
   uint16_t id = 0;
 
-  assert(character_selection_init(&selection, &original_catalog) ==
+  assert(character_selection_init_original_roster(&selection, true) ==
          CHARACTER_SELECTION_OK);
   assert(character_selection_set(&selection, PLAYER_ID_P1, 0u) ==
          CHARACTER_SELECTION_OK);
@@ -168,6 +165,21 @@ static void test_original_two_portrait_ids_can_be_shared_by_four_players(void) {
   assert(id == 2u);
 }
 
+static void test_original_roster_duplicate_policy_is_explicit(void) {
+  CharacterSelection selection;
+  assert(character_selection_init_original_roster(&selection, false) ==
+         CHARACTER_SELECTION_OK);
+  assert(character_selection_set(&selection, PLAYER_ID_P1,
+                                 CHARACTER_SELECTION_ORIGINAL_CHARACTER_ID_1) ==
+         CHARACTER_SELECTION_OK);
+  assert(character_selection_set(&selection, PLAYER_ID_P2,
+                                 CHARACTER_SELECTION_ORIGINAL_CHARACTER_ID_2) ==
+         CHARACTER_SELECTION_OK);
+  assert(character_selection_set(&selection, PLAYER_ID_P3,
+                                 CHARACTER_SELECTION_ORIGINAL_CHARACTER_ID_1) ==
+         CHARACTER_SELECTION_ERROR_DUPLICATE_CHARACTER);
+}
+
 int main(void) {
   test_four_players_select_independently();
   test_duplicate_policy_is_configurable();
@@ -177,6 +189,7 @@ int main(void) {
   test_invalid_catalogs_are_rejected();
   test_invalid_arguments_are_rejected();
   test_original_two_portrait_ids_can_be_shared_by_four_players();
-  puts("Four Survivors character selection: 8/8 tests passed");
+  test_original_roster_duplicate_policy_is_explicit();
+  puts("Four Survivors character selection: 9/9 tests passed");
   return 0;
 }
