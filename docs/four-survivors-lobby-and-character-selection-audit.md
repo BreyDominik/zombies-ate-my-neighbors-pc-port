@@ -1,0 +1,88 @@
+# Four Survivors lobby, character selection and side-assignment audit
+
+**Scope:** static source audit of the native frontend's player-join screen, character portraits, side assignment and score ownership.
+**Validation:** source inspection only. No ROM table contents were extracted and no four-player lobby was executed.
+
+## Executive result
+
+The original pre-game flow is explicitly two-player at every layer inspected:
+
+- two portrait records are passed to the players' screen;
+- only two controller ports are polled;
+- the join loop iterates exactly two player slots;
+- a Start press marks one of two HUD-side words as joined;
+- the only character-selection operation swaps two character IDs;
+- the portrait renderer requests exactly those two IDs;
+- the game-start path seeds and creates player threads from those two HUD-side words.
+
+This is not just a visual limitation. The selected side is reused as the identity that routes collision ownership and score attribution. Adding two more lobby portraits without a corresponding native side/score/collision model would not create functional players.
+
+## 1. Join-screen behavior
+
+src/port/menus.h defines exactly two page fields for portrait records (MENUS_DP_FIRST, MENUS_DP_SECOND) and MenusLog.joined[2] / pad[2].
+
+src/port/menus.c confirms the behavior:
+
+- players_screen_turn() iterates player = 0; player < 2.
+- The second pad is inspected only if the first has not produced an actionable press.
+- players_screen_join() sets W_HUD_PANEL_ON + 2 * player and hides that player's portrait.
+- Once either player has joined, other non-Start presses are ignored; the remaining player cannot swap the two characters after a join.
+- players_screen_blink() iterates the same two entries.
+- players_screen_over() checks the OR of the two HUD words to decide whether anyone joined.
+- If nobody joined, it restores the two portrait records and proceeds to the idle/demo path.
+
+players_screen_frame_supported() only checks that the two supplied actor-record offsets are valid records. It does not provide a four-player extension point.
+
+## 2. Character selection is a two-value swap
+
+W_PLAYERS_CHARACTERS is at WRAM 0x1e84. players_screen_swap() reads the two words at offsets 0x1e84 and 0x1e86, swaps them, and requests the portrait redraw routine $80:9A31.
+
+menus_portraits_first() and menus_portraits_second() each read exactly one of those two words, double the character index, and call the portrait-copy routine with screen side 0 or 2. There is no third or fourth character slot in this flow.
+
+The source establishes that character IDs are opaque indices into the portrait/character data path; it does not establish the complete valid ID range or whether a four-player mode should permit duplicate character selections. Those rules must not be guessed.
+
+## 3. WRAM lifetime alias: character choices become score-side ownership
+
+W_PLAYERS_CHARACTERS (menus.h) and W_SCORE_SLOT_SIDE (wram.h) both name WRAM address 0x1e84.
+
+This is a phase/lifetime reuse, not proof of simultaneous storage:
+
+- Before the game starts, the menu uses the two words as selected character IDs.
+- The score system later uses the same two words as side IDs. score_slot() searches the pair for side 0 or side 2 and returns score slot 0 or 2.
+- score_add() drops an award when the collision side matches neither of those two entries.
+
+The current code therefore has no four-entry score ownership table and no evidence that side IDs 4 and 6 are valid. Reusing the two menu words as a four-player character array would overwrite or conflict with the later score-side contract unless the lifecycle and storage are redesigned.
+
+## 4. Game-start handoff
+
+The downstream level-start path remains two-player:
+
+- players_seed() loops over two HUD-side words and initializes health, lives, selected weapon/item and initial inventory for those players.
+- players_begin() loops over the same two entries, reads one of the two level-record start-coordinate pairs, writes player/slot identity into the page and spawns a PLAYER_THREAD.
+- The level-record format has two start-coordinate pairs only.
+- The main loop and leaving-level checks aggregate two HUD-side words, two rescued counters and two player-out counters.
+
+Consequently, expanding only the lobby or portrait drawing would create a false four-player UI without a complete gameplay handoff.
+
+## 5. Four Survivors integration requirements
+
+A future Four Survivors lobby should be native and separate from the original two-player menu path. It needs:
+
+1. Four independent join states and four independent input sources, without extending MOVIE_PORTS or routing P3/P4 into SNES ports 3/4.
+2. A character-selection model whose IDs are validated against actual ROM-backed character/portrait data. Do not assume the character count or duplicate-selection policy.
+3. A distinct four-player side/ownership identity model for collision attribution, score, HUD and rescue accounting. Do not invent legacy side values 4/6.
+4. A four-player level-start contract. The original level record only contains two coordinate pairs, so supplemental players require a native spawn planner and validated safe candidate positions.
+5. An explicit lifetime boundary between pre-game character selection and in-game score/side ownership. Do not treat 0x1e84 as a four-entry array merely because it held two character IDs before gameplay.
+6. A compatibility adapter that leaves the original two-player menu, movie/replay and level-start behavior unchanged.
+
+## 6. Validation still required
+
+- Extract the portrait/character lookup tables and determine the valid character IDs and their associated sprite/metasprite data.
+- Trace the routine at $80:9A31 and its copy job through the complete portrait asset path.
+- Confirm when 0x1e84 changes from character IDs to score-side ownership and whether every menu/game transition resets it.
+- Trace all collision-ID sign/side consumers and score/HUD ownership lookups before defining supplemental player identities.
+- Verify a native four-player lobby, selection, spawn and score flow in the running game.
+
+## Conclusion
+
+The original lobby is a two-player join-and-swap flow, not a generic player-slot manager. Four Survivors should introduce a separate four-player lobby and identity model, while retaining the original menu as the unchanged two-player path. The character IDs, duplicate policy, supplemental collision identities and score ownership rules remain data/behavior questions requiring ROM-backed evidence.
