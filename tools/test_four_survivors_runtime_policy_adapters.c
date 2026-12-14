@@ -188,6 +188,76 @@ static bool null_snapshot_returns_empty_policy_results(void) {
 }
 
 
+static bool camera_manager_adapter_drives_shared_split_from_live_snapshot(void) {
+  FourSurvivorsSession session;
+  PlayerRuntimeRegistry registry;
+  FourSurvivorsRuntimeSnapshot snapshot;
+  Wram w;
+  CHECK(setup(&session, &registry, &w));
+  CHECK(four_survivors_runtime_snapshot_build(&session, &registry, &w,
+                                               &snapshot));
+  CameraManager manager;
+  const CameraManagerConfig config = {
+      .mode = {1.1, 0.8, 2u, 2u},
+      .viewport_width = 800.0,
+      .viewport_height = 600.0,
+      .padding_x = 10.0,
+      .padding_y = 10.0};
+  CHECK(camera_manager_init(&manager, &config, CAMERA_MODE_SHARED) ==
+        CAMERA_MANAGER_OK);
+  CameraManagerFrame frame = {0};
+  CHECK(camera_manager_update_from_runtime(&manager, &snapshot, &frame) ==
+        CAMERA_MANAGER_OK);
+  CHECK(frame.mode == CAMERA_MODE_SHARED && frame.bounds.player_count == 3u);
+  CHECK(camera_manager_update_from_runtime(&manager, &snapshot, &frame) ==
+        CAMERA_MANAGER_OK);
+  CHECK(frame.mode == CAMERA_MODE_SPLIT);
+  wram_w16(&w, 0x1aca + ACTOR_X, 110u);
+  wram_w16(&w, 0x1aca + ACTOR_Y, 110u);
+  CHECK(four_survivors_runtime_snapshot_build(&session, &registry, &w,
+                                               &snapshot));
+  CHECK(camera_manager_update_from_runtime(&manager, &snapshot, &frame) ==
+        CAMERA_MANAGER_OK);
+  CHECK(frame.mode == CAMERA_MODE_SPLIT);
+  CHECK(camera_manager_update_from_runtime(&manager, &snapshot, &frame) ==
+        CAMERA_MANAGER_OK);
+  CHECK(frame.mode == CAMERA_MODE_SHARED);
+  return true;
+}
+
+static bool camera_manager_adapter_preserves_state_when_no_players(void) {
+  FourSurvivorsSession session;
+  PlayerRuntimeRegistry registry;
+  FourSurvivorsRuntimeSnapshot snapshot;
+  Wram w;
+  CHECK(setup(&session, &registry, &w));
+  for (size_t i = 0; i < PLAYER_MANAGER_CAPACITY; ++i)
+    CHECK(player_gameplay_set_health(&session.gameplay, (PlayerId)i, 0) ==
+          PLAYER_GAMEPLAY_OK);
+  CHECK(four_survivors_runtime_snapshot_build(&session, &registry, &w,
+                                               &snapshot));
+  CameraManager manager;
+  const CameraManagerConfig config = {
+      .mode = {1.1, 0.8, 2u, 2u},
+      .viewport_width = 800.0,
+      .viewport_height = 600.0,
+      .padding_x = 10.0,
+      .padding_y = 10.0};
+  CHECK(camera_manager_init(&manager, &config, CAMERA_MODE_SPLIT) ==
+        CAMERA_MANAGER_OK);
+  CameraManagerFrame frame;
+  memset(&frame, 0x5a, sizeof frame);
+  CameraManagerFrame before = frame;
+  CHECK(camera_manager_update_from_runtime(&manager, &snapshot, &frame) ==
+        CAMERA_MANAGER_ERROR_NO_ACTIVE_PLAYERS);
+  CHECK(memcmp(&frame, &before, sizeof frame) == 0);
+  CHECK(manager.controller.mode == CAMERA_MODE_SPLIT);
+  CHECK(manager.controller.condition_frames == 0u);
+  CHECK(camera_manager_update_from_runtime(&manager, NULL, &frame) ==
+        CAMERA_MANAGER_ERROR_NULL_ARGUMENT);
+  return true;
+}
+
 static bool camera_fit_metric_adapter_uses_all_runtime_players(void) {
   FourSurvivorsSession session;
   PlayerRuntimeRegistry registry;
@@ -245,6 +315,8 @@ int main(void) {
       {"proximity_adapter_uses_present_runtime_positions", proximity_adapter_uses_present_runtime_positions},
       {"proximity_partner_adapter_uses_strict_axis_span", proximity_partner_adapter_uses_strict_axis_span},
       {"camera_fit_metric_adapter_uses_all_runtime_players", camera_fit_metric_adapter_uses_all_runtime_players},
+      {"camera_manager_adapter_drives_shared_split_from_live_snapshot", camera_manager_adapter_drives_shared_split_from_live_snapshot},
+      {"camera_manager_adapter_preserves_state_when_no_players", camera_manager_adapter_preserves_state_when_no_players},
       {"camera_fit_metric_adapter_fails_closed_without_players", camera_fit_metric_adapter_fails_closed_without_players},
       {"proximity_u16_partner_adapter_preserves_world_wrap", proximity_u16_partner_adapter_preserves_world_wrap},
   };
