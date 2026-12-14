@@ -2285,7 +2285,7 @@ int main(int argc, char** argv) {
   ui.ttf[0] = load_font(false);
   ui.ttf[1] = load_font(true);
   if (!ui.ttf[0]) {
-    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Zombies Ate My Neighbors",
+    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Zombies Ate My Neighbors: Four Survivors",
                              "The launcher could not find a font to draw with.", NULL);
     return 1;
   }
@@ -2301,7 +2301,7 @@ int main(int argc, char** argv) {
   int ww = (int)(asked_width * s), wh = (int)(780 * s);
   if (ww > usable.w * 9 / 10) ww = usable.w * 9 / 10;
   if (wh > usable.h * 9 / 10) wh = usable.h * 9 / 10;
-  ui.win = SDL_CreateWindow("Zombies Ate My Neighbors", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, ww, wh,
+  ui.win = SDL_CreateWindow("Zombies Ate My Neighbors: Four Survivors", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, ww, wh,
                             SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI | SDL_WINDOW_HIDDEN);
   if (!ui.win) { fprintf(stderr, "error: %s\n", SDL_GetError()); return 1; }
   SDL_SetWindowMinimumSize(ui.win, (int)(640 * s) < usable.w ? (int)(640 * s) : usable.w,
@@ -2312,7 +2312,7 @@ int main(int argc, char** argv) {
   SDL_SetRenderDrawBlendMode(ui.ren, SDL_BLENDMODE_BLEND);
   ui.scale = display_scale();
   if (!make_fonts()) {
-    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Zombies Ate My Neighbors",
+    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Zombies Ate My Neighbors: Four Survivors",
                              "The launcher could not make its font.", ui.win);
     return 1;
   }
