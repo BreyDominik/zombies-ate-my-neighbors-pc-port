@@ -4,11 +4,22 @@
 #include "camera_group.h"
 #include "runtime_snapshot.h"
 #include "spawn_plan.h"
+#include "player_proximity.h"
 #include "target_select.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+PlayerProximityResult player_proximity_nearest_from_runtime(
+    int32_t origin_x, int32_t origin_y,
+    const FourSurvivorsRuntimeSnapshot *snapshot,
+    bool exclude_player, PlayerId excluded);
+
+PlayerProximityResult player_proximity_nearest_within_axis_span_from_runtime(
+    int32_t origin_x, int32_t origin_y,
+    const FourSurvivorsRuntimeSnapshot *snapshot,
+    bool exclude_player, PlayerId excluded, uint64_t axis_span);
 
 PlayerTargetResult player_target_select_from_runtime(
     int32_t origin_x, int32_t origin_y,
