@@ -53,7 +53,7 @@ This module does not allocate or free engine resources, read/write WRAM, start t
 
 ## Tests
 
-Six ROM-free tests cover binding both actor records, invalid handles, cross-role alias prevention, duplicate identity, stale teardown and invalid arguments. The headless workflow compiles with warnings as errors and runs the tests without SDL or a ROM.
+Seven ROM-free tests cover binding both actor records, invalid handles, cross-role alias prevention, duplicate identity, stale teardown, invalid arguments and reverse ownership resolution from scheduler/actor handles. The headless workflow compiles with warnings as errors and runs the tests without SDL or a ROM.
 
 
 ## Resolving collision/runtime ownership
