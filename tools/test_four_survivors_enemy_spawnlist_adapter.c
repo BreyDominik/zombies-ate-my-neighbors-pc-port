@@ -2,6 +2,7 @@
 
 #include "port/thread.h"
 #include "port/step.h"
+#include "port/oam.h"
 
 #include <assert.h>
 #include <stdio.h>
