@@ -121,3 +121,54 @@ jobs:
             exit 1
           }
           Write-Host 'PowerShell extraction script syntax: OK'
+
+      - name: Exercise extraction script with a mock asset tool
+        shell: pwsh
+        run: |
+          $testRoot = Join-Path $env:RUNNER_TEMP 'four-survivors-extraction-test'
+          $rom = Join-Path $testRoot 'dummy.sfc'
+          $mock = Join-Path $testRoot 'mock-zamn-assets.cmd'
+          $output = Join-Path $testRoot 'reports'
+          $archive = Join-Path $PWD 'four-survivors-local-extracts.zip'
+          New-Item -ItemType Directory -Force -Path $testRoot | Out-Null
+          [System.IO.File]::WriteAllBytes($rom, [byte[]](1, 2, 3, 4))
+          @'
+          @echo off
+          echo Mock %1 report for level %3
+          exit /b 0
+          '@ | Set-Content -LiteralPath $mock -Encoding ASCII
+
+          try {
+            & (Join-Path $PWD 'tools/extract_four_survivors_reference.ps1') `
+              -RomPath $rom -AssetsExe $mock -OutputDirectory $output
+
+            $reports = @(Get-ChildItem -LiteralPath (Join-Path $output 'levels') -Filter 'level-??-*.txt' -File)
+            if ($reports.Count -ne 112) {
+              throw "Expected 112 reports, found $($reports.Count)."
+            }
+            if (@($reports | Where-Object { $_.Length -eq 0 }).Count -ne 0) {
+              throw 'The extraction produced an empty report.'
+            }
+            if (-not (Test-Path -LiteralPath $archive -PathType Leaf)) {
+              throw 'The extraction archive was not created.'
+            }
+
+            $expanded = Join-Path $testRoot 'expanded'
+            Expand-Archive -LiteralPath $archive -DestinationPath $expanded
+            $archivedReports = @(Get-ChildItem -LiteralPath (Join-Path $expanded 'levels') -Filter 'level-??-*.txt' -File)
+            if ($archivedReports.Count -ne 112) {
+              throw "Expected 112 archived reports, found $($archivedReports.Count)."
+            }
+            if (Test-Path -LiteralPath (Join-Path $expanded 'dummy.sfc')) {
+              throw 'The ROM was incorrectly included in the archive.'
+            }
+            Write-Host 'Mock extraction: 112 reports archived; ROM excluded.'
+          }
+          finally {
+            if (Test-Path -LiteralPath $archive) {
+              Remove-Item -LiteralPath $archive -Force
+            }
+            if (Test-Path -LiteralPath $testRoot) {
+              Remove-Item -LiteralPath $testRoot -Recurse -Force
+            }
+          }
