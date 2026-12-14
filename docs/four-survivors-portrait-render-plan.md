@@ -17,7 +17,7 @@ A joined player without a selected portrait remains in the plan with `joined = t
 
 ## Identity and layout boundaries
 
-The plan is indexed by logical PlayerId P1–P4. It does not use portrait IDs as player, score or collision identities. The caller supplies four destination offsets and four frame positions; the plan checks even alignment but does not check final 16-bit copy bounds or overlap. The rendering layer performs the copy-bound validation. The rendering layer can consume the plan with the additive `portrait_copy_at()` and `portrait_sprites_begin_four()` frontend helpers.
+The plan is indexed by logical PlayerId P1–P4. It does not use portrait IDs as player, score or collision identities. The caller supplies four destination offsets and four frame positions; the plan checks even alignment but does not check final 16-bit copy bounds or overlap. The rendering layer performs copy-bound validation and rejects overlapping visible portraits. Its current verified copy window accommodates at most two visible images; a four-image layout needs a separately validated larger tilemap/VRAM region. The rendering layer can consume the plan with the additive `portrait_copy_at()` and `portrait_sprites_begin_four()` frontend helpers.
 
 ## Tests
 
