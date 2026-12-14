@@ -277,10 +277,10 @@ void portrait_copy(Wram* w, const Rom* rom, uint16_t page, uint8_t db,
 /* Four Survivors can reuse the original portrait art at caller-chosen map offsets. */
 bool portrait_copy_at_supported(uint16_t x, uint16_t destination_offset) {
   const uint32_t end =
-      (uint32_t)PORTRAIT_MAP_AT + destination_offset +
+      (uint32_t)destination_offset +
       (uint32_t)(PORTRAIT_ROWS - 1) * PORTRAIT_MAP_ROW + PORTRAIT_ROW_BYTES;
   return (x == 0 || x == 4) && (destination_offset & 1u) == 0 &&
-         end <= 0x10000u;
+         end <= 0x0400u;
 }
 
 bool portrait_copy_at(Wram* w, const Rom* rom, uint16_t page, uint8_t db,
