@@ -18,7 +18,7 @@
 3. Set that record's ACTOR_THREAD owner to the actual scheduler slot.
 4. Allocate the hand-weapon record and assign the same owner.
 5. Return both actual WRAM record offsets only after both allocations succeed.
-6. If the second allocation fails, free the first record and verify that it is inactive, no longer listed, and that the original actor-list head has been restored. Report a rollback failure rather than claiming success if that invariant is not met.
+6. If the second allocation fails, free the first record and verify that it is inactive, no longer listed, and that the original actor-list head has been restored. Report a rollback failure rather than claiming success if that invariant is not met; retain the first record's handle in the output for diagnosis.
 
 The allocator does not derive actor-record offsets from PlayerId. It returns the real records assigned by the engine.
 
@@ -33,4 +33,4 @@ The allocator does not derive actor-record offsets from PlayerId. It returns the
 
 ## Tests
 
-Four synthetic-WRAM tests cover two distinct owned records, invalid/non-live/non-current scheduler slots, full-pool failure without list mutation, and rollback when only one actor record is available. The test target is part of the headless CI suite.
+Five synthetic-WRAM tests cover two distinct owned records, invalid/non-live/non-current scheduler slots, full-pool failure without list mutation, rollback when only one actor record is available, and fail-closed reporting with a diagnostic record handle when the pre-existing actor list is corrupt. The test target is part of the headless CI suite.
