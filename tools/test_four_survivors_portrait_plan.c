@@ -63,7 +63,7 @@ static void test_unjoined_slots_keep_frame_positions_without_portraits(void) {
   assert(plan.frame_position[0].x == 1 && plan.frame_position[3].y == 8);
 }
 
-static void test_joined_player_without_selection_is_rejected_atomically(void) {
+static void test_joined_player_without_selection_keeps_placeholder(void) {
   FourSurvivorsLobby lobby;
   setup_lobby(&lobby);
   const uint16_t offsets[4] = {0x0200, 0x0400, 0x0600, 0x0800};
@@ -73,8 +73,12 @@ static void test_joined_player_without_selection_is_rejected_atomically(void) {
   const FourSurvivorsPortraitPlan before = plan;
   assert(four_survivors_portrait_plan_build(&lobby, offsets, positions,
                                              &plan) ==
-         FOUR_SURVIVORS_PORTRAIT_PLAN_ERROR_CHARACTER_NOT_SELECTED);
-  assert(memcmp(&plan, &before, sizeof plan) == 0);
+         FOUR_SURVIVORS_PORTRAIT_PLAN_OK);
+  assert(plan.joined[0]);
+  assert(!plan.ready[0]);
+  assert(!plan.portrait_visible[0]);
+  assert(plan.frame_position[0].x == positions[0].x);
+  assert(plan.tilemap_offset[0] == offsets[0]);
 }
 
 static void test_odd_tilemap_offset_is_rejected_atomically(void) {
@@ -136,7 +140,7 @@ static void test_ready_state_is_included_in_render_plan(void) {
 int main(void) {
   test_maps_original_character_ids_to_portrait_copy_offsets();
   test_unjoined_slots_keep_frame_positions_without_portraits();
-  test_joined_player_without_selection_is_rejected_atomically();
+  test_joined_player_without_selection_keeps_placeholder();
   test_odd_tilemap_offset_is_rejected_atomically();
   test_invalid_arguments_and_uninitialized_lobby_fail_closed();
   test_ready_state_is_included_in_render_plan();
