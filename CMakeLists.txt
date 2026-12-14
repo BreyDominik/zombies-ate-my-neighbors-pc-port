@@ -509,6 +509,18 @@ add_executable(zamn_test_four_survivors_input_frame
 target_link_libraries(zamn_test_four_survivors_input_frame
   PRIVATE zamn_four_survivors_input_frame)
 
+add_library(zamn_four_survivors_character_selection STATIC
+  src/four_survivors/character_selection.c)
+target_include_directories(zamn_four_survivors_character_selection
+  PUBLIC src/four_survivors)
+target_link_libraries(zamn_four_survivors_character_selection
+  PUBLIC zamn_four_survivors_player_manager)
+
+add_executable(zamn_test_four_survivors_character_selection
+  tools/test_four_survivors_character_selection.c)
+target_link_libraries(zamn_test_four_survivors_character_selection
+  PRIVATE zamn_four_survivors_character_selection)
+
 add_library(zamn_four_survivors_selection_cycle STATIC
   src/four_survivors/selection_cycle.c)
 target_include_directories(zamn_four_survivors_selection_cycle
