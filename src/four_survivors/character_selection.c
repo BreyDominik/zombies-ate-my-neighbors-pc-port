@@ -40,6 +40,19 @@ CharacterSelectionResult character_selection_init(
   return CHARACTER_SELECTION_OK;
 }
 
+static const uint16_t original_character_ids[
+    CHARACTER_SELECTION_ORIGINAL_CHARACTER_COUNT] = {
+    CHARACTER_SELECTION_ORIGINAL_CHARACTER_ID_1,
+    CHARACTER_SELECTION_ORIGINAL_CHARACTER_ID_2};
+
+CharacterSelectionResult character_selection_init_original_roster(
+    CharacterSelection *selection, bool allow_duplicates) {
+  const CharacterSelectionCatalog catalog = {
+      original_character_ids, CHARACTER_SELECTION_ORIGINAL_CHARACTER_COUNT,
+      allow_duplicates};
+  return character_selection_init(selection, &catalog);
+}
+
 CharacterSelectionResult character_selection_set(
     CharacterSelection *selection, PlayerId player, uint16_t character_id) {
   if (selection == NULL) return CHARACTER_SELECTION_ERROR_NULL_ARGUMENT;
