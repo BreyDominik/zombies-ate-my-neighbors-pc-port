@@ -62,7 +62,7 @@ PlayerTargetResult player_target_select(
   }
 
   result.target = best_id;
-  result.distance_squared = best_distance;
+  result.distance = best_distance;
   result.found = true;
   return result;
 }
