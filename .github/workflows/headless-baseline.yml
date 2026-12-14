@@ -94,5 +94,5 @@ jobs:
 
       - name: Verify full Four Survivors window title is embedded
         run: |
-          strings build-sdl/zamn | grep -F "Zombies Ate My Neighbors: Four Survivors"
+          strings zamn | grep -F "Zombies Ate My Neighbors: Four Survivors"
           strings build-sdl/zamn_launcher | grep -F "Zombies Ate My Neighbors: Four Survivors"
