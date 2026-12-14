@@ -4,7 +4,7 @@
 
 `target_select.*` is a pure, backend-neutral policy module for an actor that needs to choose among P1-P4. The caller supplies a snapshot of each player's logical identity, world position and eligibility flags.
 
-Eligibility requires all three: active, alive and targetable. Selection uses squared Euclidean distance, stable P1-to-P4 tie-breaking and an optional squared-distance switching margin. If the current target remains eligible, the selector retains it until a challenger is closer by more than the configured margin. Arithmetic saturates at `UINT64_MAX` for extreme coordinates.
+Eligibility requires all three: active, alive and targetable. Selection uses Manhattan distance (|dx| + |dy|), matching the native actor_nearest routine, stable P1-to-P4 tie-breaking and an optional distance switching margin. If the current target remains eligible, the selector retains it until a challenger is closer by more than the configured margin. Arithmetic saturates at `UINT64_MAX` for extreme coordinates.
 
 The module does not read actor state, choose a game-specific target priority, mutate AI, or infer eligibility from legacy A/B collision IDs. A future AI adapter must construct the candidate snapshot from the native Player Manager and Player Runtime.
 
