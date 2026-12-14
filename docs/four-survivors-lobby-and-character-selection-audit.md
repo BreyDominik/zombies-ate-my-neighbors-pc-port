@@ -53,6 +53,10 @@ The port's `frontend.h` identifies the original tables and copy geometry:
 
 The pointer/table addresses and copy dimensions are source-audited; actual pointer contents and the exact tilemap destinations still require the user's local ROM for extraction. The Four Survivors renderer reuses the verified source portrait IDs and copy dimensions with caller-owned destination offsets, while retaining the original two-position routine unchanged. Its current integration rejects destinations outside the original 0x400-byte DMA window or overlapping row spans, so it supports at most two visible portrait images. It must not index `PORTRAIT_PLACES` with y=4 or y=6, because the original guard and table only define two destinations.
 
+### Current Four Survivors portrait-renderer boundary
+
+The additive renderer can allocate four frame actors and produce a four-slot plan, but its image-copy helper is deliberately bounded to the source-verified 0x400-byte portrait copy region (16 rows at a 0x40-byte stride). That region supports the two original 13-tile-wide portraits side by side. A third visible portrait is rejected before any actor allocation. Four simultaneous portrait images therefore still require a separately audited larger tilemap region and VRAM transfer path; the current four-slot frame/placeholder support is not a complete four-portrait lobby.
+
 ## 3. WRAM lifetime alias: character choices become score-side ownership
 
 W_PLAYERS_CHARACTERS (menus.h) and W_SCORE_SLOT_SIDE (wram.h) both name WRAM address 0x1e84.
