@@ -8,7 +8,7 @@
 
 The current player page is not parameterized for four logical players. Its setup path indexes multiple ROM tables and legacy WRAM arrays using a doubled player/side value that is valid only for the two original players. The explicit guard in `player_page_records_supported()` rejects values above 2, but removing that guard would not make the remaining lookups safe.
 
-A second independent two-player limit exists in the native frontend weapon/item cycle-request queue: its storage has two entries, and its index expression folds any doubled player value into one of those two entries. A naïve P3/P4 call would alias P1/P2 cycle requests.
+A second independent two-player limit remains in the legacy frontend weapon/item cycle-request queue: its storage has two entries, and its index expression folds any doubled player value into one of those two entries. A naïve P3/P4 call into that legacy API would alias P1/P2 cycle requests. Four Survivors now has a separate four-player selection-cycle queue and a native session consumer for its own Player State Store; that new path is not yet connected to the live emulated player-thread execution.
 
 These are separate from the four-player `InputManager`, which already stores bindings and normalized frame samples for four PlayerIds. That module does not yet replace the legacy page's weapon/item selection and cycle execution path.
 
@@ -76,14 +76,14 @@ This maps doubled player values 0 and 2 to the two entries. Any hypothetical dou
 
 The queue is frontend-side transient state, not the persistent inventory itself. It must not be expanded by changing only the array dimensions: callers, page indices, player-frame consumers, and the queue's save/restore structure must be audited together.
 
-The Four Survivors `InputManager` already has four independent `InputPlayerBinding` entries and an `InputFrame` with four normalized samples. It currently publishes generic action bits and axes; it does not yet implement a four-player weapon/item cycle queue or connect those actions to a live player-thread execution path.
+The Four Survivors `InputManager` has four independent `InputPlayerBinding` entries and an `InputFrame` with four normalized samples. Its normalized actions feed a separate four-player selection-cycle queue. `four_survivors_session_apply_selection_cycles()` consumes pending weapon/item requests and applies them to each active player's native inventory state, skipping empty slots and wrapping at either end. This path remains separate from the legacy two-player queue and is not yet connected to the live emulated player-thread execution.
 
 ## 5. Safe integration consequences
 
 1. Keep the original `player_page_begin()`, `player_page_records()`, `player_state_normal()` and original P1/P2 cycle queue behavior unchanged for legacy sessions.
 2. Do not remove the `player_page_records_supported()` guard or pass 4/6 into the existing ROM table lookups.
 3. Define a native supplemental-player identity profile only after the required metasprite, collision classification, inventory, item and weapon-data sources are identified and validated.
-4. Give P3/P4 native selection/inventory state and a four-entry action queue; do not route them through two-entry legacy tables.
+4. Give P3/P4 native selection/inventory state and a four-entry action queue; do not route them through two-entry legacy tables. The separate Four Survivors queue and session-level inventory consumer are implemented; live player-thread wiring remains outstanding.
 5. Keep logical PlayerId, legacy doubled player index, scheduler slot, direct page, player actor record, weapon actor record and collision classification as distinct types/handles.
 6. Before exposing a supplemental player as active, validate the full page contract: all required direct-page fields, both actor records, actor ownership, collision routing, initial pose, weapon metasprite and state-store binding.
 7. Add tests that prove P3/P4 cannot alias P1/P2 in action queues and that invalid legacy table indices fail closed.
@@ -93,7 +93,7 @@ The Four Survivors `InputManager` already has four independent `InputPlayerBindi
 - Inspect the reference ROM's relevant tables and confirm their exact entry counts and contents for player/collision/weapon identities.
 - Trace the player thread's complete initialization and teardown, including all direct-page fields read by the emulated stretches.
 - Determine how the original two-player input arrays are populated and whether any shared input path reads beyond the two documented entries.
-- Trace all weapon/item cycle-request call sites and the point where pending requests are consumed.
+- Trace all weapon/item cycle-request call sites and connect the native Four Survivors selection consumer to the eventual supplemental player-thread frame path; preserve the legacy two-player queue unchanged.
 - Validate the complete native supplemental-player page against actual gameplay, including weapon switching, item switching, pickup, firing, collision, death and respawn.
 
 ## Conclusion
