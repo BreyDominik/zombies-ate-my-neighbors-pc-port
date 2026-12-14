@@ -43,3 +43,12 @@ If engine teardown fails, the player remains registered but inactive, and the re
 Seven ROM-free tests use a mock engine adapter to cover successful start/stop, atomic create failure, invalid and aliased handles, retry after failed teardown and orphan cleanup, four independent players and invalid/duplicate lifecycle calls.
 
 This is a tested transaction coordinator, not a live player creator. The real adapter still needs to implement player thread creation, direct-page setup, both actor allocations, collision/metasprite initialization and reverse-order teardown against the port's engine/ROM boundary. It is deliberately not connected to `players_begin()` until those engine operations can be implemented and validated.
+
+
+## Transactional actor-pair allocation
+
+The engine-side bootstrap can now use `player_runtime_allocate_actor_pair()` after it has created and entered the correct live scheduler thread. The helper reserves the player display record and hand-weapon record through the port's native actor allocator, captures the returned offsets, and assigns the current scheduler task as owner. It fails closed when the thread is invalid, inactive or not the current task.
+
+If only one actor record remains free, the helper allocates the first and then rolls it back when the second allocation fails. The rollback uses the original owner-checked actor-free routine and verifies that the record is inactive and absent from the actor list before reporting ordinary capacity exhaustion. A rollback that cannot be verified is reported distinctly.
+
+This helper does not initialize actor graphics, collision identity, positions or player-page direct-page fields. The caller must perform those steps using verified per-player profile data before binding the pair as a playable player.
