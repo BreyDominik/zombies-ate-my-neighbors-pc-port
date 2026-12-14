@@ -45,13 +45,13 @@ PlayerSpawnPlan player_spawn_plan_supplemental(
 
   for (size_t i = 0; i < candidate_count; ++i) {
     const PlayerSpawnCandidate *a = &candidates[i];
-    if (!a->map_valid || !a->hazard_free) continue;
+    if (!a->map_valid || !a->actors_clear || !a->hazard_free) continue;
     const uint64_t clearance_a =
         candidate_clearance(a, occupants, occupant_count);
 
     for (size_t j = i + 1u; j < candidate_count; ++j) {
       const PlayerSpawnCandidate *b = &candidates[j];
-      if (!b->map_valid || !b->hazard_free) continue;
+      if (!b->map_valid || !b->actors_clear || !b->hazard_free) continue;
 
       const uint64_t pair_distance =
           distance_squared(a->x, a->y, b->x, b->y);
