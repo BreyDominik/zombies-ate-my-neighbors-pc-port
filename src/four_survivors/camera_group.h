@@ -39,6 +39,16 @@ typedef struct {
 CameraGroupBounds camera_group_bounds_compute(
     const CameraPlayerPoint players[PLAYER_MANAGER_CAPACITY]);
 
+/*
+ * Normalize the group extents (plus symmetric world-space padding) against
+ * the caller's viewport. Values <= 1 fit; values > 1 exceed at least one axis.
+ * The caller chooses viewport dimensions and Shared/Split thresholds.
+ */
+bool camera_group_fit_metric(const CameraGroupBounds *bounds,
+                             double viewport_width, double viewport_height,
+                             double padding_x, double padding_y,
+                             double *fit_metric);
+
 #ifdef __cplusplus
 }
 #endif
