@@ -46,7 +46,7 @@ static void test_lobby_plan_renders_original_portraits_for_four_slots(void) {
          FOUR_SURVIVORS_LOBBY_OK);
   assert(four_survivors_lobby_select_character(&lobby, PLAYER_ID_P2, 2u) ==
          FOUR_SURVIVORS_LOBBY_OK);
-  const uint16_t offsets[4] = {0x0000, 0x001a, 0x0200, 0x0300};
+  const uint16_t offsets[4] = {0x0000, 0x001a, 0x0400, 0x0600};
   const FourSurvivorsPortraitFramePosition positions[4] = {
       {24, 40}, {120, 40}, {24, 144}, {120, 144}};
   assert(four_survivors_portrait_plan_build(&lobby, offsets, positions,
@@ -139,8 +139,8 @@ static void test_overlapping_portrait_destinations_fail_before_allocation(void) 
   plan.portrait_visible[1] = true;
   plan.portrait_x[0] = 0u;
   plan.portrait_x[1] = 4u;
-  plan.tilemap_offset[0] = 0x0200u;
-  plan.tilemap_offset[1] = 0x0400u;
+  plan.tilemap_offset[0] = 0x0000u;
+  plan.tilemap_offset[1] = 0x0010u;
   assert(four_survivors_portrait_render_apply(
              &wram, &rom, &cpu, 0x3000, 0x80, &plan, records) ==
          FOUR_SURVIVORS_PORTRAIT_RENDER_ERROR_INVALID_PLAN);
@@ -195,15 +195,21 @@ static void test_overlapping_and_wrapping_destinations_are_rejected(void) {
   Rom rom = {rom_bytes, sizeof rom_bytes};
   FourSurvivorsPortraitPlan plan = {0};
   setup_thread(&wram, &cpu);
-  plan.tilemap_offset[0] = 0x0200u;
-  plan.tilemap_offset[1] = 0x0228u; /* overlaps row 1 of slot 0 */
+  plan.joined[0] = true;
+  plan.joined[1] = true;
+  plan.portrait_visible[0] = true;
+  plan.portrait_visible[1] = true;
+  plan.portrait_x[0] = 0u;
+  plan.portrait_x[1] = 4u;
+  plan.tilemap_offset[0] = 0x0000u;
+  plan.tilemap_offset[1] = 0x0010u; /* overlaps row 0 of slot 0 */
   plan.tilemap_offset[2] = 0x0600u;
   plan.tilemap_offset[3] = 0x0800u;
   assert(four_survivors_portrait_render_apply(
              &wram, &rom, &cpu, 0x3000, 0x80, &plan, records) ==
          FOUR_SURVIVORS_PORTRAIT_RENDER_ERROR_INVALID_PLAN);
-  plan.tilemap_offset[1] = 0x0400u;
-  plan.tilemap_offset[0] = 0x9726u; /* full image would wrap 16-bit offset */
+  plan.tilemap_offset[1] = 0x001au;
+  plan.tilemap_offset[0] = 0x9726u; /* full image exceeds legacy map */
   assert(four_survivors_portrait_render_apply(
              &wram, &rom, &cpu, 0x3000, 0x80, &plan, records) ==
          FOUR_SURVIVORS_PORTRAIT_RENDER_ERROR_INVALID_PLAN);
