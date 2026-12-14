@@ -13,12 +13,27 @@ static bool record_is_active(const Wram *wram, uint16_t record) {
   return (wram_r16(wram, (uint32_t)record + ACTOR_FLAGS) & ACTOR_ACTIVE) != 0;
 }
 
+static bool actor_list_contains_or_is_invalid(const Wram *wram,
+                                                  uint16_t record) {
+  uint16_t at = wram_r16(wram, W_ACTOR_LIST_HEAD);
+  for (size_t visited = 0; at != 0; ++visited) {
+    if (at == record) return true;
+    if (visited >= ACTOR_SLOT_COUNT || at < W_ACTOR_SLOTS ||
+        at > ACTOR_SLOT_LAST ||
+        ((at - W_ACTOR_SLOTS) % ACTOR_SLOT_STRIDE) != 0)
+      return true;
+    at = wram_r16(wram, (uint16_t)(at + ACTOR_NEXT));
+  }
+  return false;
+}
+
 static bool rollback_record(Wram *wram, uint16_t record,
-                           uint16_t original_list_head) {
+                            uint16_t original_list_head) {
   SlotFreeRegs freed;
   actor_slot_free(wram, record, 0, 0, 0, &freed);
   return !record_is_active(wram, record) &&
          wram_r16(wram, W_ACTOR_LIST_HEAD) == original_list_head &&
+         !actor_list_contains_or_is_invalid(wram, record) &&
          actor_list_place(wram, record) == -2;
 }
 
@@ -49,9 +64,10 @@ PlayerRuntimeActorAllocatorResult player_runtime_allocate_actor_pair(
   SlotAllocRegs weapon;
   actor_slot_alloc(wram, caller_db, &weapon);
   if (weapon.c) {
-    return rollback_record(wram, player.a, original_list_head)
-               ? PLAYER_RUNTIME_ACTOR_ALLOCATOR_ERROR_NO_RECORDS
-               : PLAYER_RUNTIME_ACTOR_ALLOCATOR_ERROR_ROLLBACK_FAILED;
+    if (rollback_record(wram, player.a, original_list_head))
+      return PLAYER_RUNTIME_ACTOR_ALLOCATOR_ERROR_NO_RECORDS;
+    allocation->player_record = player.a;
+    return PLAYER_RUNTIME_ACTOR_ALLOCATOR_ERROR_ROLLBACK_FAILED;
   }
   wram_w16(wram, (uint32_t)weapon.a + ACTOR_THREAD, owner);
 
