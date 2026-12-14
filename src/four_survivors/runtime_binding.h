@@ -22,7 +22,8 @@ typedef struct {
   PlayerId player;
   uint8_t scheduler_slot; /* doubled byte offset returned by thread_spawn_low */
   uint16_t direct_page;   /* opaque direct-page address obtained from runtime */
-  uint16_t actor_record;  /* WRAM offset of the actor display record */
+  uint16_t actor_record;  /* WRAM offset of the player display record */
+  uint16_t weapon_record; /* WRAM offset of the separate hand-weapon record */
   bool bound;
 } PlayerRuntimeBinding;
 
@@ -48,7 +49,7 @@ void player_runtime_registry_init(PlayerRuntimeRegistry *registry);
 /* Retain handles already allocated by the engine; performs no WRAM access. */
 PlayerRuntimeBindingResult player_runtime_registry_bind(
     PlayerRuntimeRegistry *registry, PlayerId player, int scheduler_slot,
-    uint16_t direct_page, uint16_t actor_record);
+    uint16_t direct_page, uint16_t actor_record, uint16_t weapon_record);
 
 /*
  * Call only after the engine has successfully torn down all three resources.
@@ -56,7 +57,7 @@ PlayerRuntimeBindingResult player_runtime_registry_bind(
  */
 PlayerRuntimeBindingResult player_runtime_registry_unbind(
     PlayerRuntimeRegistry *registry, PlayerId player, int scheduler_slot,
-    uint16_t direct_page, uint16_t actor_record);
+    uint16_t direct_page, uint16_t actor_record, uint16_t weapon_record);
 
 const PlayerRuntimeBinding *player_runtime_registry_get(
     const PlayerRuntimeRegistry *registry, PlayerId player);
