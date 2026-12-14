@@ -70,7 +70,6 @@ static void test_joined_player_without_selection_keeps_placeholder(void) {
   const FourSurvivorsPortraitFramePosition positions[4] = {{0}};
   FourSurvivorsPortraitPlan plan;
   memset(&plan, 0x5a, sizeof plan);
-  const FourSurvivorsPortraitPlan before = plan;
   assert(four_survivors_portrait_plan_build(&lobby, offsets, positions,
                                              &plan) ==
          FOUR_SURVIVORS_PORTRAIT_PLAN_OK);
