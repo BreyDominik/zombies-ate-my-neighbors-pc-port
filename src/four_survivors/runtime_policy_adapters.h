@@ -25,6 +25,11 @@ PlayerProximityResult player_proximity_nearest_from_runtime(
     const FourSurvivorsRuntimeSnapshot *snapshot,
     bool exclude_player, PlayerId excluded);
 
+PlayerProximityResult player_proximity_nearest_within_axis_span_u16_from_runtime(
+    uint16_t origin_x, uint16_t origin_y,
+    const FourSurvivorsRuntimeSnapshot *snapshot,
+    bool exclude_player, PlayerId excluded, uint16_t axis_span);
+
 PlayerProximityResult player_proximity_nearest_within_axis_span_from_runtime(
     int32_t origin_x, int32_t origin_y,
     const FourSurvivorsRuntimeSnapshot *snapshot,
