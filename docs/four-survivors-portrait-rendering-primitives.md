@@ -14,7 +14,7 @@ The helper does not invent destination offsets, reserve tilemap regions or check
 
 `portrait_sprites_begin_four()` allocates four actor display records using the port's existing `actor_slot_alloc()` routine. The caller supplies four screen-space X/Y positions. All four records use the original `PORTRAIT_SPRITE_PICTURE`, bank and flags.
 
-The operation requires the current scheduler task to be a live slot and validates the complete actor list before mutation. It allocates all four records before dressing them. If capacity is exhausted partway through, it frees the partial allocation in reverse order and verifies that the original actor-list head is restored. Rollback failure is reported separately and retains the handles for diagnosis. The original two-record `portrait_sprites_begin()` remains unchanged.
+The operation requires the current scheduler task to be a live slot and validates the complete actor list before mutation. It allocates all four records before dressing them. If capacity is exhausted partway through, it frees the partial allocation in reverse order and verifies that the original actor-list head is restored. Rollback failure is reported separately and retains the handles for diagnosis. The paired `portrait_sprites_end_four()` validates the exact current scheduler owner, four distinct actor handles and actor-list integrity before freeing in reverse order. It accepts already-freed records, so a partially completed teardown can be retried. The original two-record `portrait_sprites_begin()` remains unchanged.
 
 ## Deliberate boundaries
 
@@ -27,7 +27,7 @@ The operation requires the current scheduler task to be a live slot and validate
 
 ## Tests
 
-Five synthetic tests cover portrait data copied from a synthetic ROM into a caller-selected map offset, rejection of invalid copy requests without mutation, successful four-frame allocation, rollback when only three actor slots remain, and rejection of an invalid thread or corrupt actor list. These tests validate the new helper contracts, not the actual visual layout in the game.
+Eight synthetic tests cover portrait data copied from a synthetic ROM into a caller-selected map offset, rejection of invalid copy requests without mutation, successful four-frame allocation, rollback when only three actor slots remain, rejection of an invalid thread or corrupt actor list, idempotent teardown, owner mismatch and retry after partial cleanup. These tests validate the new helper contracts, not the actual visual layout in the game.
 
 
 ## Lobby-to-portrait render plan
