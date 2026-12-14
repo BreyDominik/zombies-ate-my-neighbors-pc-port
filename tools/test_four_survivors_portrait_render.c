@@ -62,9 +62,7 @@ static void test_lobby_plan_renders_original_portraits_for_four_slots(void) {
   memset(rom_bytes + ROM_PORTRAIT_2, 0x22,
          PORTRAIT_ROWS * PORTRAIT_ROW_BYTES);
   setup_thread(&wram, &cpu);
-  memset(&wram, 0xcc, sizeof wram);
-  wram_w16(&wram, W_SCHED_CUR_TASK, 0);
-  wram_w16(&wram, W_THREAD_WAIT, THREAD_WAIT_NEW);
+  wram_w8(&wram, PORTRAIT_MAP_AT + offsets[3], 0xcc);
 
   assert(four_survivors_portrait_render_apply(
              &wram, &rom, &cpu, 0x3000, 0x80, &plan, records) ==
