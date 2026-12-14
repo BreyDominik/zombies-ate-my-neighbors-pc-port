@@ -71,13 +71,14 @@ foreach ($level in 1..56) {
 
         $result = & $assets $command.Name $rom "$level" 2>&1
         $exitCode = $LASTEXITCODE
-        $result | Set-Content -LiteralPath $destination -Encoding UTF8
+        $reportText = ($result | Out-String).TrimEnd()
+        Set-Content -LiteralPath $destination -Value $reportText -Encoding UTF8
 
-        $reportBytes = (Get-Item -LiteralPath $destination).Length
+        $reportIsEmpty = [string]::IsNullOrWhiteSpace($reportText)
         if ($exitCode -ne 0) {
             $failures.Add("$($command.Name) level $level (exit $exitCode)")
         }
-        elseif ($reportBytes -eq 0) {
+        elseif ($reportIsEmpty) {
             $failures.Add("$($command.Name) level $level (empty report)")
         }
     }
