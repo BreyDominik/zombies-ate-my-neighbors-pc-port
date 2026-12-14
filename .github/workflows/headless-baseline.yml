@@ -44,3 +44,4 @@ jobs:
           ./build/zamn_test_four_survivors_input_frame
           ./build/zamn_test_four_survivors_input_manager
           ./build/zamn_test_four_survivors_legacy_adapter
+          ./build/zamn_test_four_survivors_session
