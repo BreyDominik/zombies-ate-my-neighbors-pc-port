@@ -71,6 +71,7 @@ jobs:
           ./build/zamn_test_four_survivors_spawn_candidate_validation
           ./build/zamn_test_four_survivors_camera_group
           ./build/zamn_test_four_survivors_camera_manager
+          ./build/zamn_test_four_survivors_camera_layout
           ./build/zamn_test_four_survivors_hud_snapshot
 
   linux-sdl-frontend:
