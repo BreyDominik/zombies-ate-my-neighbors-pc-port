@@ -487,12 +487,26 @@ add_executable(zamn_test_four_survivors_player_state
 target_link_libraries(zamn_test_four_survivors_player_state
   PRIVATE zamn_four_survivors_player_state)
 
+add_library(zamn_four_survivors_player_gameplay_state STATIC
+  src/four_survivors/player_gameplay_state.c)
+target_include_directories(zamn_four_survivors_player_gameplay_state
+  PUBLIC src/four_survivors)
+target_link_libraries(zamn_four_survivors_player_gameplay_state
+  PUBLIC zamn_four_survivors_player_manager)
+
+add_executable(zamn_test_four_survivors_player_gameplay_state
+  tools/test_four_survivors_player_gameplay_state.c)
+target_link_libraries(zamn_test_four_survivors_player_gameplay_state
+  PRIVATE zamn_four_survivors_player_gameplay_state)
+
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
   foreach(target
       zamn_four_survivors_player_manager
       zamn_four_survivors_player_state
+      zamn_four_survivors_player_gameplay_state
       zamn_test_four_survivors_player_manager
-      zamn_test_four_survivors_player_state)
+      zamn_test_four_survivors_player_state
+      zamn_test_four_survivors_player_gameplay_state)
     target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror)
   endforeach()
 endif()
