@@ -6,7 +6,7 @@
 
 ## Lifecycle
 
-- Validate all visible portrait IDs and even tilemap offsets before allocating any actor records.
+- Require an empty output-handle array so existing actor ownership cannot be overwritten.\n- Validate joined/ready/visibility consistency, all even tilemap offsets and all visible portrait IDs before allocating any actor records.
 - Allocate all four frame records transactionally through `portrait_sprites_begin_four()`.
 - Copy visible portraits using `portrait_copy_at()`, reusing the original ROM pointer table and image bytes.
 - Return the four actor handles to the caller. The caller retains them for the lifetime of the lobby presentation and releases them through `portrait_sprites_end_four()`.
@@ -19,4 +19,4 @@ The helper does not choose or validate the visual layout beyond the low-level ev
 
 ## Tests
 
-Three synthetic tests verify a three-player lobby using the two original portrait images, preservation of the unjoined fourth slot, invalid-plan rejection before allocation and null-input handling.
+Five synthetic tests verify a three-player lobby using the two original portrait images, preservation of the unjoined fourth slot, invalid-plan rejection before allocation, rejection of inconsistent joined/ready/visibility state, nonempty-handle protection and null-input handling.
