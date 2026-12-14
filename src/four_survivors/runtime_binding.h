@@ -64,6 +64,15 @@ const PlayerRuntimeBinding *player_runtime_registry_get(
 size_t player_runtime_registry_bound_count(
     const PlayerRuntimeRegistry *registry);
 
+/* Resolve a live engine handle to its logical player without deriving IDs. */
+bool player_runtime_registry_resolve_scheduler_slot(
+    const PlayerRuntimeRegistry *registry, int scheduler_slot,
+    PlayerId *out_player);
+bool player_runtime_registry_resolve_actor_record(
+    const PlayerRuntimeRegistry *registry, uint16_t actor_record,
+    PlayerId *out_player);
+
+
 #ifdef __cplusplus
 }
 #endif
