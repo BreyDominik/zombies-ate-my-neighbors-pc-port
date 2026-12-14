@@ -69,6 +69,6 @@ PlayerSpawnClearanceResult player_spawn_candidate_set_dynamic_safety(
           candidate->x, candidate->y, candidate_radius,
           obstacles, obstacle_count, clearance);
   if (result != PLAYER_SPAWN_CLEARANCE_OK) return result;
-  candidate->hazard_free = clearance->clear;
+  candidate->actors_clear = clearance->clear;
   return PLAYER_SPAWN_CLEARANCE_OK;
 }
