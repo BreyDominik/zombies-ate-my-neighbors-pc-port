@@ -31,7 +31,8 @@ typedef enum {
 } PlayerActionDispatchResult;
 
 void player_action_dispatcher_init(PlayerActionDispatcher *dispatcher);
-void player_action_dispatcher_clear_player(PlayerActionDispatcher *dispatcher);
+void player_action_dispatcher_clear_player(PlayerActionDispatcher *dispatcher,
+                                           PlayerId player);
 
 /*
  * Process one normalized sample for a player. pressed_actions receives rising
