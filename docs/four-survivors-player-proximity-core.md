@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This module generalizes three audited two-player proximity rules without reading WRAM or choosing game-specific thresholds:
+This module generalizes three audited two-player distance/proximity rules and one vertical-player query without reading WRAM or choosing game-specific thresholds:
 
 - Nearest-player distance uses Chebyshev distance, `max(|dx|, |dy|)`, matching the port's legacy `nearest_player_dist()` used by enemy spawn-list selection.
 - Partner proximity uses strict independent axis limits, `|dx| < span` and `|dy| < span`, matching `partner_near()`.
