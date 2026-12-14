@@ -94,10 +94,10 @@ static bool health_zero_and_missing_actor_flags_remove_targetability(void) {
   player_runtime_registry_init(&registry);
   CHECK(add_player(&session, PLAYER_ID_P1, 0, true));
   CHECK(add_player(&session, PLAYER_ID_P2, 10, true));
-  CHECK(bind_player(&registry, PLAYER_ID_P1, 0, 0x2000, 0x185e));
-  CHECK(bind_player(&registry, PLAYER_ID_P2, 2, 0x2080, 0x1872, 0x1886));
+  CHECK(bind_player(&registry, PLAYER_ID_P1, 0, 0x2000, 0x185e, 0x1872));
+  CHECK(bind_player(&registry, PLAYER_ID_P2, 2, 0x2080, 0x1886, 0x189a));
   set_actor(&w, 0x185e, ACTOR_ACTIVE | ACTOR_DRAW, 100, 100);
-  set_actor(&w, 0x1872, ACTOR_ACTIVE, 200, 200);
+  set_actor(&w, 0x1886, ACTOR_ACTIVE, 200, 200);
   CHECK(four_survivors_runtime_snapshot_build(&session, &registry, &w,
                                                &snapshot));
   CHECK(!snapshot.players[0].alive && !snapshot.players[0].position_valid);
