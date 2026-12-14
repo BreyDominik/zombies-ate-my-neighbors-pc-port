@@ -101,6 +101,62 @@ static bool a_single_player_has_zero_span_and_own_center(void) {
   return true;
 }
 
+static bool computes_viewport_normalized_fit_metric(void) {
+  CameraPlayerPoint p[PLAYER_MANAGER_CAPACITY];
+  setup(p);
+  p[0] = (CameraPlayerPoint){PLAYER_ID_P1, 0, 0, true};
+  p[1] = (CameraPlayerPoint){PLAYER_ID_P2, 100, 50, true};
+  CameraGroupBounds b = camera_group_bounds_compute(p);
+  double metric = -1.0;
+  CHECK(camera_group_fit_metric(&b, 200.0, 100.0, 0.0, 0.0,
+                                &metric));
+  CHECK(metric == 0.5);
+  return true;
+}
+
+static bool fit_metric_accounts_for_symmetric_world_padding(void) {
+  CameraPlayerPoint p[PLAYER_MANAGER_CAPACITY];
+  setup(p);
+  p[0] = (CameraPlayerPoint){PLAYER_ID_P1, 0, 0, true};
+  p[1] = (CameraPlayerPoint){PLAYER_ID_P2, 100, 50, true};
+  CameraGroupBounds b = camera_group_bounds_compute(p);
+  double metric = 0.0;
+  CHECK(camera_group_fit_metric(&b, 100.0, 100.0, 10.0, 20.0,
+                                &metric));
+  CHECK(metric == 1.0);
+  return true;
+}
+
+static bool fit_metric_exceeds_one_when_group_does_not_fit(void) {
+  CameraPlayerPoint p[PLAYER_MANAGER_CAPACITY];
+  setup(p);
+  p[0] = (CameraPlayerPoint){PLAYER_ID_P1, 0, 0, true};
+  p[3] = (CameraPlayerPoint){PLAYER_ID_P4, 400, 300, true};
+  CameraGroupBounds b = camera_group_bounds_compute(p);
+  double metric = 0.0;
+  CHECK(camera_group_fit_metric(&b, 200.0, 100.0, 0.0, 0.0,
+                                &metric));
+  CHECK(metric == 3.0);
+  return true;
+}
+
+static bool rejects_invalid_viewports_padding_and_empty_bounds(void) {
+  CameraPlayerPoint p[PLAYER_MANAGER_CAPACITY];
+  setup(p);
+  CameraGroupBounds empty = camera_group_bounds_compute(p);
+  double metric = 0.0;
+  CHECK(!camera_group_fit_metric(&empty, 100.0, 100.0, 0.0, 0.0,
+                                 &metric));
+  p[0] = (CameraPlayerPoint){PLAYER_ID_P1, 0, 0, true};
+  CameraGroupBounds b = camera_group_bounds_compute(p);
+  CHECK(!camera_group_fit_metric(&b, 0.0, 100.0, 0.0, 0.0, &metric));
+  CHECK(!camera_group_fit_metric(&b, 100.0, -1.0, 0.0, 0.0, &metric));
+  CHECK(!camera_group_fit_metric(&b, 100.0, 100.0, -1.0, 0.0, &metric));
+  CHECK(!camera_group_fit_metric(&b, 100.0, 100.0, 0.0, -1.0, &metric));
+  CHECK(!camera_group_fit_metric(&b, 100.0, 100.0, 0.0, 0.0, NULL));
+  return true;
+}
+
 int main(void) {
   const struct { const char *name; bool (*run)(void); } tests[] = {
       {"computes_two_player_midpoint_and_bounds", computes_two_player_midpoint_and_bounds},
@@ -110,6 +166,10 @@ int main(void) {
       {"handles_extreme_coordinate_ranges_without_overflow", handles_extreme_coordinate_ranges_without_overflow},
       {"returns_not_found_for_empty_or_null_group", returns_not_found_for_empty_or_null_group},
       {"a_single_player_has_zero_span_and_own_center", a_single_player_has_zero_span_and_own_center},
+      {"computes_viewport_normalized_fit_metric", computes_viewport_normalized_fit_metric},
+      {"fit_metric_accounts_for_symmetric_world_padding", fit_metric_accounts_for_symmetric_world_padding},
+      {"fit_metric_exceeds_one_when_group_does_not_fit", fit_metric_exceeds_one_when_group_does_not_fit},
+      {"rejects_invalid_viewports_padding_and_empty_bounds", rejects_invalid_viewports_padding_and_empty_bounds},
   };
   unsigned passed = 0;
   for (size_t i = 0; i < sizeof tests / sizeof tests[0]; ++i) {
