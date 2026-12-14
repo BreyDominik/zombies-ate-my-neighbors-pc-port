@@ -6,7 +6,7 @@ The original menu portrait path supports two portrait image IDs (0 and 2) and tw
 
 ## Tilemap portrait copy
 
-`portrait_copy_at()` reads the same `PORTRAIT_PICTURES` far-pointer table as the original routine, accepts only the verified portrait X offsets 0 or 4, and copies the 16-row by 0x1A-byte image to `PORTRAIT_MAP_AT + destination_offset`. The destination offset must be even and is supplied by the caller. This bypasses the original `PORTRAIT_PLACES` table, which contains only the two legacy screen positions.
+`portrait_copy_at()` reads the same `PORTRAIT_PICTURES` far-pointer table as the original routine, accepts only the verified portrait X offsets 0 or 4, and copies the 16-row by 0x1A-byte image to `PORTRAIT_MAP_AT + destination_offset`. The destination offset must be even, must keep the full 16-row copy within the 16-bit WRAM offset range, and is supplied by the caller. This bypasses the original `PORTRAIT_PLACES` table, which contains only the two legacy screen positions.
 
 The helper does not invent destination offsets, reserve tilemap regions or check overlap with other menu layers. The caller must supply offsets extracted or validated against the local ROM and the intended four-position layout. The original `portrait_copy()` and `portrait_copy_supported()` are untouched.
 
