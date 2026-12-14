@@ -50,6 +50,41 @@ size_t player_runtime_registry_bound_count(
   return count;
 }
 
+bool player_runtime_registry_resolve_scheduler_slot(
+    const PlayerRuntimeRegistry *registry, int scheduler_slot,
+    PlayerId *out_player) {
+  if (registry == NULL || out_player == NULL || !thread_slot_valid(scheduler_slot))
+    return false;
+
+  for (size_t i = 0; i < PLAYER_MANAGER_CAPACITY; ++i) {
+    const PlayerRuntimeBinding *binding = &registry->players[i];
+    if (binding->bound && binding->scheduler_slot == (uint8_t)scheduler_slot) {
+      *out_player = binding->player;
+      return true;
+    }
+  }
+  return false;
+}
+
+bool player_runtime_registry_resolve_actor_record(
+    const PlayerRuntimeRegistry *registry, uint16_t actor_record,
+    PlayerId *out_player) {
+  if (registry == NULL || out_player == NULL ||
+      !actor_record_valid(actor_record))
+    return false;
+
+  for (size_t i = 0; i < PLAYER_MANAGER_CAPACITY; ++i) {
+    const PlayerRuntimeBinding *binding = &registry->players[i];
+    if (binding->bound &&
+        (binding->actor_record == actor_record ||
+         binding->weapon_record == actor_record)) {
+      *out_player = binding->player;
+      return true;
+    }
+  }
+  return false;
+}
+
 PlayerRuntimeBindingResult player_runtime_registry_bind(
     PlayerRuntimeRegistry *registry, PlayerId player, int scheduler_slot,
     uint16_t direct_page, uint16_t actor_record, uint16_t weapon_record) {
