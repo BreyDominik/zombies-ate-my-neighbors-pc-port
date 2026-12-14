@@ -11,6 +11,9 @@
 extern "C" {
 #endif
 
+bool player_proximity_any_above_from_runtime(
+    int32_t world_y, const FourSurvivorsRuntimeSnapshot *snapshot);
+
 PlayerProximityResult player_proximity_nearest_from_runtime(
     int32_t origin_x, int32_t origin_y,
     const FourSurvivorsRuntimeSnapshot *snapshot,
