@@ -112,6 +112,22 @@ PlayerTargetResult player_target_select_from_runtime(
 }
 
 
+CameraManagerResult camera_manager_update_from_runtime(
+    CameraManager *manager, const FourSurvivorsRuntimeSnapshot *snapshot,
+    CameraManagerFrame *out_frame) {
+  if (manager == NULL || snapshot == NULL || out_frame == NULL)
+    return CAMERA_MANAGER_ERROR_NULL_ARGUMENT;
+  CameraPlayerPoint players[PLAYER_MANAGER_CAPACITY] = {0};
+  for (size_t i = 0; i < PLAYER_MANAGER_CAPACITY; ++i) {
+    const PlayerRuntimeSnapshot *player = &snapshot->players[i];
+    players[i].id = (PlayerId)i;
+    players[i].x = player->x;
+    players[i].y = player->y;
+    players[i].active = player->camera_eligible;
+  }
+  return camera_manager_update(manager, players, out_frame);
+}
+
 bool camera_group_fit_metric_from_runtime(
     const FourSurvivorsRuntimeSnapshot *snapshot,
     double viewport_width, double viewport_height,
