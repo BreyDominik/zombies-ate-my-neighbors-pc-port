@@ -79,4 +79,20 @@ Player Manager target, but stopped in the pre-existing
 `src/sound/driver.c::sound_use_driver()`: the file used `NULL` without
 including `<stddef.h>`. This was unrelated to Four Survivors. The independent
 port branch now adds the missing standard header so the complete headless build
-can proceed. A new CI run is pending; no successful full build is claimed yet.
+can proceed. The corrected CI run completed successfully: all headless targets built and
+both Four Survivors test executables plus the existing ROM-free checks passed.
+See [GitHub Actions run 49209722415](https://github.com/BreyDominik/zombies-ate-my-neighbors-pc-port/actions/runs/49209722415).
+
+
+## Verified CI result
+
+The corrected head completed the Linux headless workflow successfully:
+- CMake configuration without SDL: passed.
+- Full headless build: passed (219 build steps).
+- Player Manager suite: passed.
+- Player State Store suite: 15/15 passed.
+- Existing ROM-free checks: passed.
+
+This verifies the isolated native modules and the headless baseline. It does
+not verify gameplay integration, SDL controller behavior, ROM co-simulation,
+level spawns or four-player performance.
