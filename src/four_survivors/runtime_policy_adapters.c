@@ -1,6 +1,19 @@
 #include "runtime_policy_adapters.h"
 
 
+bool player_proximity_any_above_from_runtime(
+    int32_t world_y, const FourSurvivorsRuntimeSnapshot *snapshot) {
+  if (snapshot == NULL) return false;
+  PlayerProximityCandidate candidates[PLAYER_MANAGER_CAPACITY] = {0};
+  for (size_t i = 0; i < PLAYER_MANAGER_CAPACITY; ++i) {
+    const PlayerRuntimeSnapshot *player = &snapshot->players[i];
+    candidates[i].id = (PlayerId)i;
+    candidates[i].y = player->y;
+    candidates[i].present = player->position_valid;
+  }
+  return player_proximity_any_above(world_y, candidates);
+}
+
 PlayerProximityResult player_proximity_nearest_from_runtime(
     int32_t origin_x, int32_t origin_y,
     const FourSurvivorsRuntimeSnapshot *snapshot,
