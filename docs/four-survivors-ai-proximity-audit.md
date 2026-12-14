@@ -38,7 +38,7 @@ Added `player_proximity.*` as a ROM-independent policy primitive for the three d
 - `player_proximity_nearest_within_axis_span()` applies the strict independent-axis gate `|dx| < 0x80` and `|dy| < 0x80` when the caller supplies the audited legacy span; it chooses the nearest qualifying teammate in stable P1–P4 order.
 - `player_tether_step_closes()` preserves the strict Manhattan-distance comparison used by the outside-window tether path. It requires the caller to supply the anchor; it does not decide how P3/P4 should be paired or reproduce the original rectangular fast path.
 
-Eight ROM-free tests cover metric differences, absent/excluded players, deterministic ties, strict span boundaries, nearest in-range partner selection, strict tether closure and extreme-coordinate safety. These are isolated policies, not replacements wired into the existing AI or movement routines.
+Eight ROM-free tests cover metric differences, absent/excluded players, deterministic ties, strict span boundaries, nearest in-range partner selection, strict tether closure and extreme-coordinate safety. Runtime-policy adapters now build these candidate sets from the actual four-player runtime snapshot, using `position_valid` (active, alive, active actor, world-space) rather than the draw bit, so blinking players remain present. This eligibility is an explicit Four Survivors policy and is not claimed to reproduce the legacy helper's raw nonzero-record behavior in every transition state. These are isolated policies, not replacements wired into the existing AI or movement routines.
 
 ## Spawn terrain validation
 
