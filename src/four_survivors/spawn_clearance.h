@@ -47,7 +47,7 @@ PlayerSpawnClearanceResult player_spawn_check_dynamic_clearance(
     PlayerSpawnClearance *clearance);
 
 /*
- * Fail-closed adapter for PlayerSpawnCandidate. hazard_free is cleared before
+ * Fail-closed adapter for PlayerSpawnCandidate. actors_clear is cleared before
  * validation and set only when every relevant obstacle is outside the
  * combined-radius boundary. map_valid remains independently caller-owned.
  */
