@@ -509,6 +509,79 @@ add_executable(zamn_test_four_survivors_input_frame
 target_link_libraries(zamn_test_four_survivors_input_frame
   PRIVATE zamn_four_survivors_input_frame)
 
+add_library(zamn_four_survivors_input_actions STATIC
+  src/four_survivors/input_actions.c)
+target_include_directories(zamn_four_survivors_input_actions
+  PUBLIC src/four_survivors)
+target_link_libraries(zamn_four_survivors_input_actions
+  PUBLIC zamn_four_survivors_selection_cycle)
+
+add_executable(zamn_test_four_survivors_input_actions
+  tools/test_four_survivors_input_actions.c)
+target_link_libraries(zamn_test_four_survivors_input_actions
+  PRIVATE zamn_four_survivors_input_actions)
+
+add_library(zamn_four_survivors_character_selection STATIC
+  src/four_survivors/character_selection.c)
+target_include_directories(zamn_four_survivors_character_selection
+  PUBLIC src/four_survivors)
+target_link_libraries(zamn_four_survivors_character_selection
+  PUBLIC zamn_four_survivors_player_manager)
+
+add_executable(zamn_test_four_survivors_character_selection
+  tools/test_four_survivors_character_selection.c)
+target_link_libraries(zamn_test_four_survivors_character_selection
+  PRIVATE zamn_four_survivors_character_selection)
+
+add_library(zamn_four_survivors_lobby STATIC
+  src/four_survivors/lobby.c)
+target_include_directories(zamn_four_survivors_lobby
+  PUBLIC src/four_survivors)
+target_link_libraries(zamn_four_survivors_lobby
+  PUBLIC zamn_four_survivors_character_selection)
+
+add_executable(zamn_test_four_survivors_lobby
+  tools/test_four_survivors_lobby.c)
+target_link_libraries(zamn_test_four_survivors_lobby
+  PRIVATE zamn_four_survivors_lobby)
+
+add_library(zamn_four_survivors_portrait_plan STATIC
+  src/four_survivors/portrait_plan.c)
+target_include_directories(zamn_four_survivors_portrait_plan
+  PUBLIC src/four_survivors)
+target_link_libraries(zamn_four_survivors_portrait_plan
+  PUBLIC zamn_four_survivors_lobby)
+
+add_executable(zamn_test_four_survivors_portrait_plan
+  tools/test_four_survivors_portrait_plan.c)
+target_link_libraries(zamn_test_four_survivors_portrait_plan
+  PRIVATE zamn_four_survivors_portrait_plan)
+
+add_library(zamn_four_survivors_portrait_render STATIC
+  src/four_survivors/portrait_render.c)
+target_include_directories(zamn_four_survivors_portrait_render
+  PUBLIC src/four_survivors)
+target_link_libraries(zamn_four_survivors_portrait_render
+  PUBLIC zamn_four_survivors_portrait_plan
+         zamn_port)
+
+add_executable(zamn_test_four_survivors_portrait_render
+  tools/test_four_survivors_portrait_render.c)
+target_link_libraries(zamn_test_four_survivors_portrait_render
+  PRIVATE zamn_four_survivors_portrait_render)
+
+add_library(zamn_four_survivors_selection_cycle STATIC
+  src/four_survivors/selection_cycle.c)
+target_include_directories(zamn_four_survivors_selection_cycle
+  PUBLIC src/four_survivors)
+target_link_libraries(zamn_four_survivors_selection_cycle
+  PUBLIC zamn_four_survivors_player_manager)
+
+add_executable(zamn_test_four_survivors_selection_cycle
+  tools/test_four_survivors_selection_cycle.c)
+target_link_libraries(zamn_test_four_survivors_selection_cycle
+  PRIVATE zamn_four_survivors_selection_cycle)
+
 add_library(zamn_four_survivors_input_manager STATIC
   src/four_survivors/input_manager.c)
 target_include_directories(zamn_four_survivors_input_manager PUBLIC src/four_survivors)
@@ -531,6 +604,295 @@ add_executable(zamn_test_four_survivors_legacy_adapter
 target_link_libraries(zamn_test_four_survivors_legacy_adapter
   PRIVATE zamn_four_survivors_legacy_adapter)
 
+add_library(zamn_four_survivors_session STATIC
+  src/four_survivors/session.c)
+target_include_directories(zamn_four_survivors_session PUBLIC src/four_survivors)
+target_link_libraries(zamn_four_survivors_session
+  PUBLIC
+    zamn_four_survivors_player_manager
+    zamn_four_survivors_player_state
+    zamn_four_survivors_player_gameplay_state
+    zamn_four_survivors_input_manager
+    zamn_four_survivors_input_actions
+    zamn_four_survivors_selection_cycle)
+
+add_executable(zamn_test_four_survivors_session
+  tools/test_four_survivors_session.c)
+target_link_libraries(zamn_test_four_survivors_session
+  PRIVATE zamn_four_survivors_session)
+
+add_library(zamn_four_survivors_runtime_binding STATIC
+  src/four_survivors/runtime_binding.c)
+target_include_directories(zamn_four_survivors_runtime_binding
+  PUBLIC src/four_survivors)
+target_link_libraries(zamn_four_survivors_runtime_binding
+  PUBLIC zamn_four_survivors_player_manager)
+
+add_executable(zamn_test_four_survivors_runtime_binding
+  tools/test_four_survivors_runtime_binding.c)
+target_link_libraries(zamn_test_four_survivors_runtime_binding
+  PRIVATE zamn_four_survivors_runtime_binding)
+
+add_library(zamn_four_survivors_runtime_snapshot STATIC
+  src/four_survivors/runtime_snapshot.c)
+target_include_directories(zamn_four_survivors_runtime_snapshot
+  PUBLIC src/four_survivors)
+target_link_libraries(zamn_four_survivors_runtime_snapshot
+  PUBLIC zamn_four_survivors_session zamn_four_survivors_runtime_binding
+         zamn_port)
+
+add_executable(zamn_test_four_survivors_runtime_snapshot
+  tools/test_four_survivors_runtime_snapshot.c)
+target_link_libraries(zamn_test_four_survivors_runtime_snapshot
+  PRIVATE zamn_four_survivors_runtime_snapshot)
+
+add_library(zamn_four_survivors_runtime_policy_adapters STATIC
+  src/four_survivors/runtime_policy_adapters.c)
+target_include_directories(zamn_four_survivors_runtime_policy_adapters
+  PUBLIC src/four_survivors)
+target_link_libraries(zamn_four_survivors_runtime_policy_adapters
+  PUBLIC zamn_four_survivors_runtime_snapshot
+         zamn_four_survivors_target_select
+         zamn_four_survivors_camera_group
+         zamn_four_survivors_camera_manager
+         zamn_four_survivors_spawn_plan
+         zamn_four_survivors_player_proximity
+         zamn_four_survivors_enemy_spawn_select)
+
+add_executable(zamn_test_four_survivors_runtime_policy_adapters
+  tools/test_four_survivors_runtime_policy_adapters.c)
+target_link_libraries(zamn_test_four_survivors_runtime_policy_adapters
+  PRIVATE zamn_four_survivors_runtime_policy_adapters)
+
+add_library(zamn_four_survivors_target_select STATIC
+  src/four_survivors/target_select.c)
+target_include_directories(zamn_four_survivors_target_select
+  PUBLIC src/four_survivors)
+target_link_libraries(zamn_four_survivors_target_select
+  PUBLIC zamn_four_survivors_player_manager)
+
+add_executable(zamn_test_four_survivors_target_select
+  tools/test_four_survivors_target_select.c)
+target_link_libraries(zamn_test_four_survivors_target_select
+  PRIVATE zamn_four_survivors_target_select)
+
+add_library(zamn_four_survivors_player_proximity STATIC
+  src/four_survivors/player_proximity.c)
+target_include_directories(zamn_four_survivors_player_proximity
+  PUBLIC src/four_survivors)
+target_link_libraries(zamn_four_survivors_player_proximity
+  PUBLIC zamn_four_survivors_player_manager)
+
+add_executable(zamn_test_four_survivors_player_proximity
+  tools/test_four_survivors_player_proximity.c)
+target_link_libraries(zamn_test_four_survivors_player_proximity
+  PRIVATE zamn_four_survivors_player_proximity)
+
+add_library(zamn_four_survivors_enemy_spawn_select STATIC
+  src/four_survivors/enemy_spawn_select.c)
+target_include_directories(zamn_four_survivors_enemy_spawn_select
+  PUBLIC src/four_survivors)
+target_link_libraries(zamn_four_survivors_enemy_spawn_select
+  PUBLIC zamn_four_survivors_player_proximity)
+
+add_executable(zamn_test_four_survivors_enemy_spawn_select
+  tools/test_four_survivors_enemy_spawn_select.c)
+target_link_libraries(zamn_test_four_survivors_enemy_spawn_select
+  PRIVATE zamn_four_survivors_enemy_spawn_select)
+
+add_library(zamn_four_survivors_enemy_spawnlist_adapter STATIC
+  src/four_survivors/enemy_spawnlist_adapter.c)
+target_include_directories(zamn_four_survivors_enemy_spawnlist_adapter
+  PUBLIC src/four_survivors)
+target_link_libraries(zamn_four_survivors_enemy_spawnlist_adapter
+  PUBLIC zamn_four_survivors_runtime_snapshot
+         zamn_four_survivors_player_proximity
+         zamn_port)
+
+add_executable(zamn_test_four_survivors_enemy_spawnlist_adapter
+  tools/test_four_survivors_enemy_spawnlist_adapter.c)
+target_link_libraries(zamn_test_four_survivors_enemy_spawnlist_adapter
+  PRIVATE zamn_four_survivors_enemy_spawnlist_adapter)
+
+add_executable(zamn_test_four_survivors_portrait
+  tools/test_four_survivors_portrait.c)
+target_link_libraries(zamn_test_four_survivors_portrait
+  PRIVATE zamn_port)
+
+add_library(zamn_four_survivors_spawn_plan STATIC
+  src/four_survivors/spawn_plan.c)
+target_include_directories(zamn_four_survivors_spawn_plan
+  PUBLIC src/four_survivors)
+
+add_executable(zamn_test_four_survivors_spawn_plan
+  tools/test_four_survivors_spawn_plan.c)
+target_link_libraries(zamn_test_four_survivors_spawn_plan
+  PRIVATE zamn_four_survivors_spawn_plan)
+
+add_library(zamn_four_survivors_spawn_terrain STATIC
+  src/four_survivors/spawn_terrain.c)
+target_include_directories(zamn_four_survivors_spawn_terrain
+  PUBLIC src/four_survivors)
+target_link_libraries(zamn_four_survivors_spawn_terrain
+  PUBLIC zamn_port zamn_four_survivors_spawn_plan)
+
+add_executable(zamn_test_four_survivors_spawn_terrain
+  tools/test_four_survivors_spawn_terrain.c)
+target_link_libraries(zamn_test_four_survivors_spawn_terrain
+  PRIVATE zamn_four_survivors_spawn_terrain)
+
+add_library(zamn_four_survivors_spawn_clearance STATIC
+  src/four_survivors/spawn_clearance.c)
+target_include_directories(zamn_four_survivors_spawn_clearance
+  PUBLIC src/four_survivors)
+target_link_libraries(zamn_four_survivors_spawn_clearance
+  PUBLIC zamn_four_survivors_spawn_plan)
+
+add_executable(zamn_test_four_survivors_spawn_clearance
+  tools/test_four_survivors_spawn_clearance.c)
+target_link_libraries(zamn_test_four_survivors_spawn_clearance
+  PRIVATE zamn_four_survivors_spawn_clearance)
+
+add_library(zamn_four_survivors_spawn_actor_snapshot STATIC
+  src/four_survivors/spawn_actor_snapshot.c)
+target_include_directories(zamn_four_survivors_spawn_actor_snapshot
+  PUBLIC src/four_survivors)
+target_link_libraries(zamn_four_survivors_spawn_actor_snapshot
+  PUBLIC zamn_four_survivors_runtime_binding
+         zamn_four_survivors_spawn_clearance
+         zamn_port)
+
+add_executable(zamn_test_four_survivors_spawn_actor_snapshot
+  tools/test_four_survivors_spawn_actor_snapshot.c)
+target_link_libraries(zamn_test_four_survivors_spawn_actor_snapshot
+  PRIVATE zamn_four_survivors_spawn_actor_snapshot)
+
+add_library(zamn_four_survivors_runtime_bootstrap STATIC
+  src/four_survivors/runtime_bootstrap.c)
+target_include_directories(zamn_four_survivors_runtime_bootstrap
+  PUBLIC src/four_survivors)
+target_link_libraries(zamn_four_survivors_runtime_bootstrap
+  PUBLIC zamn_four_survivors_session zamn_four_survivors_runtime_binding)
+
+add_executable(zamn_test_four_survivors_runtime_bootstrap
+  tools/test_four_survivors_runtime_bootstrap.c)
+target_link_libraries(zamn_test_four_survivors_runtime_bootstrap
+  PRIVATE zamn_four_survivors_runtime_bootstrap)
+
+add_library(zamn_four_survivors_runtime_capacity STATIC
+  src/four_survivors/runtime_capacity.c)
+target_include_directories(zamn_four_survivors_runtime_capacity
+  PUBLIC src/four_survivors)
+target_link_libraries(zamn_four_survivors_runtime_capacity
+  PUBLIC zamn_four_survivors_runtime_binding zamn_port)
+
+add_executable(zamn_test_four_survivors_runtime_capacity
+  tools/test_four_survivors_runtime_capacity.c)
+target_link_libraries(zamn_test_four_survivors_runtime_capacity
+  PRIVATE zamn_four_survivors_runtime_capacity)
+
+add_library(zamn_four_survivors_runtime_thread_handle STATIC
+  src/four_survivors/runtime_thread_handle.c)
+target_include_directories(zamn_four_survivors_runtime_thread_handle
+  PUBLIC src/four_survivors)
+target_link_libraries(zamn_four_survivors_runtime_thread_handle
+  PUBLIC zamn_four_survivors_runtime_binding zamn_port)
+
+add_executable(zamn_test_four_survivors_runtime_thread_handle
+  tools/test_four_survivors_runtime_thread_handle.c)
+target_link_libraries(zamn_test_four_survivors_runtime_thread_handle
+  PRIVATE zamn_four_survivors_runtime_thread_handle)
+
+add_library(zamn_four_survivors_runtime_actor_pair STATIC
+  src/four_survivors/runtime_actor_pair.c)
+target_include_directories(zamn_four_survivors_runtime_actor_pair
+  PUBLIC src/four_survivors)
+target_link_libraries(zamn_four_survivors_runtime_actor_pair
+  PUBLIC zamn_port)
+
+add_executable(zamn_test_four_survivors_runtime_actor_pair
+  tools/test_four_survivors_runtime_actor_pair.c)
+target_link_libraries(zamn_test_four_survivors_runtime_actor_pair
+  PRIVATE zamn_four_survivors_runtime_actor_pair)
+
+add_library(zamn_four_survivors_runtime_actor_allocator STATIC
+  src/four_survivors/runtime_actor_allocator.c)
+target_include_directories(zamn_four_survivors_runtime_actor_allocator
+  PUBLIC src src/four_survivors)
+target_link_libraries(zamn_four_survivors_runtime_actor_allocator
+  PUBLIC zamn_port)
+
+add_executable(zamn_test_four_survivors_runtime_actor_allocator
+  tools/test_four_survivors_runtime_actor_allocator.c)
+target_link_libraries(zamn_test_four_survivors_runtime_actor_allocator
+  PRIVATE zamn_four_survivors_runtime_actor_allocator)
+
+add_library(zamn_four_survivors_spawn_candidate_validation STATIC
+  src/four_survivors/spawn_candidate_validation.c)
+target_include_directories(zamn_four_survivors_spawn_candidate_validation
+  PUBLIC src/four_survivors)
+target_link_libraries(zamn_four_survivors_spawn_candidate_validation
+  PUBLIC zamn_four_survivors_spawn_actor_snapshot
+         zamn_four_survivors_spawn_terrain
+         zamn_four_survivors_spawn_clearance)
+
+add_executable(zamn_test_four_survivors_spawn_candidate_validation
+  tools/test_four_survivors_spawn_candidate_validation.c)
+target_link_libraries(zamn_test_four_survivors_spawn_candidate_validation
+  PRIVATE zamn_four_survivors_spawn_candidate_validation)
+
+add_library(zamn_four_survivors_camera_group STATIC
+  src/four_survivors/camera_group.c)
+target_include_directories(zamn_four_survivors_camera_group
+  PUBLIC src/four_survivors)
+target_link_libraries(zamn_four_survivors_camera_group
+  PUBLIC zamn_four_survivors_player_manager)
+
+add_executable(zamn_test_four_survivors_camera_group
+  tools/test_four_survivors_camera_group.c)
+target_link_libraries(zamn_test_four_survivors_camera_group
+  PRIVATE zamn_four_survivors_camera_group)
+
+add_library(zamn_four_survivors_camera_mode STATIC
+  src/four_survivors/camera_mode.c)
+target_include_directories(zamn_four_survivors_camera_mode
+  PUBLIC src/four_survivors)
+
+add_library(zamn_four_survivors_camera_manager STATIC
+  src/four_survivors/camera_manager.c)
+target_include_directories(zamn_four_survivors_camera_manager
+  PUBLIC src/four_survivors)
+target_link_libraries(zamn_four_survivors_camera_manager
+  PUBLIC zamn_four_survivors_camera_group
+         zamn_four_survivors_camera_mode)
+
+add_executable(zamn_test_four_survivors_camera_manager
+  tools/test_four_survivors_camera_manager.c)
+target_link_libraries(zamn_test_four_survivors_camera_manager
+  PRIVATE zamn_four_survivors_camera_manager)
+
+add_library(zamn_four_survivors_camera_layout STATIC
+  src/four_survivors/camera_layout.c)
+target_include_directories(zamn_four_survivors_camera_layout
+  PUBLIC src/four_survivors)
+
+add_executable(zamn_test_four_survivors_camera_layout
+  tools/test_four_survivors_camera_layout.c)
+target_link_libraries(zamn_test_four_survivors_camera_layout
+  PRIVATE zamn_four_survivors_camera_layout)
+
+add_library(zamn_four_survivors_hud_snapshot STATIC
+  src/four_survivors/hud_snapshot.c)
+target_include_directories(zamn_four_survivors_hud_snapshot
+  PUBLIC src/four_survivors)
+target_link_libraries(zamn_four_survivors_hud_snapshot
+  PUBLIC zamn_four_survivors_session)
+
+add_executable(zamn_test_four_survivors_hud_snapshot
+  tools/test_four_survivors_hud_snapshot.c)
+target_link_libraries(zamn_test_four_survivors_hud_snapshot
+  PRIVATE zamn_four_survivors_hud_snapshot)
+
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
   foreach(target
       zamn_four_survivors_player_manager
@@ -539,12 +901,46 @@ if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
       zamn_four_survivors_input_frame
       zamn_four_survivors_input_manager
       zamn_four_survivors_legacy_adapter
+      zamn_four_survivors_session
+      zamn_four_survivors_runtime_binding
+      zamn_test_four_survivors_runtime_binding
+      zamn_four_survivors_runtime_bootstrap
+      zamn_test_four_survivors_runtime_bootstrap
+      zamn_four_survivors_runtime_capacity
+      zamn_test_four_survivors_runtime_capacity
+      zamn_four_survivors_runtime_thread_handle
+      zamn_test_four_survivors_runtime_thread_handle
+      zamn_four_survivors_runtime_actor_pair
+      zamn_test_four_survivors_runtime_actor_pair
+      zamn_four_survivors_runtime_actor_allocator
+      zamn_test_four_survivors_runtime_actor_allocator
+      zamn_four_survivors_runtime_snapshot
+      zamn_test_four_survivors_runtime_snapshot
+      zamn_four_survivors_runtime_policy_adapters
+      zamn_test_four_survivors_runtime_policy_adapters
+      zamn_four_survivors_target_select
+      zamn_test_four_survivors_target_select
+      zamn_four_survivors_spawn_plan
+      zamn_test_four_survivors_spawn_plan
+      zamn_four_survivors_spawn_clearance
+      zamn_test_four_survivors_spawn_clearance
+      zamn_four_survivors_spawn_actor_snapshot
+      zamn_test_four_survivors_spawn_actor_snapshot
+      zamn_four_survivors_spawn_candidate_validation
+      zamn_test_four_survivors_spawn_candidate_validation
+      zamn_four_survivors_spawn_terrain
+      zamn_test_four_survivors_spawn_terrain
+      zamn_four_survivors_camera_group
+      zamn_test_four_survivors_camera_group
+      zamn_four_survivors_hud_snapshot
+      zamn_test_four_survivors_hud_snapshot
       zamn_test_four_survivors_player_manager
       zamn_test_four_survivors_player_state
       zamn_test_four_survivors_player_gameplay_state
       zamn_test_four_survivors_input_frame
       zamn_test_four_survivors_input_manager
-      zamn_test_four_survivors_legacy_adapter)
+      zamn_test_four_survivors_legacy_adapter
+      zamn_test_four_survivors_session)
     target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror)
   endforeach()
 endif()

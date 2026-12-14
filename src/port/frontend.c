@@ -274,6 +274,50 @@ void portrait_copy(Wram* w, const Rom* rom, uint16_t page, uint8_t db,
   out->v = flag(&c, PORT_P_V);
 }
 
+/* Four Survivors can reuse the original portrait art at caller-chosen map offsets. */
+bool portrait_copy_at_supported(uint16_t x, uint16_t destination_offset) {
+  const uint32_t end =
+      (uint32_t)destination_offset +
+      (uint32_t)(PORTRAIT_ROWS - 1) * PORTRAIT_MAP_ROW + PORTRAIT_ROW_BYTES;
+  return (x == 0 || x == 4) && (destination_offset & 1u) == 0 &&
+         end <= 0x0400u;
+}
+
+bool portrait_copy_at(Wram* w, const Rom* rom, uint16_t page, uint8_t db,
+                      uint16_t x, uint16_t destination_offset,
+                      PortraitCopyRegs* out) {
+  if (w == NULL || rom == NULL || out == NULL ||
+      !portrait_copy_at_supported(x, destination_offset))
+    return false;
+
+  PortCpu c = {0};
+  const uint32_t tables = (uint32_t)db << 16;
+  wram_w16(w, (uint16_t)(page + PORTRAIT_DP_TO + 1), 0x7e00);
+  uint16_t to = adc16(&c, PORTRAIT_MAP_AT, destination_offset);
+  wram_w16(w, (uint16_t)(page + PORTRAIT_DP_TO), to);
+  const uint16_t bank = bus_r16(w, rom, tables + PORTRAIT_PICTURES + 2 + x);
+  wram_w16(w, (uint16_t)(page + PORTRAIT_DP_FROM + 1),
+           (uint16_t)(bank << 8 | bank >> 8));
+  uint16_t from = bus_r16(w, rom, tables + PORTRAIT_PICTURES + x);
+  const uint32_t from_bank =
+      (uint32_t)wram_r8(w, (uint16_t)(page + PORTRAIT_DP_FROM + 2)) << 16;
+
+  for (int row = 0; row < PORTRAIT_ROWS; row++) {
+    for (uint16_t along = 0; along < PORTRAIT_ROW_BYTES; along += 2) {
+      wram_w16(w, (uint32_t)to + along, bus_r16(w, rom, from_bank | from));
+      from = (uint16_t)(from + 2);
+    }
+    set_c(&c, false);
+    to = adc16(&c, to, PORTRAIT_MAP_ROW);
+  }
+  wram_w16(w, (uint16_t)(page + PORTRAIT_DP_FROM), from);
+  wram_w16(w, (uint16_t)(page + PORTRAIT_DP_TO), to);
+  out->a = to;
+  out->c = flag(&c, PORT_P_C);
+  out->v = flag(&c, PORT_P_V);
+  return true;
+}
+
 // --- $83:802D and $83:8241 ---------------------------------------------------
 
 void intro_fill(Wram* w, const Rom* rom) {
@@ -375,6 +419,165 @@ bool portrait_sprites_begin(Wram* w, PortCpu* c, uint16_t records[2]) {
   no_handler(w, c);
   c->pc = PORTRAIT_SPRITES_BEGUN_PC;
   return true;
+}
+
+static bool four_portrait_actor_list_valid(const Wram* w) {
+  bool seen[ACTOR_SLOT_COUNT] = {false};
+  uint16_t record = wram_r16(w, W_ACTOR_LIST_HEAD);
+  size_t visited = 0u;
+  while (record != 0u) {
+    if (record < W_ACTOR_SLOTS || record > ACTOR_SLOT_LAST ||
+        (record - W_ACTOR_SLOTS) % ACTOR_SLOT_STRIDE != 0 ||
+        visited >= ACTOR_SLOT_COUNT)
+      return false;
+    const size_t index = (record - W_ACTOR_SLOTS) / ACTOR_SLOT_STRIDE;
+    if (seen[index] ||
+        (wram_r16(w, (uint32_t)record + ACTOR_FLAGS) & ACTOR_ACTIVE) == 0)
+      return false;
+    seen[index] = true;
+    record = wram_r16(w, (uint32_t)record + ACTOR_NEXT);
+    ++visited;
+  }
+  for (size_t i = 0; i < ACTOR_SLOT_COUNT; ++i) {
+    const uint16_t at =
+        (uint16_t)(W_ACTOR_SLOTS + i * ACTOR_SLOT_STRIDE);
+    const bool active =
+        (wram_r16(w, (uint32_t)at + ACTOR_FLAGS) & ACTOR_ACTIVE) != 0;
+    if (active != seen[i]) return false;
+  }
+  return true;
+}
+
+static bool four_portrait_record_absent(const Wram* w, uint16_t target) {
+  uint16_t record = wram_r16(w, W_ACTOR_LIST_HEAD);
+  for (size_t visited = 0; record != 0u; ++visited) {
+    if (record == target) return false;
+    if (visited >= ACTOR_SLOT_COUNT || record < W_ACTOR_SLOTS ||
+        record > ACTOR_SLOT_LAST ||
+        (record - W_ACTOR_SLOTS) % ACTOR_SLOT_STRIDE != 0)
+      return false;
+    record = wram_r16(w, (uint32_t)record + ACTOR_NEXT);
+  }
+  return true;
+}
+
+static bool four_portrait_rollback(Wram* w, uint16_t records[4],
+                                   size_t allocated,
+                                   uint16_t original_head) {
+  bool success = true;
+  for (size_t i = allocated; i > 0u; --i) {
+    const uint16_t record = records[i - 1u];
+    SlotFreeRegs freed;
+    actor_slot_free(w, record, 0, 0, 0, &freed);
+    if ((wram_r16(w, (uint32_t)record + ACTOR_FLAGS) & ACTOR_ACTIVE) != 0 ||
+        !four_portrait_record_absent(w, record))
+      success = false;
+  }
+  if (wram_r16(w, W_ACTOR_LIST_HEAD) != original_head) success = false;
+  if (success) {
+    for (size_t i = 0; i < 4u; ++i) records[i] = 0;
+  }
+  return success;
+}
+
+PortraitSpritesFourResult portrait_sprites_begin_four(
+    Wram* w, PortCpu* c, const PortraitSpritePosition positions[4],
+    uint16_t records[4]) {
+  if (w == NULL || c == NULL || positions == NULL || records == NULL)
+    return PORTRAIT_SPRITES_FOUR_ERROR_NULL_ARGUMENT;
+  for (size_t i = 0; i < 4u; ++i) records[i] = 0;
+
+  const uint16_t owner = wram_r16(w, W_SCHED_CUR_TASK);
+  if ((owner & 1u) != 0 || owner >= THREAD_SLOT_COUNT * 2u ||
+      (wram_r16(w, W_THREAD_WAIT + owner) & 0x8000u) == 0)
+    return PORTRAIT_SPRITES_FOUR_ERROR_INVALID_THREAD;
+  if (!four_portrait_actor_list_valid(w))
+    return PORTRAIT_SPRITES_FOUR_ERROR_CORRUPT_ACTOR_LIST;
+
+  const uint16_t original_head = wram_r16(w, W_ACTOR_LIST_HEAD);
+  size_t allocated = 0u;
+  for (; allocated < 4u; ++allocated) {
+    SlotAllocRegs slot;
+    actor_slot_alloc(w, c->db, &slot);
+    if (slot.c) {
+      return four_portrait_rollback(w, records, allocated, original_head)
+                 ? PORTRAIT_SPRITES_FOUR_ERROR_NO_RECORDS
+                 : PORTRAIT_SPRITES_FOUR_ERROR_ROLLBACK_FAILED;
+    }
+    records[allocated] = slot.a;
+    wram_w16(w, (uint32_t)slot.a + ACTOR_THREAD, owner);
+  }
+
+  if (!four_portrait_actor_list_valid(w)) {
+    return four_portrait_rollback(w, records, allocated, original_head)
+               ? PORTRAIT_SPRITES_FOUR_ERROR_CORRUPT_ACTOR_LIST
+               : PORTRAIT_SPRITES_FOUR_ERROR_ROLLBACK_FAILED;
+  }
+
+  for (size_t i = 0; i < 4u; ++i) {
+    const uint16_t record = records[i];
+    wram_w16(w, (uint32_t)record + ACTOR_X, positions[i].x);
+    wram_w16(w, (uint32_t)record + ACTOR_Z, 0);
+    wram_w16(w, (uint32_t)record + ACTOR_Y, positions[i].y);
+    wram_w16(w, (uint32_t)record + ACTOR_META_BANK, FRONTEND_PICTURE_BANK);
+    wram_w16(w, (uint32_t)record + ACTOR_META, PORTRAIT_SPRITE_PICTURE);
+    wram_w16(w, (uint32_t)record + ACTOR_COLLIDE_ID, 0);
+    wram_w16(w, (uint32_t)record + ACTOR_FLAGS,
+             (uint16_t)(wram_r16(w, (uint32_t)record + ACTOR_FLAGS) |
+                        PORTRAIT_SPRITE_FLAGS));
+  }
+
+  PortCpu handler = *c;
+  handler.a = 0;
+  handler.y = 0;
+  thread_set_handler(w, &handler);
+  return PORTRAIT_SPRITES_FOUR_OK;
+}
+
+PortraitSpritesFourResult portrait_sprites_end_four(
+    Wram* w, const uint16_t records[4]) {
+  if (w == NULL || records == NULL)
+    return PORTRAIT_SPRITES_FOUR_ERROR_NULL_ARGUMENT;
+
+  const uint16_t owner = wram_r16(w, W_SCHED_CUR_TASK);
+  if ((owner & 1u) != 0 || owner >= THREAD_SLOT_COUNT * 2u ||
+      (wram_r16(w, W_THREAD_WAIT + owner) & 0x8000u) == 0)
+    return PORTRAIT_SPRITES_FOUR_ERROR_INVALID_THREAD;
+  if (!four_portrait_actor_list_valid(w))
+    return PORTRAIT_SPRITES_FOUR_ERROR_CORRUPT_ACTOR_LIST;
+
+  for (size_t i = 0; i < 4u; ++i) {
+    const uint16_t record = records[i];
+    if (record < W_ACTOR_SLOTS || record > ACTOR_SLOT_LAST ||
+        (record - W_ACTOR_SLOTS) % ACTOR_SLOT_STRIDE != 0)
+      return PORTRAIT_SPRITES_FOUR_ERROR_INVALID_RECORD;
+    for (size_t j = 0; j < i; ++j)
+      if (records[j] == record)
+        return PORTRAIT_SPRITES_FOUR_ERROR_INVALID_RECORD;
+
+    const bool active =
+        (wram_r16(w, (uint32_t)record + ACTOR_FLAGS) & ACTOR_ACTIVE) != 0;
+    if (active) {
+      if (wram_r16(w, (uint32_t)record + ACTOR_THREAD) != owner)
+        return PORTRAIT_SPRITES_FOUR_ERROR_OWNER_MISMATCH;
+    } else if (!four_portrait_record_absent(w, record)) {
+      return PORTRAIT_SPRITES_FOUR_ERROR_CORRUPT_ACTOR_LIST;
+    }
+  }
+
+  for (size_t i = 4u; i > 0u; --i) {
+    const uint16_t record = records[i - 1u];
+    if ((wram_r16(w, (uint32_t)record + ACTOR_FLAGS) & ACTOR_ACTIVE) == 0)
+      continue;
+    SlotFreeRegs freed;
+    actor_slot_free(w, record, 0, 0, 0, &freed);
+    if ((wram_r16(w, (uint32_t)record + ACTOR_FLAGS) & ACTOR_ACTIVE) != 0 ||
+        !four_portrait_record_absent(w, record))
+      return PORTRAIT_SPRITES_FOUR_ERROR_ROLLBACK_FAILED;
+  }
+  return four_portrait_actor_list_valid(w)
+             ? PORTRAIT_SPRITES_FOUR_OK
+             : PORTRAIT_SPRITES_FOUR_ERROR_ROLLBACK_FAILED;
 }
 
 bool title_sprites_begin(Wram* w, PortCpu* c, uint16_t records[2]) {

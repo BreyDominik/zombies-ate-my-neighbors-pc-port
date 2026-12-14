@@ -379,6 +379,34 @@ typedef struct {
 // One of the two pictures and one of the two places.
 bool portrait_copy_supported(uint16_t x, uint16_t y);
 
+/* Four Survivors portrait extensions. Positions and tilemap destinations are caller-owned. */
+typedef struct {
+  uint16_t x;
+  uint16_t y;
+} PortraitSpritePosition;
+
+typedef enum {
+  PORTRAIT_SPRITES_FOUR_OK = 0,
+  PORTRAIT_SPRITES_FOUR_ERROR_NULL_ARGUMENT,
+  PORTRAIT_SPRITES_FOUR_ERROR_INVALID_THREAD,
+  PORTRAIT_SPRITES_FOUR_ERROR_INVALID_RECORD,
+  PORTRAIT_SPRITES_FOUR_ERROR_OWNER_MISMATCH,
+  PORTRAIT_SPRITES_FOUR_ERROR_CORRUPT_ACTOR_LIST,
+  PORTRAIT_SPRITES_FOUR_ERROR_NO_RECORDS,
+  PORTRAIT_SPRITES_FOUR_ERROR_ROLLBACK_FAILED
+} PortraitSpritesFourResult;
+
+PortraitSpritesFourResult portrait_sprites_begin_four(
+    Wram* w, PortCpu* c, const PortraitSpritePosition positions[4],
+    uint16_t records[4]);
+PortraitSpritesFourResult portrait_sprites_end_four(
+    Wram* w, const uint16_t records[4]);
+
+bool portrait_copy_at_supported(uint16_t x, uint16_t destination_offset);
+bool portrait_copy_at(Wram* w, const Rom* rom, uint16_t page, uint8_t db,
+                      uint16_t x, uint16_t destination_offset,
+                      PortraitCopyRegs* out);
+
 void portrait_copy(Wram* w, const Rom* rom, uint16_t page, uint8_t db,
                    uint16_t x, uint16_t y, PortraitCopyRegs* out);
 

@@ -43,4 +43,160 @@ jobs:
           ./build/zamn_test_four_survivors_player_gameplay_state
           ./build/zamn_test_four_survivors_input_frame
           ./build/zamn_test_four_survivors_input_manager
+          ./build/zamn_test_four_survivors_character_selection
+          ./build/zamn_test_four_survivors_lobby
+          ./build/zamn_test_four_survivors_portrait_plan
+          ./build/zamn_test_four_survivors_portrait_render
+          ./build/zamn_test_four_survivors_input_actions
+          ./build/zamn_test_four_survivors_selection_cycle
           ./build/zamn_test_four_survivors_legacy_adapter
+          ./build/zamn_test_four_survivors_session
+          ./build/zamn_test_four_survivors_runtime_binding
+          ./build/zamn_test_four_survivors_runtime_snapshot
+          ./build/zamn_test_four_survivors_runtime_policy_adapters
+          ./build/zamn_test_four_survivors_target_select
+          ./build/zamn_test_four_survivors_player_proximity
+          ./build/zamn_test_four_survivors_enemy_spawn_select
+          ./build/zamn_test_four_survivors_enemy_spawnlist_adapter
+          ./build/zamn_test_four_survivors_portrait
+          ./build/zamn_test_four_survivors_spawn_plan
+          ./build/zamn_test_four_survivors_spawn_terrain
+          ./build/zamn_test_four_survivors_spawn_clearance
+          ./build/zamn_test_four_survivors_spawn_actor_snapshot
+          ./build/zamn_test_four_survivors_runtime_bootstrap
+          ./build/zamn_test_four_survivors_runtime_capacity
+          ./build/zamn_test_four_survivors_runtime_thread_handle
+          ./build/zamn_test_four_survivors_runtime_actor_pair
+          ./build/zamn_test_four_survivors_runtime_actor_allocator
+          ./build/zamn_test_four_survivors_spawn_candidate_validation
+          ./build/zamn_test_four_survivors_camera_group
+          ./build/zamn_test_four_survivors_camera_manager
+          ./build/zamn_test_four_survivors_camera_layout
+          ./build/zamn_test_four_survivors_hud_snapshot
+
+  linux-sdl-frontend:
+    name: Linux SDL frontend compile
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install SDL build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes build-essential cmake ninja-build libsdl2-dev
+
+      - name: Configure SDL frontend
+        run: cmake -S . -B build-sdl -G Ninja -DCMAKE_BUILD_TYPE=Release -DZAMN_BUILD_SDL=ON -DZAMN_BUNDLE_SDL=OFF
+
+      - name: Build interactive SDL executables
+        run: cmake --build build-sdl --target zamn zamn_with_ppu zamn_launcher --parallel 2
+
+      - name: Verify full Four Survivors window title is embedded
+        run: |
+          strings zamn | grep -F "Zombies Ate My Neighbors: Four Survivors"
+          strings zamn_launcher | grep -F "Zombies Ate My Neighbors: Four Survivors"
+
+
+  windows-msvc-frontend:
+    name: Windows MSVC frontend build
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Build Windows game and launcher
+        shell: pwsh
+        run: pwsh -NoLogo -NoProfile -File tools/build.ps1
+
+      - name: Verify full Four Survivors title in Windows binaries
+        shell: pwsh
+        run: |
+          $title = 'Zombies Ate My Neighbors: Four Survivors'
+          foreach ($file in @('zamn.exe', 'zamn_launcher.exe')) {
+            if (-not (Test-Path -LiteralPath $file -PathType Leaf)) {
+              throw "Expected Windows executable not found: $file"
+            }
+            $binary = [System.Text.Encoding]::ASCII.GetString(
+              [System.IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $file).Path))
+            if (-not $binary.Contains($title)) {
+              throw "Full project title not found in $file"
+            }
+          }
+
+  windows-extraction-script:
+    name: Windows PowerShell extraction script syntax
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Parse local ROM extraction script
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            (Join-Path $PWD 'tools/extract_four_survivors_reference.ps1'),
+            [ref]$tokens,
+            [ref]$errors
+          ) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Error $_.Message }
+            exit 1
+          }
+          Write-Host 'PowerShell extraction script syntax: OK'
+
+      - name: Exercise extraction script with a mock asset tool
+        shell: pwsh
+        run: |
+          $testRoot = Join-Path $env:RUNNER_TEMP 'four-survivors-extraction-test'
+          $rom = Join-Path $testRoot 'dummy.sfc'
+          $mock = Join-Path $testRoot 'mock-zamn-assets.cmd'
+          $output = Join-Path $testRoot 'reports'
+          $archive = Join-Path $PWD 'four-survivors-local-extracts.zip'
+          New-Item -ItemType Directory -Force -Path $testRoot | Out-Null
+          [System.IO.File]::WriteAllBytes($rom, [byte[]](1, 2, 3, 4))
+          @'
+          @echo off
+          echo Mock %1 report for level %3
+          exit /b 0
+          '@ | Set-Content -LiteralPath $mock -Encoding ASCII
+
+          try {
+            & (Join-Path $PWD 'tools/extract_four_survivors_reference.ps1') `
+              -RomPath $rom -AssetsExe $mock -OutputDirectory $output
+
+            $reports = @(Get-ChildItem -LiteralPath (Join-Path $output 'levels') -Filter 'level-??-*.txt' -File)
+            if ($reports.Count -ne 112) {
+              throw "Expected 112 reports, found $($reports.Count)."
+            }
+            if (@($reports | Where-Object { $_.Length -eq 0 }).Count -ne 0) {
+              throw 'The extraction produced an empty report.'
+            }
+            if (-not (Test-Path -LiteralPath $archive -PathType Leaf)) {
+              throw 'The extraction archive was not created.'
+            }
+
+            $expanded = Join-Path $testRoot 'expanded'
+            Expand-Archive -LiteralPath $archive -DestinationPath $expanded
+            $archivedReports = @(Get-ChildItem -LiteralPath (Join-Path $expanded 'levels') -Filter 'level-??-*.txt' -File)
+            if ($archivedReports.Count -ne 112) {
+              throw "Expected 112 archived reports, found $($archivedReports.Count)."
+            }
+            if (Test-Path -LiteralPath (Join-Path $expanded 'dummy.sfc')) {
+              throw 'The ROM was incorrectly included in the archive.'
+            }
+            Write-Host 'Mock extraction: 112 reports archived; ROM excluded.'
+          }
+          finally {
+            if (Test-Path -LiteralPath $archive) {
+              Remove-Item -LiteralPath $archive -Force
+            }
+            if (Test-Path -LiteralPath $testRoot) {
+              Remove-Item -LiteralPath $testRoot -Recurse -Force
+            }
+          }

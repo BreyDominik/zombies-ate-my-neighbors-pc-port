@@ -36,7 +36,8 @@ typedef enum {
   PLAYER_GAMEPLAY_ERROR_NOT_INITIALIZED,
   PLAYER_GAMEPLAY_ERROR_INVALID_SLOT,
   PLAYER_GAMEPLAY_ERROR_OVERFLOW,
-  PLAYER_GAMEPLAY_ERROR_UNDERFLOW
+  PLAYER_GAMEPLAY_ERROR_UNDERFLOW,
+  PLAYER_GAMEPLAY_ERROR_INVALID_DIRECTION
 } PlayerGameplayResult;
 
 /* Slot counts mirror the audited legacy inventory layout; gameplay caps are not imposed. */
@@ -60,6 +61,12 @@ PlayerGameplayResult player_gameplay_select_weapon(PlayerGameplayStateStore *sto
                                                    PlayerId id, uint16_t slot);
 PlayerGameplayResult player_gameplay_select_item(PlayerGameplayStateStore *store,
                                                  PlayerId id, uint16_t slot);
+
+/* Cycle to the next/previous owned slot (nonzero count); -1 or +1 only. */
+PlayerGameplayResult player_gameplay_cycle_weapon(PlayerGameplayStateStore *store,
+                                                  PlayerId id, int direction);
+PlayerGameplayResult player_gameplay_cycle_item(PlayerGameplayStateStore *store,
+                                                PlayerId id, int direction);
 PlayerGameplayResult player_gameplay_set_weapon_count(PlayerGameplayStateStore *store,
                                                       PlayerId id, uint16_t slot,
                                                       uint32_t count);

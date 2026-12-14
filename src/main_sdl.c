@@ -655,7 +655,7 @@ static long skip_intro(Cosim* cosim, Snes* snes, SDL_Window* win, PadSet* pads,
         }
       }
       if (!keep_logos)
-        SDL_SetWindowTitle(win, "Zombies Ate My Neighbors — skipping the intro…");
+        SDL_SetWindowTitle(win, "Zombies Ate My Neighbors: Four Survivors — skipping the intro…");
     }
   }
   // Never hand the player a held button.
@@ -1545,7 +1545,7 @@ int main(int argc, char** argv) {
     // filtered as one. A pixel of pillarbox is the cheaper rounding error.
     win_w = (int)(((long)win_h * aw + ah - 1) / ah);
   }
-  SDL_Window* win = SDL_CreateWindow("Zombies Ate My Neighbors (native)",
+  SDL_Window* win = SDL_CreateWindow("Zombies Ate My Neighbors: Four Survivors (native)",
       SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, win_w, win_h, win_flags);
   if (!win) {
     fprintf(stderr, "error: cannot open a window: %s\n", SDL_GetError());
@@ -2369,12 +2369,12 @@ int main(int argc, char** argv) {
       share_summary(&cosim, share, sizeof share);
       if (native)
         snprintf(title, sizeof title,
-                 "Zombies Ate My Neighbors — native: %s · %d routines, "
+                 "Zombies Ate My Neighbors: Four Survivors — native: %s · %d routines, "
                  "%ld calls served, %ld declined",
                  share, routine_count, served, declined);
       else
         snprintf(title, sizeof title,
-                 "Zombies Ate My Neighbors — stock (emulated)");
+                 "Zombies Ate My Neighbors: Four Survivors — stock (emulated)");
       SDL_SetWindowTitle(win, title);
     }
   }
