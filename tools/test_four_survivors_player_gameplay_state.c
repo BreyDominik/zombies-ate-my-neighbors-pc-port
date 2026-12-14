@@ -44,6 +44,7 @@ int main(void) {
   CHECK(player_gameplay_get(&store, PLAYER_ID_P3)->selected_weapon == PLAYER_GAMEPLAY_SELECTION_NONE);
   CHECK(player_gameplay_cycle_item(&store, PLAYER_ID_P2, 0) == PLAYER_GAMEPLAY_ERROR_INVALID_DIRECTION);
   CHECK(player_gameplay_add_weapon(&store, PLAYER_ID_P1, 13u, 99u) == PLAYER_GAMEPLAY_OK);
+  CHECK(player_gameplay_select_weapon(&store, PLAYER_ID_P1, PLAYER_GAMEPLAY_SELECTION_NONE) == PLAYER_GAMEPLAY_OK);
   CHECK(player_gameplay_set_health(&store, PLAYER_ID_P3, 0u) == PLAYER_GAMEPLAY_OK);
   CHECK(player_gameplay_remove_weapon(&store, PLAYER_ID_P1, 13u, 100u) == PLAYER_GAMEPLAY_ERROR_UNDERFLOW);
   CHECK(player_gameplay_add_item(&store, PLAYER_ID_P2, 11u, UINT32_MAX) == PLAYER_GAMEPLAY_ERROR_OVERFLOW);
