@@ -116,7 +116,7 @@ static void test_u16_axis_span_preserves_legacy_world_wrap(void) {
           65530u, 0u, players, true, PLAYER_ID_P1, 0x80u);
   assert(modular.found && modular.player == PLAYER_ID_P2);
   assert(modular.distance == 10u);
-  const PlayerProximityResult signed_result =
+  const PlayerProximityResult mathematical_result =
       player_proximity_nearest_within_axis_span(
           65530, 0, players, true, PLAYER_ID_P1, 0x80u);
   assert(!signed_result.found);
