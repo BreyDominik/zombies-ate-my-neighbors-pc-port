@@ -31,7 +31,9 @@ typedef enum {
   FOUR_SURVIVORS_LOBBY_ERROR_ALREADY_READY,
   FOUR_SURVIVORS_LOBBY_ERROR_CHARACTER_NOT_SELECTED,
   FOUR_SURVIVORS_LOBBY_ERROR_CHARACTER_SELECTION_REJECTED,
-  FOUR_SURVIVORS_LOBBY_ERROR_INVALID_MINIMUM_PLAYERS
+  FOUR_SURVIVORS_LOBBY_ERROR_INVALID_MINIMUM_PLAYERS,
+  FOUR_SURVIVORS_LOBBY_ERROR_INVALID_DIRECTION,
+  FOUR_SURVIVORS_LOBBY_ERROR_NO_AVAILABLE_CHARACTER
 } FourSurvivorsLobbyResult;
 
 /* The duplicate policy is explicit; this does not select a default game rule. */
@@ -44,6 +46,9 @@ FourSurvivorsLobbyResult four_survivors_lobby_leave(
     FourSurvivorsLobby *lobby, PlayerId player);
 FourSurvivorsLobbyResult four_survivors_lobby_select_character(
     FourSurvivorsLobby *lobby, PlayerId player, uint16_t portrait_character_id);
+FourSurvivorsLobbyResult four_survivors_lobby_cycle_character(
+    FourSurvivorsLobby *lobby, PlayerId player, int direction,
+    uint16_t *portrait_character_id);
 FourSurvivorsLobbyResult four_survivors_lobby_set_ready(
     FourSurvivorsLobby *lobby, PlayerId player, bool ready);
 
