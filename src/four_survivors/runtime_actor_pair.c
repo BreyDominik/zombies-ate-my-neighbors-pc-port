@@ -3,6 +3,8 @@
 #include "port/oam.h"
 #include "port/thread.h"
 
+#include <stddef.h>
+
 static bool scheduler_slot_valid(int scheduler_slot) {
   return scheduler_slot >= 0 &&
          scheduler_slot < THREAD_SPAWN_LOW_SLOTS * 2 &&
