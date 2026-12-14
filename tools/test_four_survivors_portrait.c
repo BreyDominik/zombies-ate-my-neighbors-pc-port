@@ -21,7 +21,7 @@ static void test_portrait_copy_at_uses_original_art_and_custom_destination(void)
     rom_bytes[0x10000 + i] = (uint8_t)(i * 7u + 3u);
 
   const uint16_t page = 0x3000;
-  const uint16_t offset = 0x0200;
+  const uint16_t offset = 0x001a;
   const uint16_t destination = (uint16_t)(PORTRAIT_MAP_AT + offset);
   PortraitCopyRegs out = {0};
 
@@ -53,11 +53,11 @@ static void test_portrait_copy_at_rejects_invalid_request_without_mutation(void)
 
   assert(!portrait_copy_at_supported(2, 0x0200));
   assert(!portrait_copy_at_supported(0, 0x0201));
-  assert(portrait_copy_at_supported(0, 0x9724));
-  assert(!portrait_copy_at_supported(0, 0x9726));
+  assert(!portrait_copy_at_supported(0, 0x0400));
+  assert(!portrait_copy_at_supported(0, 0x9724));
   assert(!portrait_copy_at(&wram, &rom, 0x3000, 0x80, 2, 0x0200, &out));
   assert(!portrait_copy_at(&wram, &rom, 0x3000, 0x80, 0, 0x0201, &out));
-  assert(!portrait_copy_at(&wram, &rom, 0x3000, 0x80, 0, 0x9726, &out));
+  assert(!portrait_copy_at(&wram, &rom, 0x3000, 0x80, 0, 0x9724, &out));
   assert(memcmp(&wram, &before, sizeof wram) == 0);
   assert(!portrait_copy_at(NULL, &rom, 0x3000, 0x80, 0, 0x0200, &out));
 }
