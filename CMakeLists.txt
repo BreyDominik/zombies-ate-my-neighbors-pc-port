@@ -519,6 +519,18 @@ add_executable(zamn_test_four_survivors_input_manager
 target_link_libraries(zamn_test_four_survivors_input_manager
   PRIVATE zamn_four_survivors_input_manager)
 
+add_library(zamn_four_survivors_legacy_adapter STATIC
+  src/four_survivors/legacy_adapter.c)
+target_include_directories(zamn_four_survivors_legacy_adapter
+  PUBLIC src/four_survivors)
+target_link_libraries(zamn_four_survivors_legacy_adapter
+  PUBLIC zamn_four_survivors_player_manager)
+
+add_executable(zamn_test_four_survivors_legacy_adapter
+  tools/test_four_survivors_legacy_adapter.c)
+target_link_libraries(zamn_test_four_survivors_legacy_adapter
+  PRIVATE zamn_four_survivors_legacy_adapter)
+
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
   foreach(target
       zamn_four_survivors_player_manager
@@ -526,11 +538,13 @@ if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
       zamn_four_survivors_player_gameplay_state
       zamn_four_survivors_input_frame
       zamn_four_survivors_input_manager
+      zamn_four_survivors_legacy_adapter
       zamn_test_four_survivors_player_manager
       zamn_test_four_survivors_player_state
       zamn_test_four_survivors_player_gameplay_state
       zamn_test_four_survivors_input_frame
-      zamn_test_four_survivors_input_manager)
+      zamn_test_four_survivors_input_manager
+      zamn_test_four_survivors_legacy_adapter)
     target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror)
   endforeach()
 endif()
