@@ -119,7 +119,7 @@ static void test_u16_axis_span_preserves_legacy_world_wrap(void) {
   const PlayerProximityResult mathematical_result =
       player_proximity_nearest_within_axis_span(
           65530, 0, players, true, PLAYER_ID_P1, 0x80u);
-  assert(!signed_result.found);
+  assert(!mathematical_result.found);
 }
 
 static void test_u16_tether_preserves_modular_and_wrapping_sum(void) {
