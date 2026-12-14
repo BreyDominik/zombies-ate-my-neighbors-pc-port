@@ -63,7 +63,7 @@ PlayerSpawnClearanceResult player_spawn_candidate_set_dynamic_safety(
     return PLAYER_SPAWN_CLEARANCE_ERROR_NULL_ARGUMENT;
   }
 
-  candidate->hazard_free = false;
+  candidate->actors_clear = false;
   const PlayerSpawnClearanceResult result =
       player_spawn_check_dynamic_clearance(
           candidate->x, candidate->y, candidate_radius,
