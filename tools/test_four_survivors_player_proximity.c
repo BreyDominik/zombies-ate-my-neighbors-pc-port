@@ -72,6 +72,19 @@ static void test_axis_span_returns_nearest_eligible_partner(void) {
   assert(result.distance == 4u);
 }
 
+static void test_any_above_uses_strict_vertical_comparison(void) {
+  PlayerProximityCandidate players[PLAYER_MANAGER_CAPACITY] = {
+      candidate(PLAYER_ID_P1, 0, 99, true),
+      candidate(PLAYER_ID_P2, 0, 100, true),
+      candidate(PLAYER_ID_P3, 0, 101, true),
+      candidate(PLAYER_ID_P4, 0, 0, false)};
+  assert(player_proximity_any_above(100, players));
+  players[0].present = false;
+  assert(!player_proximity_any_above(100, players));
+  assert(!player_proximity_any_above(99, players));
+  assert(!player_proximity_any_above(0, NULL));
+}
+
 static void test_tether_requires_strict_manhattan_closure(void) {
   assert(player_tether_step_closes(0, 0, 4, 0, 10, 0));
   assert(!player_tether_step_closes(0, 0, 0, 0, 10, 0));
@@ -115,9 +128,9 @@ int main(void) {
   test_ties_resolve_in_stable_player_order();
   test_axis_span_is_strict_on_both_axes();
   test_axis_span_returns_nearest_eligible_partner();
-  test_tether_requires_strict_manhattan_closure();
+  test_any_above_uses_strict_vertical_comparison();\n  test_tether_requires_strict_manhattan_closure();
   test_extreme_coordinates_do_not_overflow();
   test_null_candidates_and_zero_span_fail_closed();
-  puts("Four Survivors player proximity: 8/8 tests passed");
+  puts("Four Survivors player proximity: 9/9 tests passed");
   return 0;
 }
