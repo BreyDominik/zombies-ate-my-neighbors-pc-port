@@ -12,10 +12,22 @@ void player_action_dispatcher_init(PlayerActionDispatcher *dispatcher) {
   memset(dispatcher, 0, sizeof *dispatcher);
 }
 
+void player_action_dispatcher_begin_frame(PlayerActionDispatcher *dispatcher) {
+  if (dispatcher == NULL) return;
+  memset(dispatcher->pressed_actions, 0, sizeof dispatcher->pressed_actions);
+}
+
+uint32_t player_action_dispatcher_get_pressed(
+    const PlayerActionDispatcher *dispatcher, PlayerId player) {
+  if (dispatcher == NULL || !player_valid(player)) return 0u;
+  return dispatcher->pressed_actions[player];
+}
+
 void player_action_dispatcher_clear_player(PlayerActionDispatcher *dispatcher,
                                            PlayerId player) {
   if (dispatcher == NULL || !player_valid(player)) return;
   dispatcher->previous_actions[player] = 0;
+  dispatcher->pressed_actions[player] = 0;
 }
 
 PlayerActionDispatchResult player_action_dispatch(
@@ -40,6 +52,7 @@ PlayerActionDispatchResult player_action_dispatch(
     return PLAYER_ACTION_DISPATCH_ERROR_SELECTION_QUEUE;
 
   dispatcher->previous_actions[player] = current_actions;
+  dispatcher->pressed_actions[player] |= pressed;
   *pressed_actions = pressed;
   return PLAYER_ACTION_DISPATCH_OK;
 }
