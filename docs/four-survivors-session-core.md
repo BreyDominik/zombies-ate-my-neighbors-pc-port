@@ -33,7 +33,7 @@ All calls are synchronous. The owner must serialize access; this module introduc
 
 ## Tests
 
-The five tests cover coordinated initialization, active-state input gating, teardown of input bindings and state, four-player independence, and invalid arguments. The headless CI builds the module with warnings as errors and runs the suite without ROM or SDL.
+The six tests cover coordinated initialization, active-state input gating, teardown of input bindings/state/selection requests, per-frame selection expiry, four-player independence, and invalid arguments. The headless CI builds the module with warnings as errors and runs the suite without ROM or SDL.
 
 ## Integration status
 
