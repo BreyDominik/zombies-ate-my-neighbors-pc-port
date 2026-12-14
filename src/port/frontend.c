@@ -530,6 +530,52 @@ PortraitSpritesFourResult portrait_sprites_begin_four(
   return PORTRAIT_SPRITES_FOUR_OK;
 }
 
+PortraitSpritesFourResult portrait_sprites_end_four(
+    Wram* w, const uint16_t records[4]) {
+  if (w == NULL || records == NULL)
+    return PORTRAIT_SPRITES_FOUR_ERROR_NULL_ARGUMENT;
+
+  const uint16_t owner = wram_r16(w, W_SCHED_CUR_TASK);
+  if ((owner & 1u) != 0 || owner >= THREAD_SLOT_COUNT * 2u ||
+      (wram_r16(w, W_THREAD_WAIT + owner) & 0x8000u) == 0)
+    return PORTRAIT_SPRITES_FOUR_ERROR_INVALID_THREAD;
+  if (!four_portrait_actor_list_valid(w))
+    return PORTRAIT_SPRITES_FOUR_ERROR_CORRUPT_ACTOR_LIST;
+
+  for (size_t i = 0; i < 4u; ++i) {
+    const uint16_t record = records[i];
+    if (record < W_ACTOR_SLOTS || record > ACTOR_SLOT_LAST ||
+        (record - W_ACTOR_SLOTS) % ACTOR_SLOT_STRIDE != 0)
+      return PORTRAIT_SPRITES_FOUR_ERROR_INVALID_RECORD;
+    for (size_t j = 0; j < i; ++j)
+      if (records[j] == record)
+        return PORTRAIT_SPRITES_FOUR_ERROR_INVALID_RECORD;
+
+    const bool active =
+        (wram_r16(w, (uint32_t)record + ACTOR_FLAGS) & ACTOR_ACTIVE) != 0;
+    if (active) {
+      if (wram_r16(w, (uint32_t)record + ACTOR_THREAD) != owner)
+        return PORTRAIT_SPRITES_FOUR_ERROR_OWNER_MISMATCH;
+    } else if (!four_portrait_record_absent(w, record)) {
+      return PORTRAIT_SPRITES_FOUR_ERROR_CORRUPT_ACTOR_LIST;
+    }
+  }
+
+  for (size_t i = 4u; i > 0u; --i) {
+    const uint16_t record = records[i - 1u];
+    if ((wram_r16(w, (uint32_t)record + ACTOR_FLAGS) & ACTOR_ACTIVE) == 0)
+      continue;
+    SlotFreeRegs freed;
+    actor_slot_free(w, record, 0, 0, 0, &freed);
+    if ((wram_r16(w, (uint32_t)record + ACTOR_FLAGS) & ACTOR_ACTIVE) != 0 ||
+        !four_portrait_record_absent(w, record))
+      return PORTRAIT_SPRITES_FOUR_ERROR_ROLLBACK_FAILED;
+  }
+  return four_portrait_actor_list_valid(w)
+             ? PORTRAIT_SPRITES_FOUR_OK
+             : PORTRAIT_SPRITES_FOUR_ERROR_ROLLBACK_FAILED;
+}
+
 bool title_sprites_begin(Wram* w, PortCpu* c, uint16_t records[2]) {
   if (!take_record(w, c, &records[0])) return false;
   wram_w16(w, (uint16_t)(c->d + PORTRAIT_DP_SPRITES), records[0]);
