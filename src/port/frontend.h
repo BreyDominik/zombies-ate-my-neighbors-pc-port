@@ -389,6 +389,8 @@ typedef enum {
   PORTRAIT_SPRITES_FOUR_OK = 0,
   PORTRAIT_SPRITES_FOUR_ERROR_NULL_ARGUMENT,
   PORTRAIT_SPRITES_FOUR_ERROR_INVALID_THREAD,
+  PORTRAIT_SPRITES_FOUR_ERROR_INVALID_RECORD,
+  PORTRAIT_SPRITES_FOUR_ERROR_OWNER_MISMATCH,
   PORTRAIT_SPRITES_FOUR_ERROR_CORRUPT_ACTOR_LIST,
   PORTRAIT_SPRITES_FOUR_ERROR_NO_RECORDS,
   PORTRAIT_SPRITES_FOUR_ERROR_ROLLBACK_FAILED
@@ -397,6 +399,8 @@ typedef enum {
 PortraitSpritesFourResult portrait_sprites_begin_four(
     Wram* w, PortCpu* c, const PortraitSpritePosition positions[4],
     uint16_t records[4]);
+PortraitSpritesFourResult portrait_sprites_end_four(
+    Wram* w, const uint16_t records[4]);
 
 bool portrait_copy_at_supported(uint16_t x, uint16_t destination_offset);
 bool portrait_copy_at(Wram* w, const Rom* rom, uint16_t page, uint8_t db,
