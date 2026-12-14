@@ -46,10 +46,7 @@ static void test_lobby_plan_renders_original_portraits_for_four_slots(void) {
          FOUR_SURVIVORS_LOBBY_OK);
   assert(four_survivors_lobby_select_character(&lobby, PLAYER_ID_P2, 2u) ==
          FOUR_SURVIVORS_LOBBY_OK);
-  assert(four_survivors_lobby_select_character(&lobby, PLAYER_ID_P3, 0u) ==
-         FOUR_SURVIVORS_LOBBY_OK);
-
-  const uint16_t offsets[4] = {0x0200, 0x0600, 0x0a00, 0x0e00};
+  const uint16_t offsets[4] = {0x0000, 0x001a, 0x0200, 0x0300};
   const FourSurvivorsPortraitFramePosition positions[4] = {
       {24, 40}, {120, 40}, {24, 144}, {120, 144}};
   assert(four_survivors_portrait_plan_build(&lobby, offsets, positions,
@@ -75,7 +72,7 @@ static void test_lobby_plan_renders_original_portraits_for_four_slots(void) {
   const uint16_t map3 = (uint16_t)(PORTRAIT_MAP_AT + offsets[3]);
   assert(wram_r8(&wram, map0) == 0x11);
   assert(wram_r8(&wram, map1) == 0x22);
-  assert(wram_r8(&wram, map2) == 0x11);
+  assert(wram_r8(&wram, map2) == 0);
   assert(wram_r8(&wram, map3) == 0xcc);
   for (size_t i = 0; i < 4; ++i) {
     assert((wram_r16(&wram, records[i] + ACTOR_FLAGS) & ACTOR_ACTIVE) != 0);
@@ -83,6 +80,30 @@ static void test_lobby_plan_renders_original_portraits_for_four_slots(void) {
     assert(wram_r16(&wram, records[i] + ACTOR_Y) == positions[i].y);
   }
   assert(portrait_sprites_end_four(&wram, records) == PORTRAIT_SPRITES_FOUR_OK);
+}
+
+
+static void test_third_visible_portrait_exceeds_legacy_dma_capacity(void) {
+  Wram wram;
+  PortCpu cpu;
+  uint16_t records[4] = {0};
+  uint8_t rom_bytes[ROM_SIZE] = {0};
+  Rom rom = {rom_bytes, sizeof rom_bytes};
+  FourSurvivorsPortraitPlan plan = {0};
+  setup_thread(&wram, &cpu);
+  for (size_t i = 0; i < 3u; ++i) {
+    plan.joined[i] = true;
+    plan.portrait_visible[i] = true;
+    plan.portrait_x[i] = (i & 1u) ? 4u : 0u;
+  }
+  plan.tilemap_offset[0] = 0x0000u;
+  plan.tilemap_offset[1] = 0x001au;
+  plan.tilemap_offset[2] = 0x0400u;
+  assert(four_survivors_portrait_render_apply(
+             &wram, &rom, &cpu, 0x3000, 0x80, &plan, records) ==
+         FOUR_SURVIVORS_PORTRAIT_RENDER_ERROR_INVALID_PLAN);
+  assert(wram_r16(&wram, W_ACTOR_LIST_HEAD) == 0u);
+  for (size_t i = 0; i < 4u; ++i) assert(records[i] == 0u);
 }
 
 static void test_invalid_plan_fails_before_allocating_frames(void) {
@@ -205,6 +226,7 @@ static void test_null_inputs_fail_closed(void) {
 int main(void) {
   test_lobby_plan_renders_original_portraits_for_four_slots();
   test_invalid_plan_fails_before_allocating_frames();
+  test_third_visible_portrait_exceeds_legacy_dma_capacity();
   test_overlapping_portrait_destinations_fail_before_allocation();
   test_invalid_slot_visibility_and_readiness_fail_closed();
   test_nonempty_output_handles_are_not_overwritten();
