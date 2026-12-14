@@ -22,6 +22,7 @@ typedef struct {
   bool camera_eligible;
   bool targetable;
   uint16_t actor_record;
+  uint16_t weapon_record;
   int32_t x;
   int32_t y;
 } PlayerRuntimeSnapshot;
