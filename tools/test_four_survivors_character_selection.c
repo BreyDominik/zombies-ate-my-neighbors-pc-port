@@ -202,16 +202,16 @@ static void test_cycle_wraps_in_both_directions(void) {
 
 static void test_unique_cycle_skips_taken_characters(void) {
   CharacterSelection selection;
+  const CharacterSelectionCatalog c = catalog(false);
   uint16_t id = 0;
-  assert(character_selection_init_original_roster(&selection, false) ==
+  assert(character_selection_init(&selection, &c) == CHARACTER_SELECTION_OK);
+  assert(character_selection_set(&selection, PLAYER_ID_P1, 3u) ==
          CHARACTER_SELECTION_OK);
-  assert(character_selection_set(&selection, PLAYER_ID_P1, 0u) ==
-         CHARACTER_SELECTION_OK);
-  assert(character_selection_set(&selection, PLAYER_ID_P2, 2u) ==
+  assert(character_selection_set(&selection, PLAYER_ID_P2, 7u) ==
          CHARACTER_SELECTION_OK);
   assert(character_selection_cycle(&selection, PLAYER_ID_P1, 1, &id) ==
          CHARACTER_SELECTION_OK);
-  assert(id == 0u);
+  assert(id == 11u);
 }
 
 static void test_cycle_fails_atomically_when_no_character_is_available(void) {
