@@ -571,6 +571,20 @@ add_executable(zamn_test_four_survivors_runtime_snapshot
 target_link_libraries(zamn_test_four_survivors_runtime_snapshot
   PRIVATE zamn_four_survivors_runtime_snapshot)
 
+add_library(zamn_four_survivors_runtime_policy_adapters STATIC
+  src/four_survivors/runtime_policy_adapters.c)
+target_include_directories(zamn_four_survivors_runtime_policy_adapters
+  PUBLIC src/four_survivors)
+target_link_libraries(zamn_four_survivors_runtime_policy_adapters
+  PUBLIC zamn_four_survivors_runtime_snapshot
+         zamn_four_survivors_target_select
+         zamn_four_survivors_camera_group)
+
+add_executable(zamn_test_four_survivors_runtime_policy_adapters
+  tools/test_four_survivors_runtime_policy_adapters.c)
+target_link_libraries(zamn_test_four_survivors_runtime_policy_adapters
+  PRIVATE zamn_four_survivors_runtime_policy_adapters)
+
 add_library(zamn_four_survivors_target_select STATIC
   src/four_survivors/target_select.c)
 target_include_directories(zamn_four_survivors_target_select
@@ -642,6 +656,8 @@ if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
       zamn_test_four_survivors_runtime_binding
       zamn_four_survivors_runtime_snapshot
       zamn_test_four_survivors_runtime_snapshot
+      zamn_four_survivors_runtime_policy_adapters
+      zamn_test_four_survivors_runtime_policy_adapters
       zamn_four_survivors_target_select
       zamn_test_four_survivors_target_select
       zamn_four_survivors_spawn_plan
