@@ -33,7 +33,7 @@ typedef enum {
  * callers must independently establish that before setting hazard_free=true.
  */
 PlayerSpawnTerrainResult player_spawn_validate_terrain(
-    const Wram *wram, int32_t x, int32_t y,
+    Wram *wram, int32_t x, int32_t y,
     PlayerSpawnTerrainValidation *validation);
 
 #ifdef __cplusplus
