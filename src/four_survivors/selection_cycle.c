@@ -107,12 +107,5 @@ SelectionCycleResult selection_cycle_restore(
   }
 
   memcpy(queue->steps, steps, sizeof queue->steps);
-  for (player = 0; player < PLAYER_MANAGER_CAPACITY; ++player) {
-    if (queue->steps[player][SELECTION_CYCLE_WEAPON] != 0 ||
-        queue->steps[player][SELECTION_CYCLE_ITEM] != 0)
-      queue->ttl[player] = SELECTION_CYCLE_TTL_FRAMES;
-    else
-      queue->ttl[player] = 0;
-  }
   return SELECTION_CYCLE_OK;
 }
