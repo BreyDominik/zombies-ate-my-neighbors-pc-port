@@ -1,5 +1,42 @@
 #include "runtime_policy_adapters.h"
 
+
+PlayerProximityResult player_proximity_nearest_from_runtime(
+    int32_t origin_x, int32_t origin_y,
+    const FourSurvivorsRuntimeSnapshot *snapshot,
+    bool exclude_player, PlayerId excluded) {
+  PlayerProximityResult none = {PLAYER_PROXIMITY_NONE, UINT64_MAX, false};
+  if (snapshot == NULL) return none;
+  PlayerProximityCandidate candidates[PLAYER_MANAGER_CAPACITY] = {0};
+  for (size_t i = 0; i < PLAYER_MANAGER_CAPACITY; ++i) {
+    const PlayerRuntimeSnapshot *player = &snapshot->players[i];
+    candidates[i].id = (PlayerId)i;
+    candidates[i].x = player->x;
+    candidates[i].y = player->y;
+    candidates[i].present = player->position_valid;
+  }
+  return player_proximity_nearest_chebyshev(origin_x, origin_y, candidates,
+                                             exclude_player, excluded);
+}
+
+PlayerProximityResult player_proximity_nearest_within_axis_span_from_runtime(
+    int32_t origin_x, int32_t origin_y,
+    const FourSurvivorsRuntimeSnapshot *snapshot,
+    bool exclude_player, PlayerId excluded, uint64_t axis_span) {
+  PlayerProximityResult none = {PLAYER_PROXIMITY_NONE, UINT64_MAX, false};
+  if (snapshot == NULL) return none;
+  PlayerProximityCandidate candidates[PLAYER_MANAGER_CAPACITY] = {0};
+  for (size_t i = 0; i < PLAYER_MANAGER_CAPACITY; ++i) {
+    const PlayerRuntimeSnapshot *player = &snapshot->players[i];
+    candidates[i].id = (PlayerId)i;
+    candidates[i].x = player->x;
+    candidates[i].y = player->y;
+    candidates[i].present = player->position_valid;
+  }
+  return player_proximity_nearest_within_axis_span(
+      origin_x, origin_y, candidates, exclude_player, excluded, axis_span);
+}
+
 PlayerTargetResult player_target_select_from_runtime(
     int32_t origin_x, int32_t origin_y,
     const FourSurvivorsRuntimeSnapshot *snapshot,
