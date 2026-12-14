@@ -209,6 +209,49 @@ static void test_invalid_lobby_arguments(void) {
          FOUR_SURVIVORS_LOBBY_ERROR_NULL_ARGUMENT);
 }
 
+
+static void test_lobby_character_cycle_wraps_and_respects_ready_state(void) {
+  FourSurvivorsLobby lobby;
+  uint16_t id = 99u;
+  assert(four_survivors_lobby_init(&lobby, true) == FOUR_SURVIVORS_LOBBY_OK);
+  assert(four_survivors_lobby_join(&lobby, PLAYER_ID_P1) ==
+         FOUR_SURVIVORS_LOBBY_OK);
+  assert(four_survivors_lobby_cycle_character(&lobby, PLAYER_ID_P1, 1, &id) ==
+         FOUR_SURVIVORS_LOBBY_OK);
+  assert(id == 0u);
+  assert(four_survivors_lobby_cycle_character(&lobby, PLAYER_ID_P1, 1, &id) ==
+         FOUR_SURVIVORS_LOBBY_OK);
+  assert(id == 2u);
+  assert(four_survivors_lobby_cycle_character(&lobby, PLAYER_ID_P1, 1, &id) ==
+         FOUR_SURVIVORS_LOBBY_OK);
+  assert(id == 0u);
+  assert(four_survivors_lobby_cycle_character(&lobby, PLAYER_ID_P1, -1, &id) ==
+         FOUR_SURVIVORS_LOBBY_OK);
+  assert(id == 2u);
+  assert(four_survivors_lobby_set_ready(&lobby, PLAYER_ID_P1, true) ==
+         FOUR_SURVIVORS_LOBBY_OK);
+  assert(four_survivors_lobby_cycle_character(&lobby, PLAYER_ID_P1, 1, &id) ==
+         FOUR_SURVIVORS_LOBBY_ERROR_ALREADY_READY);
+}
+
+static void test_lobby_cycle_reports_no_available_portrait_atomically(void) {
+  FourSurvivorsLobby lobby;
+  uint16_t id = 77u;
+  assert(four_survivors_lobby_init(&lobby, false) == FOUR_SURVIVORS_LOBBY_OK);
+  for (unsigned i = 0; i < 3u; ++i)
+    assert(four_survivors_lobby_join(&lobby, (PlayerId)i) ==
+           FOUR_SURVIVORS_LOBBY_OK);
+  assert(four_survivors_lobby_select_character(&lobby, PLAYER_ID_P1, 0u) ==
+         FOUR_SURVIVORS_LOBBY_OK);
+  assert(four_survivors_lobby_select_character(&lobby, PLAYER_ID_P2, 2u) ==
+         FOUR_SURVIVORS_LOBBY_OK);
+  assert(four_survivors_lobby_cycle_character(&lobby, PLAYER_ID_P3, 1, &id) ==
+         FOUR_SURVIVORS_LOBBY_ERROR_NO_AVAILABLE_CHARACTER);
+  assert(id == 77u);
+  assert(four_survivors_lobby_cycle_character(&lobby, PLAYER_ID_P3, 0, &id) ==
+         FOUR_SURVIVORS_LOBBY_ERROR_INVALID_DIRECTION);
+}
+
 int main(void) {
   test_initialization_and_empty_lobby();
   test_four_logical_players_join_independently();
@@ -221,6 +264,8 @@ int main(void) {
   test_four_players_can_ready_with_reused_original_portraits();
   test_invalid_minimum_and_invalid_player();
   test_invalid_lobby_arguments();
-  puts("Four Survivors lobby state: 11/11 tests passed");
+  test_lobby_character_cycle_wraps_and_respects_ready_state();
+  test_lobby_cycle_reports_no_available_portrait_atomically();
+  puts("Four Survivors lobby state: 13/13 tests passed");
   return 0;
 }
