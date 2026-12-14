@@ -41,3 +41,5 @@ jobs:
           ./build/zamn_test_four_survivors_player_manager
           ./build/zamn_test_four_survivors_player_state
           ./build/zamn_test_four_survivors_player_gameplay_state
+          ./build/zamn_test_four_survivors_input_frame
+          ./build/zamn_test_four_survivors_input_manager
