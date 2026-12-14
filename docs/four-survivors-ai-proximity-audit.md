@@ -28,15 +28,16 @@ The four accepted collision IDs are not proof of four player identities. The fir
 
 `target_select.*` uses Manhattan distance to match the metric of the native `actor_nearest` search, with stable P1-to-P4 tie-breaking and optional switching hysteresis. The caller must provide the active/alive/targetable snapshot and actual world coordinates.
 
-This module is not wired into the legacy AI. The AI adapter must preserve the original candidate classes, flags, update cadence and target-retention semantics where required. It must not reinterpret collision IDs `0x38` or `0x01` as supplemental players.
+This module is not wired into the legacy AI. The AI adapter must preserve the original candidate classes, flags, update cadence and target-retention semantics where required. It must not reinterpret collision IDs `0x38` or `0x01` as supplemental players. The vertical query is available through `player_proximity_any_above_from_runtime()` but has not been connected to Martian AI.
 
 ## Four-player proximity policy
 
-Added `player_proximity.*` as a ROM-independent policy primitive for the three distinct distance semantics found above:
+Added `player_proximity.*` as a ROM-independent policy primitive for the three distinct distance semantics and one vertical query found above:
 
 - `player_proximity_nearest_chebyshev()` enumerates all present P1–P4 candidates using `max(|dx|, |dy|)`, matching `nearest_player_dist()` and its enemy-spawn-list use.
 - `player_proximity_nearest_within_axis_span()` applies the strict independent-axis gate `|dx| < 0x80` and `|dy| < 0x80` when the caller supplies the audited legacy span; it chooses the nearest qualifying teammate in stable P1–P4 order.
 - `player_tether_step_closes()` preserves the strict Manhattan-distance comparison used by the outside-window tether path. It requires the caller to supply the anchor; it does not decide how P3/P4 should be paired or reproduce the original rectangular fast path.
+- `player_proximity_any_above()` generalizes the strict `player_y < world_y` predicate used by Martian `a_player_is_above()` to all present P1–P4 candidates.
 - `player_proximity_any_above()` generalizes the Martian's strict vertical-player check to all present P1–P4 candidates.
 
 Nine ROM-free tests cover metric differences, absent/excluded players, deterministic ties, strict span boundaries, nearest in-range partner selection, strict vertical comparison, strict tether closure and extreme-coordinate safety. Runtime-policy adapters now build these candidate sets from the actual four-player runtime snapshot, using `position_valid` (active, alive, active actor, world-space) rather than the draw bit, so blinking players remain present. This eligibility is an explicit Four Survivors policy and is not claimed to reproduce the legacy helper's raw nonzero-record behavior in every transition state. These are isolated policies, not replacements wired into the existing AI or movement routines.
