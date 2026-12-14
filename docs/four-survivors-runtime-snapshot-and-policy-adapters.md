@@ -35,7 +35,7 @@ This closes the data path from actual actor records to policy decisions without 
 
 Runtime snapshot: six synthetic-WRAM tests cover actual handle resolution including all four players and eight distinct actor records, unregistered/READY/unbound players, zero health, actor flags, screen-space exclusion and invalid arguments.
 
-Runtime policy adapters: thirteen synthetic-WRAM tests cover AI target selection, camera bounds, dead/undrawn eligibility, supplemental spawn planning, null snapshots, Martian vertical checks, enemy spawn-place selection, nearest-player proximity, partner-axis proximity, runtime camera fit, full Shared/Split transitions from live actor snapshots and no-player state preservation.
+Runtime policy adapters: fourteen synthetic-WRAM tests cover AI target selection, camera bounds, dead/undrawn eligibility, supplemental spawn planning, null snapshots, Martian vertical checks, enemy spawn-place selection, nearest-player proximity, partner-axis proximity, runtime camera fit, full Shared/Split transitions from live actor snapshots and no-player state preservation.
 
 ## Remaining runtime work
 
