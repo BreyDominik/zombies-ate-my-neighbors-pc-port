@@ -47,3 +47,10 @@ The four-quadrant layout remains unconfirmed. A later renderer integration must 
 ## Tests
 
 Five camera-manager tests cover four-player group bounds driving Shared-to-Split and return transitions, exclusion of inactive players, no-active-player atomic behavior, invalid configuration rejection and null arguments. Runtime-policy adapter tests additionally exercise the full actor-snapshot-to-camera-manager path, including Shared-to-Split and return transitions and no-player state preservation. The modules are included in headless CI.
+
+
+## Viewport layout validation
+
+`camera_layout.*` validates a caller-supplied partition of the required player mask into one to four non-overlapping viewport rectangles. It checks finite positive screen/rectangle dimensions, screen bounds, player-mask validity, duplicate/missing/unexpected player assignments and rectangle overlap. Rectangles may touch at edges. The validator accepts shared, horizontal, vertical and four-viewport examples, but does not choose any of them or make four-quadrant layout the default.
+
+Nine synthetic tests cover the supported generic layouts, edge contact, overlap, out-of-bounds rectangles, invalid masks/counts/numbers, player assignment errors and null/empty inputs. It is a layout contract validator only; viewport rendering and camera target/zoom calculations remain outstanding.
