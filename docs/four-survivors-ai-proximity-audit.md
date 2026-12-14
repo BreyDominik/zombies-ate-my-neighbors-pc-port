@@ -30,6 +30,16 @@ The four accepted collision IDs are not proof of four player identities. The fir
 
 This module is not wired into the legacy AI. The AI adapter must preserve the original candidate classes, flags, update cadence and target-retention semantics where required. It must not reinterpret collision IDs `0x38` or `0x01` as supplemental players.
 
+## Four-player proximity policy
+
+Added `player_proximity.*` as a ROM-independent policy primitive for the three distinct distance semantics found above:
+
+- `player_proximity_nearest_chebyshev()` enumerates all present P1–P4 candidates using `max(|dx|, |dy|)`, matching `nearest_player_dist()` and its enemy-spawn-list use.
+- `player_proximity_nearest_within_axis_span()` applies the strict independent-axis gate `|dx| < 0x80` and `|dy| < 0x80` when the caller supplies the audited legacy span; it chooses the nearest qualifying teammate in stable P1–P4 order.
+- `player_tether_step_closes()` preserves the strict Manhattan-distance comparison used by the outside-window tether path. It requires the caller to supply the anchor; it does not decide how P3/P4 should be paired or reproduce the original rectangular fast path.
+
+Eight ROM-free tests cover metric differences, absent/excluded players, deterministic ties, strict span boundaries, nearest in-range partner selection, strict tether closure and extreme-coordinate safety. These are isolated policies, not replacements wired into the existing AI or movement routines.
+
 ## Spawn terrain validation
 
 The native `terrain_out_of_bounds()` and `terrain_blocked()` routines provide the map-side checks for player spawn candidates. The latter tests a 3x2 tile footprint using the player's solid-terrain attribute bit; the expanded tilemap and tile-attribute table are both required. The new `spawn_terrain.*` adapter calls those routines and intentionally leaves dynamic hazard/actor clearance unverified. A candidate must not be marked `hazard_free` until a separate runtime occupancy check succeeds.
