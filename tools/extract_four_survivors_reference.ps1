@@ -73,10 +73,19 @@ foreach ($level in 1..56) {
         $exitCode = $LASTEXITCODE
         $result | Set-Content -LiteralPath $destination -Encoding UTF8
 
+        $reportBytes = (Get-Item -LiteralPath $destination).Length
         if ($exitCode -ne 0) {
             $failures.Add("$($command.Name) level $level (exit $exitCode)")
         }
+        elseif ($reportBytes -eq 0) {
+            $failures.Add("$($command.Name) level $level (empty report)")
+        }
     }
+}
+
+$reports = @(Get-ChildItem -LiteralPath $levelsDirectory -Filter 'level-??-*.txt' -File)
+if ($reports.Count -ne 112) {
+    $failures.Add("expected 112 reports, found $($reports.Count)")
 }
 
 if ($failures.Count -gt 0) {
