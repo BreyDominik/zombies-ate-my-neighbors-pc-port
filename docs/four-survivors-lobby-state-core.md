@@ -10,6 +10,7 @@
 - The built-in portrait roster is the two IDs accepted by the original portrait-copy guard: 0 and 2. This is not a claim about gameplay sprite/animation support.
 - Each joined player must select a portrait ID before becoming ready.
 - A ready player cannot change their selection until they become unready.
+- Character cycling supports forward/backward wraparound and skips already-claimed portrait IDs when duplicate selection is disabled.
 - Leaving clears that player's ready state and portrait selection.
 - Start eligibility requires a caller-supplied minimum player count from 1 through 4 and every currently joined player to be ready.
 - Players who have not joined do not block start eligibility once the configured minimum is met.
@@ -22,4 +23,4 @@ Lobby slot identity is the stable logical `PlayerId` P1–P4. The selected portr
 
 ## Tests
 
-Eleven ROM-free tests cover empty state, four independent joins, selection-before-ready, explicit duplicate policy, readiness gating, caller-configured minimum player count, unready/reselection, leave cleanup, four-player readiness with reused original portrait IDs and invalid arguments. The target is part of the headless CI workflow.
+Thirteen ROM-free tests additionally cover lobby-level forward/reverse character cycling, ready-state lockout, no-available-character handling and invalid directions. The target is part of the headless CI workflow.
