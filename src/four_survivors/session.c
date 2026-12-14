@@ -121,10 +121,19 @@ FourSurvivorsSessionResult four_survivors_session_assign_gamepad(
     return FOUR_SURVIVORS_SESSION_ERROR_INVALID_PLAYER;
   if (!player_registered(session, player))
     return FOUR_SURVIVORS_SESSION_ERROR_NOT_REGISTERED;
-  return input_manager_assign_gamepad(&session->input, player, instance_id) ==
-                 INPUT_MANAGER_OK
-             ? FOUR_SURVIVORS_SESSION_OK
-             : FOUR_SURVIVORS_SESSION_ERROR_INPUT_REJECTED;
+  const InputPlayerBinding *before =
+      input_manager_get_binding(&session->input, player);
+  const bool was_assigned =
+      before != NULL && before->gamepad_assigned &&
+      before->gamepad_instance_id == instance_id;
+  if (input_manager_assign_gamepad(&session->input, player, instance_id) !=
+      INPUT_MANAGER_OK)
+    return FOUR_SURVIVORS_SESSION_ERROR_INPUT_REJECTED;
+  if (!was_assigned) {
+    (void)selection_cycle_clear_player(&session->selection_cycle, player);
+    player_action_dispatcher_clear_player(&session->action_dispatcher, player);
+  }
+  return FOUR_SURVIVORS_SESSION_OK;
 }
 
 FourSurvivorsSessionResult four_survivors_session_set_keyboard_enabled(
@@ -134,19 +143,38 @@ FourSurvivorsSessionResult four_survivors_session_set_keyboard_enabled(
     return FOUR_SURVIVORS_SESSION_ERROR_INVALID_PLAYER;
   if (!player_registered(session, player))
     return FOUR_SURVIVORS_SESSION_ERROR_NOT_REGISTERED;
-  return input_manager_set_keyboard_enabled(&session->input, player, enabled) ==
-                 INPUT_MANAGER_OK
-             ? FOUR_SURVIVORS_SESSION_OK
-             : FOUR_SURVIVORS_SESSION_ERROR_INPUT_REJECTED;
+  const InputPlayerBinding *before =
+      input_manager_get_binding(&session->input, player);
+  const bool was_enabled = before != NULL && before->keyboard_enabled;
+  if (input_manager_set_keyboard_enabled(&session->input, player, enabled) !=
+      INPUT_MANAGER_OK)
+    return FOUR_SURVIVORS_SESSION_ERROR_INPUT_REJECTED;
+  if (was_enabled != enabled) {
+    (void)selection_cycle_clear_player(&session->selection_cycle, player);
+    player_action_dispatcher_clear_player(&session->action_dispatcher, player);
+  }
+  return FOUR_SURVIVORS_SESSION_OK;
 }
 
 FourSurvivorsSessionResult four_survivors_session_disconnect_gamepad(
     FourSurvivorsSession *session, int32_t instance_id) {
   if (session == NULL) return FOUR_SURVIVORS_SESSION_ERROR_NULL_ARGUMENT;
-  return input_manager_disconnect_gamepad(&session->input, instance_id) ==
-                 INPUT_MANAGER_OK
-             ? FOUR_SURVIVORS_SESSION_OK
-             : FOUR_SURVIVORS_SESSION_ERROR_INPUT_REJECTED;
+  for (size_t i = 0; i < PLAYER_MANAGER_CAPACITY; ++i) {
+    const InputPlayerBinding *binding =
+        input_manager_get_binding(&session->input, (PlayerId)i);
+    if (binding != NULL && binding->gamepad_assigned &&
+        binding->gamepad_instance_id == instance_id) {
+      if (input_manager_disconnect_gamepad(&session->input, instance_id) !=
+          INPUT_MANAGER_OK)
+        return FOUR_SURVIVORS_SESSION_ERROR_INPUT_REJECTED;
+      (void)selection_cycle_clear_player(&session->selection_cycle,
+                                         (PlayerId)i);
+      player_action_dispatcher_clear_player(&session->action_dispatcher,
+                                            (PlayerId)i);
+      return FOUR_SURVIVORS_SESSION_OK;
+    }
+  }
+  return FOUR_SURVIVORS_SESSION_ERROR_INPUT_REJECTED;
 }
 
 FourSurvivorsSessionResult four_survivors_session_begin_frame(
