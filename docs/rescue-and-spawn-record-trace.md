@@ -43,7 +43,16 @@ En `src/port/level_end.c`, el bloque `$82:D492`:
 
 Esto es una ruta de bonificación vinculada al umbral de puntuación y al flujo de vidas, no evidencia del evento de rescate normal. La propia documentación de `level_end.h` la sitúa dentro de la secuencia de vidas por puntuación.
 
-### 2.3 Colisión de víctimas
+### 2.3 Ajuste de presentación en la pantalla de resultados
+
+La rutina de pantalla posterior al nivel también escribe sobre esos contadores, pero no representa un rescate nuevo:
+
+- `src/port/level_end.h` describe `$82:C068` como la lectura de los vecinos salvados para mostrarlos. Si la suma de ambos jugadores supera diez, se reduce el valor mostrado para cada uno hasta respetar ese límite.
+- En `src/port/level_end.c`, el bloque `$82:C093` compara `W_SAVED + W_SAVED_B` con `0x000b`. Cuando el total alcanza ese límite, decrementa el contador del jugador actual en `W_SAVED + c->y` y copia el resultado a `W_SHOWN + c->y`.
+- Es una normalización de los valores de la secuencia de resultados, no una prueba de que se haya rescatado a un vecino durante la partida.
+
+Por tanto, las escrituras conocidas de `W_SAVED` en `level_end.c` tienen al menos dos explicaciones distintas: el ajuste de presentación `$82:C093` y la bonificación por puntuación `$82:D492`. Ninguna identifica el escritor ordinario del rescate en tiempo de juego.
+### 2.4 Colisión de víctimas
 
 `src/port/collide.c` implementa `victim_collide()`, correspondiente a `$83:A364`. Su comportamiento relevante:
 - lee el evento ya registrado para evitar que una víctima sea reclamada dos veces;
@@ -53,7 +62,7 @@ Esto es una ruta de bonificación vinculada al umbral de puntuación y al flujo 
 
 La función no escribe `W_RESCUED`. La ruta `victim_a264_collide()` también registra estados y reclamantes, pero en la inspección realizada tampoco aparece el incremento de los contadores de rescate.
 
-### 2.4 Estado de la localización del escritor
+### 2.5 Estado de la localización del escritor
 
 **No localizado todavía:** el escritor del contador para el rescate normal.
 
@@ -147,5 +156,6 @@ Este comando está preparado como procedimiento; no se ejecutó porque no hay un
 - Confirmado que el encabezado de nivel modelado por el port contiene dos pares de coordenadas de inicio.
 - Confirmado que `level_goes_on()` solo lee los contadores de rescate.
 - Identificada una ruta secundaria `$82:D492` que incrementa el contador al conceder el vecino adicional por puntuación.
+- Identificado el ajuste de presentación `$82:C093`, que puede decrementar `W_SAVED` para limitar a diez los vecinos mostrados en la pantalla de resultados; no es el rescate ordinario.
 - No se ha localizado el escritor del rescate ordinario.
 - No se inspeccionó una ROM, no se extrajeron coordenadas de los 56 niveles, no se compiló ni se ejecutó el juego.
