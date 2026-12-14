@@ -87,6 +87,62 @@ CharacterSelectionResult character_selection_clear(
   return CHARACTER_SELECTION_OK;
 }
 
+
+static bool character_available_to_player(const CharacterSelection *selection,
+                                          PlayerId player,
+                                          uint16_t character_id) {
+  if (selection->catalog.allow_duplicates) return true;
+  for (size_t i = 0; i < PLAYER_MANAGER_CAPACITY; ++i) {
+    if (i != (size_t)player && selection->selected[i] &&
+        selection->selected_id[i] == character_id)
+      return false;
+  }
+  return true;
+}
+
+CharacterSelectionResult character_selection_cycle(
+    CharacterSelection *selection, PlayerId player, int direction,
+    uint16_t *character_id) {
+  if (selection == NULL || character_id == NULL)
+    return CHARACTER_SELECTION_ERROR_NULL_ARGUMENT;
+  if (!player_valid(player))
+    return CHARACTER_SELECTION_ERROR_INVALID_PLAYER;
+  if (!catalog_valid(&selection->catalog))
+    return CHARACTER_SELECTION_ERROR_INVALID_CATALOG;
+  if (direction != -1 && direction != 1)
+    return CHARACTER_SELECTION_ERROR_INVALID_DIRECTION;
+
+  const size_t count = selection->catalog.character_count;
+  size_t index = direction > 0 ? 0u : count - 1u;
+  if (selection->selected[player]) {
+    bool current_found = false;
+    for (size_t i = 0; i < count; ++i) {
+      if (selection->catalog.character_ids[i] ==
+          selection->selected_id[player]) {
+        index = direction > 0 ? (i + 1u) % count
+                             : (i + count - 1u) % count;
+        current_found = true;
+        break;
+      }
+    }
+    if (!current_found) return CHARACTER_SELECTION_ERROR_UNKNOWN_CHARACTER;
+  }
+
+  for (size_t visited = 0; visited < count; ++visited) {
+    const uint16_t candidate = selection->catalog.character_ids[index];
+    if (character_available_to_player(selection, player, candidate)) {
+      const CharacterSelectionResult set =
+          character_selection_set(selection, player, candidate);
+      if (set != CHARACTER_SELECTION_OK) return set;
+      *character_id = candidate;
+      return CHARACTER_SELECTION_OK;
+    }
+    index = direction > 0 ? (index + 1u) % count
+                         : (index + count - 1u) % count;
+  }
+  return CHARACTER_SELECTION_ERROR_NO_AVAILABLE_CHARACTER;
+}
+
 CharacterSelectionResult character_selection_get(
     const CharacterSelection *selection, PlayerId player,
     uint16_t *character_id) {
