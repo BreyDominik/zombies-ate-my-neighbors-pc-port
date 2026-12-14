@@ -90,6 +90,25 @@ static bool dead_and_undrawn_players_are_excluded_by_policy(void) {
   return true;
 }
 
+static bool supplemental_spawn_planning_uses_fixed_runtime_positions(void) {
+  FourSurvivorsRuntimeSnapshot snapshot = {0};
+  snapshot.players[0] = (PlayerRuntimeSnapshot){
+      .id = PLAYER_ID_P1, .active = true, .alive = true,
+      .position_valid = true, .x = 0, .y = 0};
+  snapshot.players[1] = (PlayerRuntimeSnapshot){
+      .id = PLAYER_ID_P2, .active = true, .alive = true,
+      .position_valid = true, .x = 100, .y = 0};
+  const PlayerSpawnCandidate candidates[] = {
+      {-100, 0, true, true}, {200, 0, true, true},
+      {10, 0, true, true}, {90, 0, true, true}};
+  PlayerSpawnPlan plan = player_spawn_plan_from_runtime(
+      &snapshot, 0x03u, candidates, 4, 100);
+  CHECK(plan.found && plan.p3_candidate_index == 0 &&
+        plan.p4_candidate_index == 1);
+  CHECK(plan.minimum_distance_squared == 10000);
+  return true;
+}
+
 static bool null_snapshot_returns_empty_policy_results(void) {
   PlayerTargetResult target =
       player_target_select_from_runtime(0, 0, NULL, PLAYER_TARGET_NONE, 0);
@@ -104,6 +123,7 @@ int main(void) {
       {"feeds_real_player_positions_into_ai_target_policy", feeds_real_player_positions_into_ai_target_policy},
       {"camera_bounds_include_all_camera_eligible_players", camera_bounds_include_all_camera_eligible_players},
       {"dead_and_undrawn_players_are_excluded_by_policy", dead_and_undrawn_players_are_excluded_by_policy},
+      {"supplemental_spawn_planning_uses_fixed_runtime_positions", supplemental_spawn_planning_uses_fixed_runtime_positions},
       {"null_snapshot_returns_empty_policy_results", null_snapshot_returns_empty_policy_results},
   };
   unsigned passed = 0;
