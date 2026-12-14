@@ -6,7 +6,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-/* Backend-neutral sample. Action bits are opaque; axis values use int16_t range. */
+/* Backend-neutral sample. Semantic action bits are defined in input_actions.h. */
 typedef struct {
   bool valid;
   uint32_t actions;
