@@ -92,12 +92,10 @@ SpawnlistFate four_survivors_spawnlist_frame(
     const int32_t x = rom_word(rom, at + SPAWNLIST_PLACE_X);
     const int32_t y = rom_word(rom, at + SPAWNLIST_PLACE_Y);
     const PlayerProximityResult nearest =
-        player_proximity_nearest_chebyshev(x, y, candidates, false,
+        player_proximity_nearest_chebyshev_u16((uint16_t)x, (uint16_t)y, candidates, false,
                                            PLAYER_PROXIMITY_NONE);
     const uint16_t distance =
-        !nearest.found || nearest.distance >= 0xffffu
-            ? 0xffffu
-            : (uint16_t)nearest.distance;
+        nearest.found ? (uint16_t)nearest.distance : 0xffffu;
 
     log->measured = true;
     log->c = distance >= field(w, page, SPAWNLIST_DP_DISTANCE);
