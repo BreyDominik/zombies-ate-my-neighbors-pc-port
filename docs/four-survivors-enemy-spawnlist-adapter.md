@@ -8,7 +8,7 @@
 
 - Capacity exhaustion holds the frame without advancing the place index.
 - A place with a nonzero rest counter decrements once and advances without measuring.
-- A ready place reads X/Y from the same ROM list record, measures Chebyshev distance to every `position_valid` P1–P4 player, and updates the nearest place only on a strictly smaller distance. Equal distances retain the earlier place.
+- A ready place reads X/Y from the same ROM list record, measures the original 16-bit modular Chebyshev distance to every `position_valid` P1–P4 player, and updates the nearest place only on a strictly smaller distance. Equal distances retain the earlier place.
 - The zero-rest list terminator ends the scan. If the best distance is at least `SPAWNLIST_NEAR`, the pass resets. Otherwise the nearest place's original rest value is written back to `W_SPAWNLIST_REST` and the function returns `SPAWNLIST_STARTS`.
 
 The helper's supported check validates bank and list bounds but deliberately does not require `W_PLAYER_A_RECORD` or `W_PLAYER_B_RECORD`. This allows a Four Survivors-only runtime with P3/P4 positions and no legacy A/B record pointers.
@@ -23,4 +23,4 @@ The helper's supported check validates bank and list bounds but deliberately doe
 
 ## Tests
 
-Seven synthetic-WRAM/ROM tests cover nearest-of-four measurement, end-of-list start and cooldown write, rest countdown, capacity gate, no-player fail-closed behavior, independence from legacy A/B record pointers and invalid inputs.
+Eight synthetic-WRAM/ROM tests cover nearest-of-four measurement, end-of-list start and cooldown write, rest countdown, capacity gate, no-player fail-closed behavior, independence from legacy A/B record pointers, legacy 16-bit distance wrap and invalid inputs.
