@@ -1,0 +1,37 @@
+# Transactional four-player runtime bootstrap
+
+## Purpose
+
+`runtime_bootstrap.*` defines the lifecycle boundary between the native Four Survivors session/state modules and a future engine-specific player actor creator. It does not allocate scheduler slots, direct pages or OAM records itself. Instead, it requires a narrow engine adapter to return the actual handles after successful creation.
+
+## Start transaction
+
+1. Register the logical player and initialize score/lives/gameplay state through `FourSurvivorsSession`.
+2. Ask the engine adapter to create the player runtime and return the scheduler slot, direct page, player display record and hand-weapon display record.
+3. The engine adapter's create operation must be atomic: on failure it must leave no resources allocated.
+4. Validate and retain all four handles in `PlayerRuntimeRegistry`.
+5. Activate the logical player only after the runtime is created and bound.
+
+If handle validation or binding fails, the bootstrap asks the engine adapter to destroy the newly created runtime and unregisters the logical player. If destruction fails, it retains the exact handles and registered state so teardown can be retried rather than losing ownership of live resources.
+
+## Stop transaction
+
+1. Deactivate the logical player, which also clears its current input sample.
+2. Ask the engine adapter to release the player and weapon actor records and the scheduler/direct-page resources.
+3. Only after successful engine teardown, unbind the exact four-handle tuple.
+4. Unregister the logical player and clear its state stores.
+
+If engine teardown fails, the player remains registered but inactive, and the registry retains the binding. A later stop call retries destruction with the same handles. The module never unbinds resources that the engine has not confirmed as released.
+
+## Engine adapter contract
+
+- `create(context, player, handles)`: return true only after all four handles exist and the player actor's engine-side setup is complete. Return false only after internally rolling back every partial allocation.
+- `destroy(context, player, handles)`: return true only after every resource represented by the handle tuple has been released. A false result must leave the still-live resources valid for a later retry.
+- The adapter must use actual allocation return values; it must never derive scheduler, direct-page or actor-record handles from PlayerId.
+- All callbacks run synchronously on the caller's engine thread. The caller serializes access to the session, registry and bootstrap.
+
+## Validation boundary
+
+Six ROM-free tests use a mock engine adapter to cover successful start/stop, atomic create failure, invalid and aliased handles, retry after failed teardown, four independent players and invalid/duplicate lifecycle calls.
+
+This is a tested transaction coordinator, not a live player creator. The real adapter still needs to implement player thread creation, direct-page setup, both actor allocations, collision/metasprite initialization and reverse-order teardown against the port's engine/ROM boundary. It is deliberately not connected to `players_begin()` until those engine operations can be implemented and validated.
