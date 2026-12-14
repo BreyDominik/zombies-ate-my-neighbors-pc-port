@@ -40,6 +40,14 @@ Added `player_proximity.*` as a ROM-independent policy primitive for the three d
 
 Eight ROM-free tests cover metric differences, absent/excluded players, deterministic ties, strict span boundaries, nearest in-range partner selection, strict tether closure and extreme-coordinate safety. Runtime-policy adapters now build these candidate sets from the actual four-player runtime snapshot, using `position_valid` (active, alive, active actor, world-space) rather than the draw bit, so blinking players remain present. This eligibility is an explicit Four Survivors policy and is not claimed to reproduce the legacy helper's raw nonzero-record behavior in every transition state. These are isolated policies, not replacements wired into the existing AI or movement routines.
 
+## Enemy spawn-place selection
+
+The audited `spawnlist_frame()` scans the ROM-defined place list, skips entries with nonzero rest timers, measures each ready place against the nearer player using Chebyshev distance, retains the strictly nearest place in input order, and starts it only when the best distance is below `SPAWNLIST_NEAR`. Rest counters, ROM list decoding and scheduler capacity are separate gates.
+
+Added `enemy_spawn_select.*` as an isolated four-player policy: it chooses the ready place nearest to any present P1–P4 candidate, preserves first-place tie order and uses a caller-supplied strict near threshold. `enemy_spawn_select_from_runtime()` adapts the four-player runtime snapshot using `position_valid`. Five policy tests and a runtime-adapter test cover nearest-player choice, resting-place exclusion, strict threshold, stable ties and empty inputs.
+
+This selector is not yet connected to `spawnlist_frame()`. The live integration must preserve the original ROM place decoding, rest timers, per-place cooldown writes, scheduler capacity checks and the original two-player route. The runtime adapter's active/alive eligibility must also be compared against actual spawn-thread lifecycle behavior before use in gameplay.
+
 ## Spawn terrain validation
 
 The native `terrain_out_of_bounds()` and `terrain_blocked()` routines provide the map-side checks for player spawn candidates. The latter tests a 3x2 tile footprint using the player's solid-terrain attribute bit; the expanded tilemap and tile-attribute table are both required. The new `spawn_terrain.*` adapter calls those routines and intentionally leaves dynamic hazard/actor clearance unverified. A candidate must not be marked `hazard_free` until a separate runtime occupancy check succeeds.
@@ -51,7 +59,8 @@ The existing `actor_obstacle_at_point()` is not a drop-in validator: it walks th
 - Trace the semantic owners and all uses of collision IDs `0x38` and `0x01`.
 - Implement a native PlayerId-based actor enumeration and target query over real runtime bindings.
 - Replace hard-coded A/B proximity and tether queries only for Four Survivors sessions; preserve the original one/two-player route.
-- Route Martian arrival-state vertical checks through the four-player runtime policy for Four Survivors sessions; preserve the original A/B routine for legacy sessions.\n- Extend other enemy AI queries that enumerate A/B directly.
+- Route Martian arrival-state vertical checks through the four-player runtime policy for Four Survivors sessions; preserve the original A/B routine for legacy sessions.
+- Extend other enemy AI queries that enumerate A/B directly.
 - Integrate the tested four-player enemy spawn-place selector into the Four Survivors spawn-list frame while preserving the original rest counters, ROM decoding and capacity gates.
 - Implement dynamic spawn occupancy/hazard checks against actual runtime actor records.
 - Validate AI target changes against original ROM traces and representative gameplay.
