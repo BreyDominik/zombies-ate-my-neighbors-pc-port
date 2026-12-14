@@ -16,7 +16,7 @@
 #define TEST_ROM_SIZE 0x400u
 
 static void set_rom_word(uint8_t *data, uint32_t address, uint16_t value) {
-  const uint32_t offset = (address & 0x7f8000u) >> 1 |
+  const uint32_t offset = ((address & 0x7f0000u) >> 1) +
                           (address & 0x007fffu);
   data[offset] = (uint8_t)value;
   data[offset + 1u] = (uint8_t)(value >> 8);
