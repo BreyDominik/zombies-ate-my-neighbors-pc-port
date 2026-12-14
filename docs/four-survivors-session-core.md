@@ -17,8 +17,8 @@
 2. `register_player` registers a logical identity and initializes its score/lives and gameplay state using caller-supplied values. It rolls back the player registration if either state initialization fails.
 3. `activate_player` transitions a registered player to ACTIVE.
 4. Input samples can only be published for ACTIVE players. A registered-but-READY player cannot publish input.
-5. `begin_frame` clears the previous frame's input samples and ages pending selection-cycle requests before the backend publishes new normalized samples.
-6. `publish_input` dispatches rising edges from the normalized semantic action mask. Weapon/item cycle presses enter that player's independent selection queue; repeated publication of an unchanged held mask does not repeat the action.
+5. `begin_frame` clears the previous frame's input samples and pressed-action edge mask, then ages pending selection-cycle requests before the backend publishes new normalized samples.
+6. `publish_input` dispatches rising edges from the normalized semantic action mask. Weapon/item cycle presses enter that player's independent selection queue; repeated publication of an unchanged held mask does not repeat the action. The session exposes the accumulated per-frame edge mask so a native player-frame consumer can later handle fire/use actions.
 7. `deactivate_player` clears that player's current input sample, pending selection-cycle requests and previous action mask, then returns it to READY. Its persistent state and device bindings are preserved for later reactivation.
 8. `unregister_player` deactivates if necessary, clears the player's sample and pending selection/action state, unassigns any gamepad, disables keyboard input, clears both state stores and unregisters the identity.
 
