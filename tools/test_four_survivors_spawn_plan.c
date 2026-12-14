@@ -89,6 +89,16 @@ static bool ignores_unoccupied_slots(void) {
   return true;
 }
 
+static bool never_overlaps_an_existing_player_even_with_zero_threshold(void) {
+  const PlayerSpawnOccupant occupants[] = {{0, 0, true}};
+  const PlayerSpawnCandidate candidates[] = {
+      {0, 0, true, true}, {10, 0, true, true}};
+  PlayerSpawnPlan plan =
+      player_spawn_plan_supplemental(occupants, 1, candidates, 2, 0);
+  CHECK(!plan.found);
+  return true;
+}
+
 static bool rejects_invalid_arguments(void) {
   const PlayerSpawnCandidate candidates[] = {
       {0, 0, true, true}, {10, 0, true, true}};
@@ -107,6 +117,7 @@ int main(void) {
       {"deterministic_tie_break_uses_candidate_order", deterministic_tie_break_uses_candidate_order},
       {"rejects_when_no_safe_pair_exists", rejects_when_no_safe_pair_exists},
       {"ignores_unoccupied_slots", ignores_unoccupied_slots},
+      {"never_overlaps_an_existing_player_even_with_zero_threshold", never_overlaps_an_existing_player_even_with_zero_threshold},
       {"rejects_invalid_arguments", rejects_invalid_arguments},
   };
   unsigned passed = 0;
