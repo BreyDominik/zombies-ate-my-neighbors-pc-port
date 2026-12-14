@@ -1,0 +1,63 @@
+#ifndef ZAMN_FOUR_SURVIVORS_CHARACTER_SELECTION_H
+#define ZAMN_FOUR_SURVIVORS_CHARACTER_SELECTION_H
+
+#include "player_manager.h"
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/*
+ * The catalog is supplied by the caller after validating IDs against the
+ * game's actual character/portrait assets. This module deliberately does not
+ * invent a character count or character IDs.
+ *
+ * The catalog storage is borrowed and must outlive the selection object.
+ */
+typedef struct {
+  const uint16_t *character_ids;
+  size_t character_count;
+  bool allow_duplicates;
+} CharacterSelectionCatalog;
+
+typedef struct {
+  CharacterSelectionCatalog catalog;
+  uint16_t selected_id[PLAYER_MANAGER_CAPACITY];
+  bool selected[PLAYER_MANAGER_CAPACITY];
+} CharacterSelection;
+
+typedef enum {
+  CHARACTER_SELECTION_OK = 0,
+  CHARACTER_SELECTION_ERROR_NULL_ARGUMENT,
+  CHARACTER_SELECTION_ERROR_INVALID_PLAYER,
+  CHARACTER_SELECTION_ERROR_INVALID_CATALOG,
+  CHARACTER_SELECTION_ERROR_UNKNOWN_CHARACTER,
+  CHARACTER_SELECTION_ERROR_DUPLICATE_CHARACTER,
+  CHARACTER_SELECTION_ERROR_NOT_SELECTED
+} CharacterSelectionResult;
+
+CharacterSelectionResult character_selection_init(
+    CharacterSelection *selection, const CharacterSelectionCatalog *catalog);
+
+CharacterSelectionResult character_selection_set(
+    CharacterSelection *selection, PlayerId player, uint16_t character_id);
+
+CharacterSelectionResult character_selection_clear(
+    CharacterSelection *selection, PlayerId player);
+
+CharacterSelectionResult character_selection_get(
+    const CharacterSelection *selection, PlayerId player,
+    uint16_t *character_id);
+
+size_t character_selection_selected_count(
+    const CharacterSelection *selection);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif
