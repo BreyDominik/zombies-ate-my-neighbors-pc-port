@@ -187,6 +187,33 @@ static bool null_snapshot_returns_empty_policy_results(void) {
   return true;
 }
 
+
+static bool camera_fit_metric_adapter_uses_all_runtime_players(void) {
+  FourSurvivorsSession session;
+  PlayerRuntimeRegistry registry;
+  FourSurvivorsRuntimeSnapshot snapshot;
+  Wram w;
+  double metric = -1.0;
+  CHECK(setup(&session, &registry, &w));
+  CHECK(four_survivors_runtime_snapshot_build(&session, &registry, &w,
+                                               &snapshot));
+  CHECK(camera_group_fit_metric_from_runtime(&snapshot, 800.0, 600.0,
+                                              10.0, 10.0, &metric));
+  CHECK(metric > 1.19 && metric < 1.21);
+  return true;
+}
+
+static bool camera_fit_metric_adapter_fails_closed_without_players(void) {
+  FourSurvivorsRuntimeSnapshot snapshot = {0};
+  double metric = 42.0;
+  CHECK(!camera_group_fit_metric_from_runtime(&snapshot, 800.0, 600.0,
+                                               0.0, 0.0, &metric));
+  CHECK(metric == 42.0);
+  CHECK(!camera_group_fit_metric_from_runtime(&snapshot, 0.0, 600.0,
+                                               0.0, 0.0, &metric));
+  return true;
+}
+
 int main(void) {
   const struct { const char *name; bool (*run)(void); } tests[] = {
       {"feeds_real_player_positions_into_ai_target_policy", feeds_real_player_positions_into_ai_target_policy},
@@ -198,6 +225,8 @@ int main(void) {
       {"martian_vertical_query_uses_all_present_runtime_players", martian_vertical_query_uses_all_present_runtime_players},
       {"proximity_adapter_uses_present_runtime_positions", proximity_adapter_uses_present_runtime_positions},
       {"proximity_partner_adapter_uses_strict_axis_span", proximity_partner_adapter_uses_strict_axis_span},
+      {"camera_fit_metric_adapter_uses_all_runtime_players", camera_fit_metric_adapter_uses_all_runtime_players},
+      {"camera_fit_metric_adapter_fails_closed_without_players", camera_fit_metric_adapter_fails_closed_without_players},
   };
   unsigned passed = 0;
   for (size_t i = 0; i < sizeof tests / sizeof tests[0]; ++i) {
