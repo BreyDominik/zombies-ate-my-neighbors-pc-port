@@ -84,7 +84,7 @@ static bool terrain_clearance_does_not_claim_dynamic_hazard_safety(void) {
   CHECK(v.map_valid);
   /* The planner's separate hazard_free flag remains caller-owned. */
   const PlayerSpawnCandidate candidates[] = {
-      {100, 100, v.map_valid, false}, {120, 100, true, true}};
+      {100, 100, v.map_valid, true, false}, {120, 100, true, true, true}};
   PlayerSpawnPlan plan =
       player_spawn_plan_supplemental(NULL, 0, candidates, 2, 0);
   CHECK(!plan.found);
