@@ -92,6 +92,17 @@ PlayerTargetResult player_target_select_from_runtime(
                               switch_margin);
 }
 
+
+bool camera_group_fit_metric_from_runtime(
+    const FourSurvivorsRuntimeSnapshot *snapshot,
+    double viewport_width, double viewport_height,
+    double padding_x, double padding_y, double *fit_metric) {
+  if (snapshot == NULL || fit_metric == NULL) return false;
+  const CameraGroupBounds bounds = camera_group_bounds_from_runtime(snapshot);
+  return camera_group_fit_metric(&bounds, viewport_width, viewport_height,
+                                 padding_x, padding_y, fit_metric);
+}
+
 CameraGroupBounds camera_group_bounds_from_runtime(
     const FourSurvivorsRuntimeSnapshot *snapshot) {
   CameraGroupBounds empty = {0};
