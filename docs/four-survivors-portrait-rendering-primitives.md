@@ -2,13 +2,13 @@
 
 ## Purpose
 
-The original menu portrait path supports two portrait image IDs (0 and 2) and two fixed screen destinations. The original functions remain unchanged. Two additive primitives now let a future native four-player lobby reuse the original art and frame sprite while supplying its own layout.
+The original menu portrait path supports two portrait image IDs (0 and 2), two fixed screen destinations and a 0x400-byte text-map DMA window. The original functions remain unchanged. Two additive primitives now let a future native four-player lobby reuse the original art and frame sprite while supplying its own layout.
 
 ## Tilemap portrait copy
 
-`portrait_copy_at()` reads the same `PORTRAIT_PICTURES` far-pointer table as the original routine, accepts only the verified portrait X offsets 0 or 4, and copies the 16-row by 0x1A-byte image to `PORTRAIT_MAP_AT + destination_offset`. The destination offset must be even, must keep the full 16-row copy within the 16-bit WRAM offset range, and is supplied by the caller. This bypasses the original `PORTRAIT_PLACES` table, which contains only the two legacy screen positions.
+`portrait_copy_at()` reads the same `PORTRAIT_PICTURES` far-pointer table as the original routine, accepts only the verified portrait X offsets 0 or 4, and copies the 16-row by 0x1A-byte image to `PORTRAIT_MAP_AT + destination_offset`. The destination offset must be even, must keep the full 16-row copy within the original 0x400-byte portrait-map DMA window, and is supplied by the caller. This bypasses the original `PORTRAIT_PLACES` table, which contains only the two legacy screen positions.
 
-The helper does not invent destination offsets, reserve tilemap regions or check overlap with other menu layers. The caller must supply offsets extracted or validated against the local ROM and the intended four-position layout. The original `portrait_copy()` and `portrait_copy_supported()` are untouched.
+The low-level copy helper does not reserve tilemap regions or check overlap. The higher-level `portrait_render_apply()` validates the visible destinations against the legacy 0x400-byte DMA window and rejects overlapping row spans. The caller must still supply offsets and screen positions based on local-ROM UI inspection. The original `portrait_copy()` and `portrait_copy_supported()` are untouched.
 
 ## Four portrait frame sprites
 
