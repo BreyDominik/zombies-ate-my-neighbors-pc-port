@@ -38,3 +38,5 @@ jobs:
           ./build/zamn_test_scale
           ./build/zamn_test_smooth
           ./build/zamn_test_twinstick
+          ./build/zamn_test_four_survivors_player_manager
+          ./build/zamn_test_four_survivors_player_state
