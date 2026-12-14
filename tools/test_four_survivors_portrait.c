@@ -53,8 +53,11 @@ static void test_portrait_copy_at_rejects_invalid_request_without_mutation(void)
 
   assert(!portrait_copy_at_supported(2, 0x0200));
   assert(!portrait_copy_at_supported(0, 0x0201));
+  assert(portrait_copy_at_supported(0, 0x9724));
+  assert(!portrait_copy_at_supported(0, 0x9726));
   assert(!portrait_copy_at(&wram, &rom, 0x3000, 0x80, 2, 0x0200, &out));
   assert(!portrait_copy_at(&wram, &rom, 0x3000, 0x80, 0, 0x0201, &out));
+  assert(!portrait_copy_at(&wram, &rom, 0x3000, 0x80, 0, 0x9726, &out));
   assert(memcmp(&wram, &before, sizeof wram) == 0);
   assert(!portrait_copy_at(NULL, &rom, 0x3000, 0x80, 0, 0x0200, &out));
 }
