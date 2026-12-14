@@ -59,6 +59,27 @@ FourSurvivorsLobbyResult four_survivors_lobby_select_character(
              : FOUR_SURVIVORS_LOBBY_ERROR_CHARACTER_SELECTION_REJECTED;
 }
 
+
+FourSurvivorsLobbyResult four_survivors_lobby_cycle_character(
+    FourSurvivorsLobby *lobby, PlayerId player, int direction,
+    uint16_t *portrait_character_id) {
+  if (lobby == NULL || portrait_character_id == NULL)
+    return FOUR_SURVIVORS_LOBBY_ERROR_NULL_ARGUMENT;
+  if (!lobby_valid(lobby)) return FOUR_SURVIVORS_LOBBY_ERROR_NOT_INITIALIZED;
+  if (!player_valid(player)) return FOUR_SURVIVORS_LOBBY_ERROR_INVALID_PLAYER;
+  if (!lobby->joined[player]) return FOUR_SURVIVORS_LOBBY_ERROR_NOT_JOINED;
+  if (lobby->ready[player]) return FOUR_SURVIVORS_LOBBY_ERROR_ALREADY_READY;
+  const CharacterSelectionResult result =
+      character_selection_cycle(&lobby->characters, player, direction,
+                                portrait_character_id);
+  if (result == CHARACTER_SELECTION_OK) return FOUR_SURVIVORS_LOBBY_OK;
+  if (result == CHARACTER_SELECTION_ERROR_INVALID_DIRECTION)
+    return FOUR_SURVIVORS_LOBBY_ERROR_INVALID_DIRECTION;
+  if (result == CHARACTER_SELECTION_ERROR_NO_AVAILABLE_CHARACTER)
+    return FOUR_SURVIVORS_LOBBY_ERROR_NO_AVAILABLE_CHARACTER;
+  return FOUR_SURVIVORS_LOBBY_ERROR_CHARACTER_SELECTION_REJECTED;
+}
+
 FourSurvivorsLobbyResult four_survivors_lobby_set_ready(
     FourSurvivorsLobby *lobby, PlayerId player, bool ready) {
   if (lobby == NULL) return FOUR_SURVIVORS_LOBBY_ERROR_NULL_ARGUMENT;
