@@ -32,6 +32,6 @@ If engine teardown fails, the player remains registered but inactive, and the re
 
 ## Validation boundary
 
-Six ROM-free tests use a mock engine adapter to cover successful start/stop, atomic create failure, invalid and aliased handles, retry after failed teardown, four independent players and invalid/duplicate lifecycle calls.
+Seven ROM-free tests use a mock engine adapter to cover successful start/stop, atomic create failure, invalid and aliased handles, retry after failed teardown and orphan cleanup, four independent players and invalid/duplicate lifecycle calls.
 
 This is a tested transaction coordinator, not a live player creator. The real adapter still needs to implement player thread creation, direct-page setup, both actor allocations, collision/metasprite initialization and reverse-order teardown against the port's engine/ROM boundary. It is deliberately not connected to `players_begin()` until those engine operations can be implemented and validated.
