@@ -2,6 +2,7 @@
 #define ZAMN_FOUR_SURVIVORS_RUNTIME_POLICY_ADAPTERS_H
 
 #include "camera_group.h"
+#include "enemy_spawn_select.h"
 #include "runtime_snapshot.h"
 #include "spawn_plan.h"
 #include "player_proximity.h"
@@ -13,6 +14,11 @@ extern "C" {
 
 bool player_proximity_any_above_from_runtime(
     int32_t world_y, const FourSurvivorsRuntimeSnapshot *snapshot);
+
+EnemySpawnSelection enemy_spawn_select_from_runtime(
+    const FourSurvivorsRuntimeSnapshot *snapshot,
+    const EnemySpawnPlace *places, size_t place_count,
+    uint64_t near_threshold);
 
 PlayerProximityResult player_proximity_nearest_from_runtime(
     int32_t origin_x, int32_t origin_y,
