@@ -92,15 +92,15 @@ static bool candidate_adapter_fails_closed_and_preserves_map_validity(void) {
   CHECK(player_spawn_candidate_set_dynamic_safety(
             &candidate, 3, &obstacle, 1, &result) ==
         PLAYER_SPAWN_CLEARANCE_OK);
-  CHECK(!candidate.hazard_free && candidate.map_valid && !result.clear);
+  CHECK(!candidate.actors_clear && candidate.hazard_free && candidate.map_valid && !result.clear);
   CHECK(player_spawn_candidate_set_dynamic_safety(
             &candidate, 3, NULL, 0, &result) ==
         PLAYER_SPAWN_CLEARANCE_OK);
-  CHECK(candidate.hazard_free && candidate.map_valid && result.clear);
+  CHECK(candidate.actors_clear && candidate.hazard_free && candidate.map_valid && result.clear);
   CHECK(player_spawn_candidate_set_dynamic_safety(
             &candidate, 3, NULL, 1, &result) ==
         PLAYER_SPAWN_CLEARANCE_ERROR_NULL_ARGUMENT);
-  CHECK(!candidate.hazard_free);
+  CHECK(!candidate.actors_clear && candidate.hazard_free);
   return true;
 }
 
