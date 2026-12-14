@@ -177,10 +177,18 @@ static bool published_actions_dispatch_once_and_reset_on_deactivate(void) {
                                 SELECTION_CYCLE_WEAPON) == 1);
   CHECK(selection_cycle_pending(&session.selection_cycle, PLAYER_ID_P2,
                                 SELECTION_CYCLE_ITEM) == 1);
+  CHECK(four_survivors_session_get_pressed_actions(&session, PLAYER_ID_P2) ==
+        sample.actions);
   CHECK(four_survivors_session_publish_input(&session, PLAYER_ID_P2, &sample) ==
         FOUR_SURVIVORS_SESSION_OK);
   CHECK(selection_cycle_pending(&session.selection_cycle, PLAYER_ID_P2,
                                 SELECTION_CYCLE_WEAPON) == 1);
+  CHECK(four_survivors_session_get_pressed_actions(&session, PLAYER_ID_P2) ==
+        sample.actions);
+  CHECK(four_survivors_session_begin_frame(&session) ==
+        FOUR_SURVIVORS_SESSION_OK);
+  CHECK(four_survivors_session_get_pressed_actions(&session, PLAYER_ID_P2) ==
+        0u);
   CHECK(four_survivors_session_deactivate_player(&session, PLAYER_ID_P2) ==
         FOUR_SURVIVORS_SESSION_OK);
   CHECK(session.action_dispatcher.previous_actions[PLAYER_ID_P2] == 0u);
