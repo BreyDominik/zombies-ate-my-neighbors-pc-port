@@ -177,6 +177,32 @@ FourSurvivorsSessionResult four_survivors_session_disconnect_gamepad(
   return FOUR_SURVIVORS_SESSION_ERROR_INPUT_REJECTED;
 }
 
+
+FourSurvivorsSessionResult four_survivors_session_apply_selection_cycles(
+    FourSurvivorsSession *session) {
+  if (session == NULL) return FOUR_SURVIVORS_SESSION_ERROR_NULL_ARGUMENT;
+  for (size_t i = 0; i < PLAYER_MANAGER_CAPACITY; ++i) {
+    const PlayerId player = (PlayerId)i;
+    if (!player_active(session, player)) continue;
+    for (unsigned int channel = 0; channel < SELECTION_CYCLE_CHANNEL_COUNT;
+         ++channel) {
+      const int direction =
+          selection_cycle_pending(&session->selection_cycle, player, channel);
+      if (direction == 0) continue;
+      PlayerGameplayResult applied =
+          channel == SELECTION_CYCLE_WEAPON
+              ? player_gameplay_cycle_weapon(&session->gameplay, player,
+                                             direction > 0 ? 1 : -1)
+              : player_gameplay_cycle_item(&session->gameplay, player,
+                                           direction > 0 ? 1 : -1);
+      if (applied != PLAYER_GAMEPLAY_OK)
+        return FOUR_SURVIVORS_SESSION_ERROR_STATE_REJECTED;
+      (void)selection_cycle_take(&session->selection_cycle, player, channel);
+    }
+  }
+  return FOUR_SURVIVORS_SESSION_OK;
+}
+
 FourSurvivorsSessionResult four_survivors_session_begin_frame(
     FourSurvivorsSession *session) {
   if (session == NULL) return FOUR_SURVIVORS_SESSION_ERROR_NULL_ARGUMENT;
