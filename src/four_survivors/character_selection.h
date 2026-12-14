@@ -40,6 +40,15 @@ typedef enum {
   CHARACTER_SELECTION_ERROR_NOT_SELECTED
 } CharacterSelectionResult;
 
+#define CHARACTER_SELECTION_ORIGINAL_CHARACTER_COUNT 2u
+#define CHARACTER_SELECTION_ORIGINAL_CHARACTER_ID_1 0u
+#define CHARACTER_SELECTION_ORIGINAL_CHARACTER_ID_2 2u
+
+/* Initialize from the two IDs accepted by the original portrait-copy path.
+ * Duplicate selection remains an explicit caller policy. */
+CharacterSelectionResult character_selection_init_original_roster(
+    CharacterSelection *selection, bool allow_duplicates);
+
 CharacterSelectionResult character_selection_init(
     CharacterSelection *selection, const CharacterSelectionCatalog *catalog);
 
