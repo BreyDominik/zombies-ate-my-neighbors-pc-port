@@ -110,6 +110,41 @@ static bool supplemental_spawn_planning_uses_fixed_runtime_positions(void) {
   return true;
 }
 
+
+static bool proximity_adapter_uses_present_runtime_positions(void) {
+  FourSurvivorsSession session;
+  PlayerRuntimeRegistry registry;
+  FourSurvivorsRuntimeSnapshot snapshot;
+  Wram w;
+  CHECK(setup(&session, &registry, &w));
+  player_gameplay_set_health(&session.gameplay, PLAYER_ID_P1, 0);
+  wram_w16(&w, 0x1886 + ACTOR_FLAGS, ACTOR_ACTIVE); /* P3 actor: no draw bit. */
+  CHECK(four_survivors_runtime_snapshot_build(&session, &registry, &w,
+                                               &snapshot));
+  PlayerProximityResult nearest =
+      player_proximity_nearest_from_runtime(0, 0, &snapshot, false,
+                                            PLAYER_ID_P1);
+  CHECK(nearest.found && nearest.player == PLAYER_ID_P3);
+  CHECK(nearest.distance == 300u);
+  return true;
+}
+
+static bool proximity_partner_adapter_uses_strict_axis_span(void) {
+  FourSurvivorsSession session;
+  PlayerRuntimeRegistry registry;
+  FourSurvivorsRuntimeSnapshot snapshot;
+  Wram w;
+  CHECK(setup(&session, &registry, &w));
+  CHECK(four_survivors_runtime_snapshot_build(&session, &registry, &w,
+                                               &snapshot));
+  PlayerProximityResult partner =
+      player_proximity_nearest_within_axis_span_from_runtime(
+          100, 100, &snapshot, true, PLAYER_ID_P1, 250u);
+  CHECK(partner.found && partner.player == PLAYER_ID_P3);
+  CHECK(partner.distance == 200u);
+  return true;
+}
+
 static bool null_snapshot_returns_empty_policy_results(void) {
   PlayerTargetResult target =
       player_target_select_from_runtime(0, 0, NULL, PLAYER_TARGET_NONE, 0);
@@ -126,6 +161,8 @@ int main(void) {
       {"dead_and_undrawn_players_are_excluded_by_policy", dead_and_undrawn_players_are_excluded_by_policy},
       {"supplemental_spawn_planning_uses_fixed_runtime_positions", supplemental_spawn_planning_uses_fixed_runtime_positions},
       {"null_snapshot_returns_empty_policy_results", null_snapshot_returns_empty_policy_results},
+      {"proximity_adapter_uses_present_runtime_positions", proximity_adapter_uses_present_runtime_positions},
+      {"proximity_partner_adapter_uses_strict_axis_span", proximity_partner_adapter_uses_strict_axis_span},
   };
   unsigned passed = 0;
   for (size_t i = 0; i < sizeof tests / sizeof tests[0]; ++i) {
