@@ -54,3 +54,8 @@ This module does not allocate or free engine resources, read/write WRAM, start t
 ## Tests
 
 Six ROM-free tests cover binding both actor records, invalid handles, cross-role alias prevention, duplicate identity, stale teardown and invalid arguments. The headless workflow compiles with warnings as errors and runs the tests without SDL or a ROM.
+
+
+## Resolving collision/runtime ownership
+
+The registry also exposes read-only owner lookups for an actual scheduler slot or actor display-record offset. Actor-record resolution accepts either the player's display record or its separately allocated hand-weapon record and returns the owning logical PlayerId. These lookups use the exact handles captured from engine allocation; they do not infer PlayerId from a legacy collision ID, doubled player index, slot order or actor-record arithmetic. Unknown, inactive/unbound and malformed handles fail closed. This gives future native collision/score attribution a safe bridge from an engine-owned record to the Four Survivors player state, without inventing P3/P4 collision classifications.
