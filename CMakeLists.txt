@@ -545,6 +545,18 @@ add_executable(zamn_test_four_survivors_lobby
 target_link_libraries(zamn_test_four_survivors_lobby
   PRIVATE zamn_four_survivors_lobby)
 
+add_library(zamn_four_survivors_portrait_plan STATIC
+  src/four_survivors/portrait_plan.c)
+target_include_directories(zamn_four_survivors_portrait_plan
+  PUBLIC src/four_survivors)
+target_link_libraries(zamn_four_survivors_portrait_plan
+  PUBLIC zamn_four_survivors_lobby)
+
+add_executable(zamn_test_four_survivors_portrait_plan
+  tools/test_four_survivors_portrait_plan.c)
+target_link_libraries(zamn_test_four_survivors_portrait_plan
+  PRIVATE zamn_four_survivors_portrait_plan)
+
 add_library(zamn_four_survivors_selection_cycle STATIC
   src/four_survivors/selection_cycle.c)
 target_include_directories(zamn_four_survivors_selection_cycle
