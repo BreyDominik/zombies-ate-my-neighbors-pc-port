@@ -75,7 +75,7 @@ static void test_rejects_duplicate_and_missing_player_assignments(void) {
   assert(camera_layout_validate(&layout, 1280.0, 720.0, 0x03u) ==
          CAMERA_LAYOUT_ERROR_DUPLICATE_PLAYER);
   layout.viewports[1].player_mask = 0x04u;
-  assert(camera_layout_validate(&layout, 1280.0, 720.0, 0x07u) ==
+  assert(camera_layout_validate(&layout, 1280.0, 720.0, 0x0fu) ==
          CAMERA_LAYOUT_ERROR_MISSING_PLAYER);
 }
 
