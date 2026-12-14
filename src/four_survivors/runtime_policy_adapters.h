@@ -35,6 +35,11 @@ PlayerTargetResult player_target_select_from_runtime(
     const FourSurvivorsRuntimeSnapshot *snapshot,
     PlayerId current_target, uint64_t switch_margin);
 
+bool camera_group_fit_metric_from_runtime(
+    const FourSurvivorsRuntimeSnapshot *snapshot,
+    double viewport_width, double viewport_height,
+    double padding_x, double padding_y, double *fit_metric);
+
 CameraGroupBounds camera_group_bounds_from_runtime(
     const FourSurvivorsRuntimeSnapshot *snapshot);
 
