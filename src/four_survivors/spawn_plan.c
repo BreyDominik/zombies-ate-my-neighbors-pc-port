@@ -55,10 +55,11 @@ PlayerSpawnPlan player_spawn_plan_supplemental(
 
       const uint64_t pair_distance =
           distance_squared(a->x, a->y, b->x, b->y);
-      if (pair_distance < minimum_separation_sq) continue;
+      if (pair_distance == 0u || pair_distance < minimum_separation_sq) continue;
 
       const uint64_t clearance_b =
           candidate_clearance(b, occupants, occupant_count);
+      if (clearance_a == 0u || clearance_b == 0u) continue;
       const uint64_t score_a =
           clearance_a < pair_distance ? clearance_a : pair_distance;
       const uint64_t score =
