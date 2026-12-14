@@ -54,3 +54,19 @@ The intended integration sequence is:
 - No assumption that the scheduler can sustain four players plus the original
   actor load; runtime profiling remains required.
 - No invented per-level spawn coordinates.
+
+
+## Player State Store v0.1
+
+The branch also contains `src/four_survivors/player_state.h` and
+`player_state.c`, a separate fixed-capacity store for score and lives for
+P1–P4. Initial values are caller-defined; the module does not decide starting
+lives, score thresholds, extra-life awards or a game-specific life cap.
+
+Mutations reject invalid IDs, uninitialized slots and arithmetic overflow.
+Losing a life at zero is rejected. The store has its own 15-case ROM-free test
+executable, compiled with `-Wall -Wextra -Wpedantic -Werror` on GCC/Clang.
+
+The store is not yet connected to the game's score, death, continue or rescue
+events. In particular, the legacy score/extra-life rules must be mapped before
+it becomes authoritative during gameplay.
