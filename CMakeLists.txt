@@ -632,6 +632,20 @@ add_executable(zamn_test_four_survivors_spawn_clearance
 target_link_libraries(zamn_test_four_survivors_spawn_clearance
   PRIVATE zamn_four_survivors_spawn_clearance)
 
+add_library(zamn_four_survivors_spawn_actor_snapshot STATIC
+  src/four_survivors/spawn_actor_snapshot.c)
+target_include_directories(zamn_four_survivors_spawn_actor_snapshot
+  PUBLIC src/four_survivors)
+target_link_libraries(zamn_four_survivors_spawn_actor_snapshot
+  PUBLIC zamn_four_survivors_runtime_binding
+         zamn_four_survivors_spawn_clearance
+         zamn_port)
+
+add_executable(zamn_test_four_survivors_spawn_actor_snapshot
+  tools/test_four_survivors_spawn_actor_snapshot.c)
+target_link_libraries(zamn_test_four_survivors_spawn_actor_snapshot
+  PRIVATE zamn_four_survivors_spawn_actor_snapshot)
+
 add_library(zamn_four_survivors_camera_group STATIC
   src/four_survivors/camera_group.c)
 target_include_directories(zamn_four_survivors_camera_group
