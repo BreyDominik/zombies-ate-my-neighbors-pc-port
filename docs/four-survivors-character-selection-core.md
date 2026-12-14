@@ -6,7 +6,7 @@ This module stores one opaque character ID per logical PlayerId (P1–P4). It is
 
 ## Catalog contract
 
-The caller may supply a validated catalog or use `character_selection_init_original_roster()`, which provides the two IDs accepted by the original portrait path: 0 and 2. `portrait_copy_supported()` accepts doubled X values 0 and 4. The helper requires the caller to choose whether duplicates are allowed; the four-player mode needs that policy enabled if all four players are to use only the original two characters.
+The caller may supply a validated catalog or use `character_selection_init_original_roster()`, which exposes the two IDs accepted by the original portrait-copy routine: 0 and 2. In `portrait_copy()`, the character ID is doubled before lookup, and `portrait_copy_supported()` accepts only X values 0 or 4 and screen sides 0 or 2. This establishes a two-entry portrait contract, not the complete playable-character or gameplay-sprite roster. The helper requires the caller to choose whether duplicate selections are allowed.
 
 The catalog storage is borrowed, immutable for the lifetime of the selection object, and must outlive it. Initialization rejects a missing/empty catalog and duplicate IDs in the catalog.
 
@@ -27,7 +27,7 @@ Failed updates are atomic: an unknown or conflicting character leaves the previo
 
 - No ROM table parsing or asset extraction.
 - No portrait rendering, sprite/metasprite loading or character animation.
-- No hardcoded assumptions about the number of original characters or their IDs.
+- The built-in roster contains only the two portrait IDs verified by `portrait_copy_supported()`; it is not evidence that all gameplay character data has been mapped.
 - No default duplicate-selection policy; the caller must choose it explicitly.
 - Not yet composed into the session or a live lobby. The original two-player menu remains untouched.
 
