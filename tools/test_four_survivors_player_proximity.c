@@ -104,6 +104,32 @@ static void test_u16_chebyshev_preserves_legacy_modular_absolute_distance(void) 
   assert(half_range.distance == 32768u);
 }
 
+
+static void test_u16_axis_span_preserves_legacy_world_wrap(void) {
+  PlayerProximityCandidate players[PLAYER_MANAGER_CAPACITY] = {
+      candidate(PLAYER_ID_P1, 65530, 0, true),
+      candidate(PLAYER_ID_P2, 4, 0, true),
+      candidate(PLAYER_ID_P3, 0, 0, false),
+      candidate(PLAYER_ID_P4, 0, 0, false)};
+  const PlayerProximityResult modular =
+      player_proximity_nearest_within_axis_span_u16(
+          65530u, 0u, players, true, PLAYER_ID_P1, 0x80u);
+  assert(modular.found && modular.player == PLAYER_ID_P2);
+  assert(modular.distance == 10u);
+  const PlayerProximityResult signed =
+      player_proximity_nearest_within_axis_span(
+          65530, 0, players, true, PLAYER_ID_P1, 0x80u);
+  assert(!signed.found);
+}
+
+static void test_u16_tether_preserves_modular_and_wrapping_sum(void) {
+  assert(player_tether_step_closes_u16(65530u, 0u, 0u, 0u, 4u, 0u));
+  assert(!player_tether_step_closes_u16(65530u, 0u, 65520u, 0u, 4u, 0u));
+  /* The legacy 16-bit Manhattan sum wraps 32768 + 32768 to zero. */
+  assert(!player_tether_step_closes_u16(0u, 0u, 1u, 1u,
+                                        32768u, 32768u));
+}
+
 static void test_tether_requires_strict_manhattan_closure(void) {
   assert(player_tether_step_closes(0, 0, 4, 0, 10, 0));
   assert(!player_tether_step_closes(0, 0, 0, 0, 10, 0));
@@ -149,9 +175,11 @@ int main(void) {
   test_axis_span_returns_nearest_eligible_partner();
   test_any_above_uses_strict_vertical_comparison();
   test_u16_chebyshev_preserves_legacy_modular_absolute_distance();
+  test_u16_axis_span_preserves_legacy_world_wrap();
+  test_u16_tether_preserves_modular_and_wrapping_sum();
   test_tether_requires_strict_manhattan_closure();
   test_extreme_coordinates_do_not_overflow();
   test_null_candidates_and_zero_span_fail_closed();
-  puts("Four Survivors player proximity: 10/10 tests passed");
+  puts("Four Survivors player proximity: 12/12 tests passed");
   return 0;
 }
