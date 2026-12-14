@@ -130,6 +130,29 @@ static void test_invalid_arguments_are_rejected(void) {
          PLAYER_ACTION_DISPATCH_ERROR_INVALID_PLAYER);
 }
 
+static void test_pressed_edges_accumulate_until_frame_reset(void) {
+  PlayerActionDispatcher dispatcher;
+  SelectionCycleQueue queue;
+  uint32_t pressed = 0;
+  player_action_dispatcher_init(&dispatcher);
+  selection_cycle_init(&queue);
+  assert(player_action_dispatch(&dispatcher, &queue, PLAYER_ID_P1,
+                                PLAYER_ACTION_FIRE, &pressed) ==
+         PLAYER_ACTION_DISPATCH_OK);
+  assert(player_action_dispatcher_get_pressed(&dispatcher, PLAYER_ID_P1) ==
+         PLAYER_ACTION_FIRE);
+  assert(player_action_dispatch(&dispatcher, &queue, PLAYER_ID_P1,
+                                PLAYER_ACTION_FIRE | PLAYER_ACTION_USE_ITEM,
+                                &pressed) == PLAYER_ACTION_DISPATCH_OK);
+  assert(pressed == PLAYER_ACTION_USE_ITEM);
+  assert(player_action_dispatcher_get_pressed(&dispatcher, PLAYER_ID_P1) ==
+         (PLAYER_ACTION_FIRE | PLAYER_ACTION_USE_ITEM));
+  player_action_dispatcher_begin_frame(&dispatcher);
+  assert(player_action_dispatcher_get_pressed(&dispatcher, PLAYER_ID_P1) == 0u);
+  assert(dispatcher.previous_actions[PLAYER_ID_P1] ==
+         (PLAYER_ACTION_FIRE | PLAYER_ACTION_USE_ITEM));
+}
+
 int main(void) {
   test_cycle_actions_are_routed_per_player();
   test_held_actions_do_not_repeat();
@@ -137,6 +160,7 @@ int main(void) {
   test_multiple_actions_preserve_edges();
   test_clear_player_resets_only_that_players_edges();
   test_invalid_arguments_are_rejected();
-  puts("Four Survivors input actions: 6/6 tests passed");
+  test_pressed_edges_accumulate_until_frame_reset();
+  puts("Four Survivors input actions: 7/7 tests passed");
   return 0;
 }
