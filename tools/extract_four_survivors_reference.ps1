@@ -23,6 +23,9 @@ $assets = (Resolve-Path -LiteralPath $AssetsExe).Path
 $output = [System.IO.Path]::GetFullPath($OutputDirectory)
 $levelsDirectory = Join-Path $output 'levels'
 $archive = Join-Path $root 'four-survivors-local-extracts.zip'
+if (Test-Path -LiteralPath $archive) {
+    Remove-Item -LiteralPath $archive -Force
+}
 
 if (-not (Test-Path -LiteralPath $rom -PathType Leaf)) {
     throw "ROM file not found: $rom"
@@ -82,9 +85,6 @@ if ($failures.Count -gt 0) {
     throw "Extraction finished with $($failures.Count) failure(s). See $failurePath."
 }
 
-if (Test-Path -LiteralPath $archive) {
-    Remove-Item -LiteralPath $archive -Force
-}
 Compress-Archive -Path (Join-Path $output '*') -DestinationPath $archive -Force
 
 Write-Host ''
