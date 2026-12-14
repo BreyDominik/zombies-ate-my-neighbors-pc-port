@@ -106,12 +106,34 @@ static bool second_allocation_failure_rolls_back_first(void) {
   return true;
 }
 
+static bool rollback_failure_returns_diagnostic_record(void) {
+  Wram wram;
+  PlayerRuntimeActorAllocation allocation = {0, 0};
+  setup_thread(&wram);
+  for (int i = 1; i < ACTOR_SLOT_COUNT; ++i) {
+    uint16_t record = (uint16_t)(W_ACTOR_SLOTS + i * ACTOR_SLOT_STRIDE);
+    wram_w16(&wram, record + ACTOR_FLAGS, ACTOR_ACTIVE);
+    wram_w16(&wram, record + ACTOR_THREAD, OWNER_SLOT);
+  }
+  wram_w16(&wram, W_ACTOR_LIST_HEAD, 0x1234u);
+
+  CHECK(player_runtime_allocate_actor_pair(&wram, OWNER_SLOT, 0x80,
+                                           &allocation) ==
+        PLAYER_RUNTIME_ACTOR_ALLOCATOR_ERROR_ROLLBACK_FAILED);
+  CHECK(allocation.player_record == FIRST_RECORD);
+  CHECK(allocation.weapon_record == 0u);
+  CHECK((wram_r16(&wram, FIRST_RECORD + ACTOR_FLAGS) & ACTOR_ACTIVE) == 0u);
+  CHECK(wram_r16(&wram, W_ACTOR_LIST_HEAD) == 0x1234u);
+  return true;
+}
+
 int main(void) {
   const struct { const char *name; bool (*run)(void); } tests[] = {
       {"allocates_two_distinct_owned_records", allocates_two_distinct_owned_records},
       {"rejects_invalid_or_unowned_scheduler", rejects_invalid_or_unowned_scheduler},
       {"full_actor_pool_leaves_list_unchanged", full_actor_pool_leaves_list_unchanged},
       {"second_allocation_failure_rolls_back_first", second_allocation_failure_rolls_back_first},
+      {"rollback_failure_returns_diagnostic_record", rollback_failure_returns_diagnostic_record},
   };
   unsigned passed = 0;
   for (size_t i = 0; i < sizeof tests / sizeof tests[0]; ++i) {
