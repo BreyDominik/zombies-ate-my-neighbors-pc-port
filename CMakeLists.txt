@@ -452,6 +452,33 @@ add_library(zamn_port STATIC
 target_include_directories(zamn_port PUBLIC src)
 target_link_libraries(zamn_port PUBLIC zamn_assets_lib)
 
+# Four Survivors' native registry is deliberately isolated from zamn_port.
+# It must not change the SNES-compatible WRAM/co-simulation path until the
+# actor, scheduler, input and state adapters have their own validation gates.
+add_library(zamn_four_survivors_core STATIC
+  src/four_survivors/player_manager.c)
+target_include_directories(zamn_four_survivors_core PUBLIC src)
+
+# ROM-free lifecycle tests for the isolated four-player registry.
+add_executable(zamn_test_four_survivors tools/test_four_survivors.c)
+target_link_libraries(zamn_test_four_survivors PRIVATE zamn_four_survivors_core)
+
+add_library(zamn_four_survivors_state STATIC
+  src/four_survivors/player_state.c)
+target_include_directories(zamn_four_survivors_state PUBLIC src)
+target_link_libraries(zamn_four_survivors_state PUBLIC zamn_four_survivors_core)
+
+add_executable(zamn_test_four_survivors_state tools/test_four_survivors_state.c)
+target_link_libraries(zamn_test_four_survivors_state
+  PRIVATE zamn_four_survivors_state zamn_four_survivors_core)
+
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+  foreach(target zamn_four_survivors_core zamn_test_four_survivors
+                 zamn_four_survivors_state zamn_test_four_survivors_state)
+    target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror)
+  endforeach()
+endif()
+
 # The harness itself is tooling, not port code: it may use the emulator, and it
 # goes away in Phase 4 when the reference is cut loose. It calls no PPU: the
 # two consoles `cosim_lockstep` compares are handed to it.
