@@ -22,6 +22,7 @@ The snapshot is read-only. It does not allocate actors, mutate WRAM, create thre
 `runtime_policy_adapters.*` converts one runtime snapshot into the pure AI and camera policies:
 
 - `player_target_select_from_runtime()` passes active/alive/targetable state and actual world coordinates into the Manhattan target selector.\n- `player_proximity_any_above_from_runtime()` generalizes the Martian's strict vertical player check across all present runtime players.
+- `enemy_spawn_select_from_runtime()` evaluates ready enemy spawn places against all position-valid players using the legacy Chebyshev metric and a caller-supplied strict near threshold.
 - `camera_group_bounds_from_runtime()` passes camera-eligible positions into the four-player bounding-box helper.
 - `player_spawn_plan_from_runtime()` converts a caller-selected mask of already-positioned players into fixed occupants, then plans P3/P4 candidates without moving them.
 
