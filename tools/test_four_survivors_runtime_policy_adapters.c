@@ -162,6 +162,22 @@ static bool martian_vertical_query_uses_all_present_runtime_players(void) {
   return true;
 }
 
+static bool enemy_spawn_selection_uses_nearest_of_all_runtime_players(void) {
+  FourSurvivorsRuntimeSnapshot snapshot = {0};
+  snapshot.players[0] = (PlayerRuntimeSnapshot){
+      .id = PLAYER_ID_P1, .position_valid = true, .x = 0, .y = 0};
+  snapshot.players[3] = (PlayerRuntimeSnapshot){
+      .id = PLAYER_ID_P4, .position_valid = true, .x = 1000, .y = 0};
+  const EnemySpawnPlace places[] = {
+      {3, 300, 0, true}, {7, 800, 0, true}, {9, 900, 0, false}};
+  const EnemySpawnSelection result =
+      enemy_spawn_select_from_runtime(&snapshot, places, 3, 256);
+  CHECK(result.found && result.starts);
+  CHECK(result.place_index == 7 && result.nearest_player == PLAYER_ID_P4);
+  CHECK(result.distance == 200);
+  return true;
+}
+
 static bool null_snapshot_returns_empty_policy_results(void) {
   PlayerTargetResult target =
       player_target_select_from_runtime(0, 0, NULL, PLAYER_TARGET_NONE, 0);
@@ -178,6 +194,7 @@ int main(void) {
       {"dead_and_undrawn_players_are_excluded_by_policy", dead_and_undrawn_players_are_excluded_by_policy},
       {"supplemental_spawn_planning_uses_fixed_runtime_positions", supplemental_spawn_planning_uses_fixed_runtime_positions},
       {"null_snapshot_returns_empty_policy_results", null_snapshot_returns_empty_policy_results},
+      {"enemy_spawn_selection_uses_nearest_of_all_runtime_players", enemy_spawn_selection_uses_nearest_of_all_runtime_players},
       {"martian_vertical_query_uses_all_present_runtime_players", martian_vertical_query_uses_all_present_runtime_players},
       {"proximity_adapter_uses_present_runtime_positions", proximity_adapter_uses_present_runtime_positions},
       {"proximity_partner_adapter_uses_strict_axis_span", proximity_partner_adapter_uses_strict_axis_span},
