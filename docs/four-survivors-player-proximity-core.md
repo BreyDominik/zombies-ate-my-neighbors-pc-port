@@ -4,7 +4,7 @@
 
 This module generalizes three audited two-player distance/proximity rules and one vertical-player query without reading WRAM or choosing game-specific thresholds:
 
-- Nearest-player distance uses Chebyshev distance, `max(|dx|, |dy|)`, matching the port's legacy `nearest_player_dist()` used by enemy spawn-list selection.
+- Nearest-player distance uses widened mathematical Chebyshev distance, `max(|dx|, |dy|)`, for general policy calculations. `player_proximity_nearest_chebyshev_u16()` separately preserves the original SNES routine's 16-bit subtraction and two's-complement absolute-value behavior for the live enemy spawn-list adapter.
 - Partner proximity uses strict independent axis limits, `|dx| < span` and `|dy| < span`, matching `partner_near()`.
 - A tether step is allowed only when it strictly reduces Manhattan distance to a caller-selected anchor, matching the closing-distance comparison in `step_tether_blocked()`; and\n- `player_proximity_any_above()` detects whether any present player has a strictly smaller world Y, generalizing Martian `a_player_is_above()` beyond its fixed A/B record list.
 
@@ -21,4 +21,4 @@ The runtime-policy adapter maps `PlayerRuntimeSnapshot.position_valid` to candid
 
 ## Tests
 
-Nine ROM-free tests cover Chebyshev metric selection, absent/excluded players, stable ties, strict axis boundaries, nearest in-range partner selection, strict vertical comparison, strict tether closure, extreme-coordinate arithmetic and fail-closed invalid inputs. Runtime-policy adapter tests additionally verify that position-valid but undrawn players remain eligible and that the axis-span query excludes the mover.
+Ten ROM-free tests cover mathematical and legacy 16-bit Chebyshev metrics, absent/excluded players, stable ties, strict axis boundaries, nearest in-range partner selection, strict vertical comparison, strict tether closure, extreme-coordinate arithmetic and fail-closed invalid inputs. Runtime-policy adapter tests additionally verify that position-valid but undrawn players remain eligible and that the axis-span query excludes the mover.
