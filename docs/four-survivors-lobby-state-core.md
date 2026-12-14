@@ -22,4 +22,4 @@ Lobby slot identity is the stable logical `PlayerId` P1–P4. The selected portr
 
 ## Tests
 
-Ten ROM-free tests cover empty state, four independent joins, selection-before-ready, explicit duplicate policy, readiness gating, caller-configured minimum player count, unready/reselection, leave cleanup and invalid arguments. The target is part of the headless CI workflow.
+Eleven ROM-free tests cover empty state, four independent joins, selection-before-ready, explicit duplicate policy, readiness gating, caller-configured minimum player count, unready/reselection, leave cleanup, four-player readiness with reused original portrait IDs and invalid arguments. The target is part of the headless CI workflow.
