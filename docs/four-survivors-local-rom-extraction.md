@@ -1,0 +1,42 @@
+# Local ROM reference extraction for Four Survivors
+
+This is the single local data-gathering step prepared for the first Windows session. It uses the user's own legally obtained ROM in place and never copies ROM bytes into the repository or the output archive.
+
+## Prerequisites
+
+1. Build the port and asset tool with PowerShell:
+   `pwsh tools/build.ps1`
+2. Keep the original ROM on the local computer. Do not upload or commit it.
+
+## Run
+
+From the repository root:
+
+```powershell
+pwsh tools/extract_four_survivors_reference.ps1 -RomPath "C:\Path\To\Zombies Ate My Neighbors.sfc"
+```
+
+Optional overrides:
+
+```powershell
+pwsh tools/extract_four_survivors_reference.ps1 `
+  -RomPath "C:\Path\To\Zombies Ate My Neighbors.sfc" `
+  -AssetsExe ".\build\zamn_assets.exe" `
+  -OutputDirectory ".\four-survivors-local-extracts"
+```
+
+## Output
+
+The script runs the existing `zamn_assets level` and `zamn_assets actors` commands for every level from 1 to 56. It records:
+
+- Level record addresses and parsed header fields, including the two original start-coordinate pairs.
+- All actor, victim, victim-tail spawn and object placement records.
+- ROM and asset-tool SHA-256 hashes for reproducibility.
+
+It writes 112 text reports, a manifest and `four-survivors-local-extracts.zip`. The archive contains reports only; it does not contain the ROM, extracted graphics, music or other copyrighted assets.
+
+Send the ZIP back in this conversation when it is available. The reports will let us inspect all original level start positions and placement data in one pass, without asking you to run 56 separate commands.
+
+## What this does not extract
+
+It does not extract the full character animation/metasprite tables, determine new P3/P4 spawn coordinates, or validate gameplay. Those require additional ROM-backed tracing after the level data is reviewed. No P3/P4 coordinates are invented by this script.
