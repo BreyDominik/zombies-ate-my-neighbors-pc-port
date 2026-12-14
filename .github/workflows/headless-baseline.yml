@@ -90,7 +90,7 @@ jobs:
         run: cmake -S . -B build-sdl -G Ninja -DCMAKE_BUILD_TYPE=Release -DZAMN_BUILD_SDL=ON -DZAMN_BUNDLE_SDL=OFF
 
       - name: Build interactive SDL executables
-        run: cmake --build build-sdl --target zamn zamn_with_ppu --parallel 2
+        run: cmake --build build-sdl --target zamn zamn_with_ppu zamn_launcher --parallel 2
 
       - name: Verify full Four Survivors window title is embedded
         run: |
