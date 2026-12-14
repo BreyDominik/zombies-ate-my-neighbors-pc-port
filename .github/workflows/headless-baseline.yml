@@ -96,3 +96,27 @@ jobs:
         run: |
           strings zamn | grep -F "Zombies Ate My Neighbors: Four Survivors"
           strings zamn_launcher | grep -F "Zombies Ate My Neighbors: Four Survivors"
+
+  windows-extraction-script:
+    name: Windows PowerShell extraction script syntax
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Parse local ROM extraction script
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            (Join-Path $PWD 'tools/extract_four_survivors_reference.ps1'),
+            [ref]$tokens,
+            [ref]$errors
+          ) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Error $_.Message }
+            exit 1
+          }
+          Write-Host 'PowerShell extraction script syntax: OK'
