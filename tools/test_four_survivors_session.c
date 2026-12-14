@@ -1,0 +1,144 @@
+#include "session.h"
+
+#include <stdio.h>
+
+#define CHECK(condition) do { \
+  if (!(condition)) { \
+    fprintf(stderr, "%s:%d: check failed: %s\n", __FILE__, __LINE__, #condition); \
+    return false; \
+  } \
+} while (0)
+
+static PlayerInputSample sample(uint32_t actions) {
+  PlayerInputSample s = {
+      .valid = true, .actions = actions, .move_x = 12, .move_y = -8,
+      .aim_x = 0, .aim_y = 0};
+  return s;
+}
+
+static bool registration_initializes_all_player_stores(void) {
+  FourSurvivorsSession session;
+  four_survivors_session_init(&session);
+  CHECK(four_survivors_session_register_player(&session, PLAYER_ID_P1, 100u,
+                                               3u, 10u) ==
+        FOUR_SURVIVORS_SESSION_OK);
+  const Player *p = four_survivors_session_get_player(&session, PLAYER_ID_P1);
+  const PlayerState *s =
+      four_survivors_session_get_score_lives(&session, PLAYER_ID_P1);
+  const PlayerGameplayState *g =
+      four_survivors_session_get_gameplay(&session, PLAYER_ID_P1);
+  CHECK(p != NULL && p->state == PLAYER_LIFECYCLE_READY);
+  CHECK(s != NULL && s->initialized && s->score == 100u && s->lives == 3u);
+  CHECK(g != NULL && g->initialized && g->health == 10u);
+  CHECK(four_survivors_session_register_player(&session, PLAYER_ID_P1, 0u,
+                                               0u, 0u) ==
+        FOUR_SURVIVORS_SESSION_ERROR_ALREADY_REGISTERED);
+  return true;
+}
+
+static bool active_state_gates_input_publication(void) {
+  FourSurvivorsSession session;
+  PlayerInputSample s = sample(0x20u);
+  four_survivors_session_init(&session);
+  CHECK(four_survivors_session_register_player(&session, PLAYER_ID_P2, 0u,
+                                               2u, 10u) ==
+        FOUR_SURVIVORS_SESSION_OK);
+  CHECK(four_survivors_session_publish_input(&session, PLAYER_ID_P2, &s) ==
+        FOUR_SURVIVORS_SESSION_ERROR_NOT_ACTIVE);
+  CHECK(four_survivors_session_activate_player(&session, PLAYER_ID_P2) ==
+        FOUR_SURVIVORS_SESSION_OK);
+  CHECK(four_survivors_session_assign_gamepad(&session, PLAYER_ID_P2, 22) ==
+        FOUR_SURVIVORS_SESSION_OK);
+  CHECK(four_survivors_session_begin_frame(&session) ==
+        FOUR_SURVIVORS_SESSION_OK);
+  CHECK(four_survivors_session_publish_input(&session, PLAYER_ID_P2, &s) ==
+        FOUR_SURVIVORS_SESSION_OK);
+  const PlayerInputSample *published =
+      four_survivors_session_get_input(&session, PLAYER_ID_P2);
+  CHECK(published != NULL && published->actions == 0x20u);
+  CHECK(four_survivors_session_deactivate_player(&session, PLAYER_ID_P2) ==
+        FOUR_SURVIVORS_SESSION_OK);
+  CHECK(four_survivors_session_get_input(&session, PLAYER_ID_P2) == NULL);
+  CHECK(four_survivors_session_publish_input(&session, PLAYER_ID_P2, &s) ==
+        FOUR_SURVIVORS_SESSION_ERROR_NOT_ACTIVE);
+  return true;
+}
+
+static bool unregister_releases_bindings_and_state(void) {
+  FourSurvivorsSession session;
+  four_survivors_session_init(&session);
+  CHECK(four_survivors_session_register_player(&session, PLAYER_ID_P3, 50u,
+                                               1u, 8u) ==
+        FOUR_SURVIVORS_SESSION_OK);
+  CHECK(four_survivors_session_activate_player(&session, PLAYER_ID_P3) ==
+        FOUR_SURVIVORS_SESSION_OK);
+  CHECK(four_survivors_session_assign_gamepad(&session, PLAYER_ID_P3, 33) ==
+        FOUR_SURVIVORS_SESSION_OK);
+  CHECK(four_survivors_session_set_keyboard_enabled(&session, PLAYER_ID_P3,
+                                                    true) ==
+        FOUR_SURVIVORS_SESSION_OK);
+  CHECK(four_survivors_session_unregister_player(&session, PLAYER_ID_P3) ==
+        FOUR_SURVIVORS_SESSION_OK);
+  CHECK(four_survivors_session_get_player(&session, PLAYER_ID_P3) == NULL);
+  CHECK(four_survivors_session_get_score_lives(&session, PLAYER_ID_P3) == NULL);
+  CHECK(four_survivors_session_get_gameplay(&session, PLAYER_ID_P3) == NULL);
+  const InputPlayerBinding *binding =
+      input_manager_get_binding(&session.input, PLAYER_ID_P3);
+  CHECK(binding != NULL && !binding->gamepad_assigned &&
+        !binding->keyboard_enabled);
+  CHECK(four_survivors_session_unregister_player(&session, PLAYER_ID_P3) ==
+        FOUR_SURVIVORS_SESSION_ERROR_NOT_REGISTERED);
+  return true;
+}
+
+static bool four_logical_players_remain_independent(void) {
+  FourSurvivorsSession session;
+  four_survivors_session_init(&session);
+  for (int id = 0; id < (int)PLAYER_MANAGER_CAPACITY; ++id) {
+    CHECK(four_survivors_session_register_player(
+              &session, (PlayerId)id, (uint64_t)(100 * (id + 1)), 2u, 10u) ==
+          FOUR_SURVIVORS_SESSION_OK);
+    CHECK(four_survivors_session_activate_player(&session, (PlayerId)id) ==
+          FOUR_SURVIVORS_SESSION_OK);
+  }
+  CHECK(player_manager_active_count(&session.players) == 4u);
+  CHECK(four_survivors_session_get_score_lives(&session, PLAYER_ID_P4)->score ==
+        400u);
+  CHECK(four_survivors_session_get_gameplay(&session, PLAYER_ID_P1)->health ==
+        10u);
+  return true;
+}
+
+static bool invalid_arguments_are_rejected(void) {
+  FourSurvivorsSession session;
+  four_survivors_session_init(&session);
+  CHECK(four_survivors_session_register_player(&session, (PlayerId)8, 0u, 0u,
+                                               0u) ==
+        FOUR_SURVIVORS_SESSION_ERROR_INVALID_PLAYER);
+  CHECK(four_survivors_session_activate_player(&session, PLAYER_ID_P4) ==
+        FOUR_SURVIVORS_SESSION_ERROR_NOT_REGISTERED);
+  CHECK(four_survivors_session_begin_frame(NULL) ==
+        FOUR_SURVIVORS_SESSION_ERROR_NULL_ARGUMENT);
+  return true;
+}
+
+int main(void) {
+  const struct { const char *name; bool (*run)(void); } tests[] = {
+      {"registration_initializes_all_player_stores", registration_initializes_all_player_stores},
+      {"active_state_gates_input_publication", active_state_gates_input_publication},
+      {"unregister_releases_bindings_and_state", unregister_releases_bindings_and_state},
+      {"four_logical_players_remain_independent", four_logical_players_remain_independent},
+      {"invalid_arguments_are_rejected", invalid_arguments_are_rejected},
+  };
+  unsigned passed = 0;
+  for (size_t i = 0; i < sizeof tests / sizeof tests[0]; ++i) {
+    if (!tests[i].run()) {
+      fprintf(stderr, "FAILED: %s\n", tests[i].name);
+      return 1;
+    }
+    ++passed;
+  }
+  printf("session core: %u/%zu tests passed\n", passed,
+         sizeof tests / sizeof tests[0]);
+  return 0;
+}
