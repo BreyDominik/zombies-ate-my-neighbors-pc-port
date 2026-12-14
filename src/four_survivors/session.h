@@ -57,6 +57,10 @@ FourSurvivorsSessionResult four_survivors_session_set_keyboard_enabled(
 FourSurvivorsSessionResult four_survivors_session_disconnect_gamepad(
     FourSurvivorsSession *session, int32_t instance_id);
 
+/* Apply at most one queued weapon/item step for each active player. */
+FourSurvivorsSessionResult four_survivors_session_apply_selection_cycles(
+    FourSurvivorsSession *session);
+
 FourSurvivorsSessionResult four_survivors_session_begin_frame(
     FourSurvivorsSession *session);
 FourSurvivorsSessionResult four_survivors_session_publish_input(
