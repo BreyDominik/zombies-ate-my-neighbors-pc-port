@@ -155,6 +155,29 @@ static void test_leave_clears_selection_and_ready_state(void) {
   assert(four_survivors_lobby_joined_count(&lobby) == 0u);
 }
 
+
+static void test_four_players_can_ready_with_reused_original_portraits(void) {
+  FourSurvivorsLobby lobby;
+  bool can_start = false;
+  assert(four_survivors_lobby_init(&lobby, true) == FOUR_SURVIVORS_LOBBY_OK);
+  for (unsigned i = 0; i < PLAYER_MANAGER_CAPACITY; ++i) {
+    const PlayerId player = (PlayerId)i;
+    const uint16_t portrait_id = (i & 1u) == 0u ? 0u : 2u;
+    assert(four_survivors_lobby_join(&lobby, player) ==
+           FOUR_SURVIVORS_LOBBY_OK);
+    assert(four_survivors_lobby_select_character(&lobby, player,
+                                                  portrait_id) ==
+           FOUR_SURVIVORS_LOBBY_OK);
+    assert(four_survivors_lobby_set_ready(&lobby, player, true) ==
+           FOUR_SURVIVORS_LOBBY_OK);
+  }
+  assert(four_survivors_lobby_joined_count(&lobby) == 4u);
+  assert(four_survivors_lobby_ready_count(&lobby) == 4u);
+  assert(four_survivors_lobby_can_start(&lobby, 4u, &can_start) ==
+         FOUR_SURVIVORS_LOBBY_OK);
+  assert(can_start);
+}
+
 static void test_invalid_minimum_and_invalid_player(void) {
   FourSurvivorsLobby lobby;
   bool can_start = true;
@@ -195,8 +218,9 @@ int main(void) {
   test_minimum_player_count_is_caller_configured();
   test_unready_allows_selection_change();
   test_leave_clears_selection_and_ready_state();
+  test_four_players_can_ready_with_reused_original_portraits();
   test_invalid_minimum_and_invalid_player();
   test_invalid_lobby_arguments();
-  puts("Four Survivors lobby state: 10/10 tests passed");
+  puts("Four Survivors lobby state: 11/11 tests passed");
   return 0;
 }
