@@ -100,8 +100,8 @@ static bool supplemental_spawn_planning_uses_fixed_runtime_positions(void) {
       .id = PLAYER_ID_P2, .active = true, .alive = true,
       .position_valid = true, .x = 100, .y = 0};
   const PlayerSpawnCandidate candidates[] = {
-      {-100, 0, true, true}, {200, 0, true, true},
-      {10, 0, true, true}, {90, 0, true, true}};
+      {-100, 0, true, true, true}, {200, 0, true, true, true},
+      {10, 0, true, true, true}, {90, 0, true, true, true}};
   PlayerSpawnPlan plan = player_spawn_plan_from_runtime(
       &snapshot, 0x03u, candidates, 4, 100);
   CHECK(plan.found && plan.p3_candidate_index == 0 &&
