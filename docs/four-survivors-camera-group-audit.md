@@ -19,7 +19,7 @@ A four-player camera cannot be implemented by changing the two record pointers t
 
 The module also exposes a viewport-normalized fit metric: the maximum of padded group width divided by viewport width and padded group height divided by viewport height. Values at or below 1 fit the supplied viewport; values above 1 exceed at least one axis. The caller supplies viewport dimensions, padding and the Shared/Split thresholds.
 
-The caller must normalize all coordinates into one consistent world-space coordinate system before calling the helper. It does not unwrap 16-bit coordinates across map seams, clamp to map bounds, select Shared/Split mode, choose split-screen layouts or read/write camera state.
+The runtime-policy adapter now maps `camera_eligible` PlayerRuntimeSnapshot entries into group points and exposes a one-call `camera_group_fit_metric_from_runtime()` bridge for the Shared/Split mode controller. The caller must normalize all coordinates into one consistent world-space coordinate system before calling the helper. It does not unwrap 16-bit coordinates across map seams, clamp to map bounds, select Shared/Split mode, choose split-screen layouts or read/write camera state. Runtime-adapter tests verify four-player fit calculation and fail-closed behavior for empty groups or invalid viewports.
 
 Eleven ROM-free tests cover two-player and four-player bounds, inactive/misindexed filtering, negative midpoint rounding, extreme signed coordinates, empty groups, a single player, normalized fit metrics, symmetric padding, viewport overflow and invalid viewport/padding inputs.
 
