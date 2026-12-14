@@ -50,17 +50,17 @@ En hilos, cuatro jugadores consumirían cuatro de los 18 hilos permitidos por `s
 ### Hechos observados
 
 - `players_begin` itera explícitamente dos índices.
-- Para cada jugador activo lee el registro de inicio en `LEVEL_RECORDS_BANK + player * 4 + level_record`.
-- Las coordenadas X e Y se leen en los offsets `0x2a` y `0x2c`.
-- Se pasan dos valores de identidad al hilo del jugador.
-- `PlayersBegun` contiene arrays de tamaño 2.
-- `players_begin_supported` valida el rango general de la dirección del registro, no demuestra que existan posiciones válidas para cuatro jugadores.
+- Para cada jugador activo lee el registro en `LEVEL_RECORDS_BANK + player * 4 + level_record`.
+- P1 utiliza `+0x2a/+0x2c`; P2 utiliza `+0x2e/+0x30`.
+- `src/assets/level.h` define el registro de nivel con 54 bytes y describe `+0x2a..+0x30` como las dos posiciones iniciales.
+- `src/assets/level.c` interpreta los campos posteriores como `song` en `+0x32` y `sample_set` en `+0x34`.
+- `LevelHeader` contiene únicamente `start_x1`, `start_y1`, `start_x2` y `start_y2`.
 
-### Lo que falta demostrar
+### Conclusión
 
-El código muestra el patrón de registros separados por cuatro bytes, pero no demuestra que cada nivel contenga datos válidos para P3 y P4. La cantidad de entradas disponibles y el significado de los bytes posteriores deben comprobarse contra la ROM de referencia y sus tablas de nivel.
+El formato de encabezado que reconoce el port contiene dos pares de coordenadas de inicio, no cuatro. No hay campos P3/P4 definidos en ese formato. Esto ya no es solo una duda sobre el contenido de la ROM: la estructura del encabezado y el parser documentan expresamente dos posiciones.
 
-**Decisión técnica:** P3/P4 no tendrán coordenadas improvisadas ni se copiarán las posiciones de P1/P2 como solución definitiva. Se debe auditar el registro de cada nivel y decidir si Four Survivors usa posiciones adicionales, reglas de aparición nativas o una selección segura de puntos libres.
+**Decisión técnica:** P3/P4 necesitarán puntos de aparición nativos. Las dos posiciones originales se conservarán como anclas. Los nuevos puntos deberán calcularse y validarse contra límites, terreno bloqueado, colisiones y separación mínima; no se fijarán coordenadas arbitrarias ni se copiarán las posiciones sin validación.
 
 ## 3. Estado de jugador: qué está duplicado y qué no
 
@@ -159,8 +159,9 @@ No ampliar aún `players_begin`, `players_seed`, `player_page_records`, `step_te
 
 - Inspección de los registros de inicio en todos los niveles de la ROM de referencia.
 - Perfil de carga y número de hilos con uno y dos jugadores, incluyendo escenas de máxima actividad.
-- Trazado completo de escritores y lectores de las dos palabras de rescate.
+- Trazado en la ROM de referencia del escritor del rescate ordinario; ya se distingue de la ruta secundaria de bonificación `$82:D492`.
 - Trazado del alias `0x1e84` entre selección de personajes y partida.
+- Extracción de las dos posiciones de inicio de los 56 niveles con `zamn_assets` y la ROM local del usuario; el formato solo define dos posiciones por nivel.
 - Identificación de las rutinas de IA que leen A/B directamente.
 - Definición de una política de grupo y objetivo para cuatro jugadores.
 - Pruebas de regresión para el comportamiento original de uno y dos jugadores.
