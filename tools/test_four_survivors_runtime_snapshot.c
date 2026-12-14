@@ -57,9 +57,12 @@ static bool resolves_actual_actor_handles_and_positions(void) {
   CHECK(snapshot.targetable_count == 2);
   CHECK(snapshot.players[0].position_valid &&
         snapshot.players[0].targetable);
-  CHECK(snapshot.players[0].actor_record == 0x185e);
+  CHECK(snapshot.players[0].actor_record == 0x185e &&
+        snapshot.players[0].weapon_record == 0x1872);
   CHECK(snapshot.players[0].x == 321 && snapshot.players[0].y == 654);
   CHECK(snapshot.players[2].position_valid &&
+        snapshot.players[2].actor_record == 0x1886 &&
+        snapshot.players[2].weapon_record == 0x189a &&
         snapshot.players[2].x == 900 && snapshot.players[2].y == 700);
   return true;
 }
