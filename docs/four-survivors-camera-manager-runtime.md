@@ -6,7 +6,7 @@
 
 ## Frame contract
 
-The caller supplies four `CameraPlayerPoint` entries in PlayerId order, already expressed in one normalized world-space coordinate system. The manager:
+The pure manager accepts four `CameraPlayerPoint` entries in PlayerId order, already expressed in one normalized world-space coordinate system. `camera_manager_update_from_runtime()` is the read-only adapter that builds those entries from `FourSurvivorsRuntimeSnapshot.camera_eligible` actor positions, so blinking players remain in the camera group while inactive/dead/non-world actors are excluded. The manager:
 
 1. Computes min/max bounds and midpoint from every active, correctly indexed player.
 2. Computes the normalized fit ratio using caller-supplied viewport width/height and symmetric world-space padding.
@@ -46,4 +46,4 @@ The four-quadrant layout remains unconfirmed. A later renderer integration must 
 
 ## Tests
 
-Five synthetic tests cover four-player group bounds driving Shared-to-Split and return transitions, exclusion of inactive players, no-active-player atomic behavior, invalid configuration rejection and null arguments. The module is included in headless CI.
+Five camera-manager tests cover four-player group bounds driving Shared-to-Split and return transitions, exclusion of inactive players, no-active-player atomic behavior, invalid configuration rejection and null arguments. Runtime-policy adapter tests additionally exercise the full actor-snapshot-to-camera-manager path, including Shared-to-Split and return transitions and no-player state preservation. The modules are included in headless CI.
