@@ -6,7 +6,7 @@
 
 ## Resource-capacity preflight
 
-`runtime_capacity.*` performs a read-only check before an engine adapter attempts allocation. It counts free entries in the first 15 low-priority scheduler slots, active/free records across all 32 OAM actor slots, the global live-thread count and the weighted `W_SPAWN_LOAD` ledger. For each requested player it budgets one low-priority thread, two actor records (player plus hand weapon) and `PAGE_PLAYER_WEIGHT` (28). It accepts exact ceiling values of 18 live threads and 138 weighted load, matching the admission comparisons: the limit is refused when the pre-spawn value is already at the ceiling. Seven ROM-free tests cover exact boundaries and each independent exhaustion condition.
+`runtime_capacity.*` performs a read-only check before an engine adapter attempts allocation. It counts free entries in the first 15 low-priority scheduler slots, active/free records across all 32 OAM actor slots, the global live-thread count and the weighted `W_SPAWN_LOAD` ledger. For each requested player it budgets one low-priority thread, two actor records (player plus hand weapon) and `PAGE_PLAYER_WEIGHT` (28). It accepts exact ceiling values of 18 live threads and 138 weighted load, matching the admission comparisons: the limit is refused when the pre-spawn value is already at the ceiling. Nine ROM-free tests cover exact boundaries, each independent exhaustion condition, existing low-slot accounting and the guarantee that the preflight does not mutate WRAM.
 
 This is a snapshot, not a reservation. The caller must serialize preflight with allocation; another actor/thread spawn between the check and engine creation can invalidate the result. It also cannot prove that a legacy player page or P3/P4 identity tables are valid.
 
