@@ -12,9 +12,9 @@ extern "C" {
 #endif
 
 /*
- * The catalog is supplied by the caller after validating IDs against the
- * game's actual character/portrait assets. This module deliberately does not
- * invent a character count or character IDs.
+ * The catalog is supplied by the caller after validating portrait IDs against
+ * the game's actual portrait assets. A portrait ID is not a logical PlayerId,
+ * collision owner, score side or proof of gameplay sprite compatibility.
  *
  * The catalog storage is borrowed and must outlive the selection object.
  */
