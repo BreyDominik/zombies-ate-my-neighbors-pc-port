@@ -1,0 +1,44 @@
+#include "portrait_render.h"
+
+#include <stddef.h>
+
+FourSurvivorsPortraitRenderResult four_survivors_portrait_render_apply(
+    Wram *w, const Rom *rom, PortCpu *cpu, uint16_t page, uint8_t db,
+    const FourSurvivorsPortraitPlan *plan, uint16_t frame_records[4]) {
+  if (w == NULL || rom == NULL || cpu == NULL || plan == NULL ||
+      frame_records == NULL)
+    return FOUR_SURVIVORS_PORTRAIT_RENDER_ERROR_NULL_ARGUMENT;
+
+  for (size_t i = 0; i < PLAYER_MANAGER_CAPACITY; ++i) {
+    if (plan->portrait_visible[i] &&
+        !portrait_copy_at_supported(plan->portrait_x[i],
+                                    plan->tilemap_offset[i]))
+      return FOUR_SURVIVORS_PORTRAIT_RENDER_ERROR_INVALID_PLAN;
+  }
+
+  const PortraitSpritePosition positions[PLAYER_MANAGER_CAPACITY] = {
+      {plan->frame_position[0].x, plan->frame_position[0].y},
+      {plan->frame_position[1].x, plan->frame_position[1].y},
+      {plan->frame_position[2].x, plan->frame_position[2].y},
+      {plan->frame_position[3].x, plan->frame_position[3].y}};
+  const PortraitSpritesFourResult begun =
+      portrait_sprites_begin_four(w, cpu, positions, frame_records);
+  if (begun != PORTRAIT_SPRITES_FOUR_OK)
+    return FOUR_SURVIVORS_PORTRAIT_RENDER_ERROR_FRAME_ALLOCATION;
+
+  for (size_t i = 0; i < PLAYER_MANAGER_CAPACITY; ++i) {
+    if (!plan->portrait_visible[i]) continue;
+    PortraitCopyRegs copied = {0};
+    if (!portrait_copy_at(w, rom, page, db, plan->portrait_x[i],
+                          plan->tilemap_offset[i], &copied)) {
+      const PortraitSpritesFourResult ended =
+          portrait_sprites_end_four(w, frame_records);
+      if (ended != PORTRAIT_SPRITES_FOUR_OK)
+        return FOUR_SURVIVORS_PORTRAIT_RENDER_ERROR_FRAME_TEARDOWN;
+      for (size_t j = 0; j < PLAYER_MANAGER_CAPACITY; ++j)
+        frame_records[j] = 0;
+      return FOUR_SURVIVORS_PORTRAIT_RENDER_ERROR_COPY;
+    }
+  }
+  return FOUR_SURVIVORS_PORTRAIT_RENDER_OK;
+}
