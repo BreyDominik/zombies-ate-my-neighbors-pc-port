@@ -36,3 +36,24 @@ CameraGroupBounds camera_group_bounds_from_runtime(
   }
   return camera_group_bounds_compute(players);
 }
+
+PlayerSpawnPlan player_spawn_plan_from_runtime(
+    const FourSurvivorsRuntimeSnapshot *snapshot, uint8_t fixed_player_mask,
+    const PlayerSpawnCandidate *candidates, size_t candidate_count,
+    uint64_t minimum_separation_sq) {
+  PlayerSpawnPlan none = {0u, 0u, 0u, false};
+  if (snapshot == NULL) return none;
+
+  PlayerSpawnOccupant occupants[PLAYER_MANAGER_CAPACITY] = {0};
+  for (size_t i = 0; i < PLAYER_MANAGER_CAPACITY; ++i) {
+    if ((fixed_player_mask & (uint8_t)(1u << i)) == 0) continue;
+    const PlayerRuntimeSnapshot *player = &snapshot->players[i];
+    if (!player->position_valid) continue;
+    occupants[i].occupied = true;
+    occupants[i].x = player->x;
+    occupants[i].y = player->y;
+  }
+  return player_spawn_plan_supplemental(
+      occupants, PLAYER_MANAGER_CAPACITY, candidates, candidate_count,
+      minimum_separation_sq);
+}
