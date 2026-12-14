@@ -580,6 +580,18 @@ add_executable(zamn_test_four_survivors_spawn_plan
 target_link_libraries(zamn_test_four_survivors_spawn_plan
   PRIVATE zamn_four_survivors_spawn_plan)
 
+add_library(zamn_four_survivors_spawn_terrain STATIC
+  src/four_survivors/spawn_terrain.c)
+target_include_directories(zamn_four_survivors_spawn_terrain
+  PUBLIC src/four_survivors)
+target_link_libraries(zamn_four_survivors_spawn_terrain
+  PUBLIC zamn_port zamn_four_survivors_spawn_plan)
+
+add_executable(zamn_test_four_survivors_spawn_terrain
+  tools/test_four_survivors_spawn_terrain.c)
+target_link_libraries(zamn_test_four_survivors_spawn_terrain
+  PRIVATE zamn_four_survivors_spawn_terrain)
+
 add_library(zamn_four_survivors_camera_group STATIC
   src/four_survivors/camera_group.c)
 target_include_directories(zamn_four_survivors_camera_group
@@ -619,6 +631,8 @@ if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
       zamn_test_four_survivors_target_select
       zamn_four_survivors_spawn_plan
       zamn_test_four_survivors_spawn_plan
+      zamn_four_survivors_spawn_terrain
+      zamn_test_four_survivors_spawn_terrain
       zamn_four_survivors_camera_group
       zamn_test_four_survivors_camera_group
       zamn_four_survivors_hud_snapshot
