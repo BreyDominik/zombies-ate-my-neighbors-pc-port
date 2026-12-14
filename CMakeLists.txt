@@ -580,6 +580,18 @@ add_executable(zamn_test_four_survivors_spawn_plan
 target_link_libraries(zamn_test_four_survivors_spawn_plan
   PRIVATE zamn_four_survivors_spawn_plan)
 
+add_library(zamn_four_survivors_camera_group STATIC
+  src/four_survivors/camera_group.c)
+target_include_directories(zamn_four_survivors_camera_group
+  PUBLIC src/four_survivors)
+target_link_libraries(zamn_four_survivors_camera_group
+  PUBLIC zamn_four_survivors_player_manager)
+
+add_executable(zamn_test_four_survivors_camera_group
+  tools/test_four_survivors_camera_group.c)
+target_link_libraries(zamn_test_four_survivors_camera_group
+  PRIVATE zamn_four_survivors_camera_group)
+
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
   foreach(target
       zamn_four_survivors_player_manager
@@ -595,6 +607,8 @@ if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
       zamn_test_four_survivors_target_select
       zamn_four_survivors_spawn_plan
       zamn_test_four_survivors_spawn_plan
+      zamn_four_survivors_camera_group
+      zamn_test_four_survivors_camera_group
       zamn_test_four_survivors_player_manager
       zamn_test_four_survivors_player_state
       zamn_test_four_survivors_player_gameplay_state
