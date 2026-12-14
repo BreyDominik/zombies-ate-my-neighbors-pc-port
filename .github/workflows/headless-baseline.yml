@@ -70,4 +70,5 @@ jobs:
           ./build/zamn_test_four_survivors_runtime_actor_allocator
           ./build/zamn_test_four_survivors_spawn_candidate_validation
           ./build/zamn_test_four_survivors_camera_group
+          ./build/zamn_test_four_survivors_camera_manager
           ./build/zamn_test_four_survivors_hud_snapshot
