@@ -16,6 +16,8 @@ typedef struct {
 } FourSurvivorsPortraitFramePosition;
 
 typedef struct {
+  bool joined[PLAYER_MANAGER_CAPACITY];
+  bool ready[PLAYER_MANAGER_CAPACITY];
   bool portrait_visible[PLAYER_MANAGER_CAPACITY];
   uint16_t portrait_x[PLAYER_MANAGER_CAPACITY];
   uint16_t tilemap_offset[PLAYER_MANAGER_CAPACITY];
