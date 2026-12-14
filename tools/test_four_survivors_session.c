@@ -172,15 +172,28 @@ static bool queued_cycles_apply_to_each_active_inventory(void) {
   p4.actions = PLAYER_ACTION_CYCLE_WEAPON;
   CHECK(four_survivors_session_publish_input(&session, PLAYER_ID_P1, &p1) ==
         FOUR_SURVIVORS_SESSION_OK);
+  p1.actions = 0u;
+  CHECK(four_survivors_session_publish_input(&session, PLAYER_ID_P1, &p1) ==
+        FOUR_SURVIVORS_SESSION_OK);
+  p1.actions = PLAYER_ACTION_CYCLE_WEAPON;
+  CHECK(four_survivors_session_publish_input(&session, PLAYER_ID_P1, &p1) ==
+        FOUR_SURVIVORS_SESSION_OK);
   CHECK(four_survivors_session_publish_input(&session, PLAYER_ID_P4, &p4) ==
         FOUR_SURVIVORS_SESSION_OK);
+  CHECK(selection_cycle_pending(&session.selection_cycle, PLAYER_ID_P1,
+                                SELECTION_CYCLE_WEAPON) == 2);
   CHECK(four_survivors_session_apply_selection_cycles(&session) ==
         FOUR_SURVIVORS_SESSION_OK);
   CHECK(four_survivors_session_get_gameplay(&session, PLAYER_ID_P1)->selected_weapon == 1u);
   CHECK(four_survivors_session_get_gameplay(&session, PLAYER_ID_P4)->selected_weapon == 7u);
   CHECK(selection_cycle_pending(&session.selection_cycle, PLAYER_ID_P1,
-                                SELECTION_CYCLE_WEAPON) == 0);
+                                SELECTION_CYCLE_WEAPON) == 1);
   CHECK(selection_cycle_pending(&session.selection_cycle, PLAYER_ID_P4,
+                                SELECTION_CYCLE_WEAPON) == 0);
+  CHECK(four_survivors_session_apply_selection_cycles(&session) ==
+        FOUR_SURVIVORS_SESSION_OK);
+  CHECK(four_survivors_session_get_gameplay(&session, PLAYER_ID_P1)->selected_weapon == 4u);
+  CHECK(selection_cycle_pending(&session.selection_cycle, PLAYER_ID_P1,
                                 SELECTION_CYCLE_WEAPON) == 0);
   return true;
 }
