@@ -52,7 +52,7 @@ PlayerRuntimeBindingResult player_runtime_registry_bind(
     uint16_t direct_page, uint16_t actor_record, uint16_t weapon_record);
 
 /*
- * Call only after the engine has successfully torn down all three resources.
+ * Call only after the engine has successfully torn down all four resources.
  * Exact matching prevents stale teardown from unbinding a newer instance.
  */
 PlayerRuntimeBindingResult player_runtime_registry_unbind(
