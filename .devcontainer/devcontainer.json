@@ -1,0 +1,21 @@
+{
+  "name": "ZAMN PC Port - C11",
+  "image": "mcr.microsoft.com/devcontainers/cpp:1-ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/cmake:1": {
+      "version": "latest",
+      "useNinja": true
+    }
+  },
+  "postCreateCommand": "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DZAMN_BUILD_SDL=OFF",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-vscode.cpptools",
+        "ms-vscode.cmake-tools",
+        "twxs.cmake"
+      ]
+    }
+  },
+  "remoteUser": "vscode"
+}
