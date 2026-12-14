@@ -654,6 +654,7 @@ target_link_libraries(zamn_four_survivors_runtime_policy_adapters
   PUBLIC zamn_four_survivors_runtime_snapshot
          zamn_four_survivors_target_select
          zamn_four_survivors_camera_group
+         zamn_four_survivors_camera_manager
          zamn_four_survivors_spawn_plan
          zamn_four_survivors_player_proximity
          zamn_four_survivors_enemy_spawn_select)
