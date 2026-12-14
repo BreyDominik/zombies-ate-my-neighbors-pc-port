@@ -546,6 +546,18 @@ add_executable(zamn_test_four_survivors_session
 target_link_libraries(zamn_test_four_survivors_session
   PRIVATE zamn_four_survivors_session)
 
+add_library(zamn_four_survivors_runtime_binding STATIC
+  src/four_survivors/runtime_binding.c)
+target_include_directories(zamn_four_survivors_runtime_binding
+  PUBLIC src/four_survivors)
+target_link_libraries(zamn_four_survivors_runtime_binding
+  PUBLIC zamn_four_survivors_player_manager)
+
+add_executable(zamn_test_four_survivors_runtime_binding
+  tools/test_four_survivors_runtime_binding.c)
+target_link_libraries(zamn_test_four_survivors_runtime_binding
+  PRIVATE zamn_four_survivors_runtime_binding)
+
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
   foreach(target
       zamn_four_survivors_player_manager
@@ -555,6 +567,8 @@ if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
       zamn_four_survivors_input_manager
       zamn_four_survivors_legacy_adapter
       zamn_four_survivors_session
+      zamn_four_survivors_runtime_binding
+      zamn_test_four_survivors_runtime_binding
       zamn_test_four_survivors_player_manager
       zamn_test_four_survivors_player_state
       zamn_test_four_survivors_player_gameplay_state
