@@ -9,6 +9,9 @@ FourSurvivorsPortraitRenderResult four_survivors_portrait_render_apply(
       frame_records == NULL)
     return FOUR_SURVIVORS_PORTRAIT_RENDER_ERROR_NULL_ARGUMENT;
 
+  for (size_t i = 0; i < PLAYER_MANAGER_CAPACITY; ++i)
+    frame_records[i] = 0;
+
   for (size_t i = 0; i < PLAYER_MANAGER_CAPACITY; ++i) {
     if (plan->portrait_visible[i] &&
         !portrait_copy_at_supported(plan->portrait_x[i],
