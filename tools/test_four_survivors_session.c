@@ -101,6 +101,29 @@ static bool unregister_releases_bindings_and_state(void) {
   return true;
 }
 
+static bool session_frame_ages_selection_requests(void) {
+  FourSurvivorsSession session;
+  four_survivors_session_init(&session);
+  CHECK(four_survivors_session_register_player(&session, PLAYER_ID_P4, 0u,
+                                               2u, 10u) ==
+        FOUR_SURVIVORS_SESSION_OK);
+  CHECK(four_survivors_session_activate_player(&session, PLAYER_ID_P4) ==
+        FOUR_SURVIVORS_SESSION_OK);
+  CHECK(selection_cycle_request(&session.selection_cycle, PLAYER_ID_P4,
+                                SELECTION_CYCLE_ITEM, -1) ==
+        SELECTION_CYCLE_OK);
+  for (int frame = 0; frame < SELECTION_CYCLE_TTL_FRAMES - 1; ++frame)
+    CHECK(four_survivors_session_begin_frame(&session) ==
+          FOUR_SURVIVORS_SESSION_OK);
+  CHECK(selection_cycle_pending(&session.selection_cycle, PLAYER_ID_P4,
+                                SELECTION_CYCLE_ITEM) == -1);
+  CHECK(four_survivors_session_begin_frame(&session) ==
+        FOUR_SURVIVORS_SESSION_OK);
+  CHECK(selection_cycle_pending(&session.selection_cycle, PLAYER_ID_P4,
+                                SELECTION_CYCLE_ITEM) == 0);
+  return true;
+}
+
 static bool four_logical_players_remain_independent(void) {
   FourSurvivorsSession session;
   four_survivors_session_init(&session);
@@ -138,6 +161,7 @@ int main(void) {
       {"active_state_gates_input_publication", active_state_gates_input_publication},
       {"unregister_releases_bindings_and_state", unregister_releases_bindings_and_state},
       {"four_logical_players_remain_independent", four_logical_players_remain_independent},
+      {"session_frame_ages_selection_requests", session_frame_ages_selection_requests},
       {"invalid_arguments_are_rejected", invalid_arguments_are_rejected},
   };
   unsigned passed = 0;
