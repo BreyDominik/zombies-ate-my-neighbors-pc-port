@@ -37,6 +37,7 @@ bool four_survivors_runtime_snapshot_build(
     view->runtime_bound = true;
     ++snapshot->bound_count;
     view->actor_record = binding->actor_record;
+    view->weapon_record = binding->weapon_record;
 
     const uint16_t flags =
         wram_r16(wram, (uint32_t)binding->actor_record + ACTOR_FLAGS);
