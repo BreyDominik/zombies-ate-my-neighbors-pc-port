@@ -19,6 +19,7 @@ static bool setup(FourSurvivorsSession *session, PlayerRuntimeRegistry *registry
   player_runtime_registry_init(registry);
   const PlayerId ids[] = {PLAYER_ID_P1, PLAYER_ID_P3, PLAYER_ID_P4};
   const uint16_t records[] = {0x185e, 0x1886, 0x1aca};
+  const uint16_t weapon_records[] = {0x1872, 0x189a, 0x1ab6};
   const int slots[] = {0, 4, 6};
   const uint16_t pages[] = {0x2000, 0x2100, 0x2180};
   const uint16_t xs[] = {100, 300, 900};
@@ -29,7 +30,7 @@ static bool setup(FourSurvivorsSession *session, PlayerRuntimeRegistry *registry
         four_survivors_session_activate_player(session, ids[i]) !=
             FOUR_SURVIVORS_SESSION_OK ||
         player_runtime_registry_bind(registry, ids[i], slots[i], pages[i],
-                                      records[i]) !=
+                                      records[i], weapon_records[i]) !=
             PLAYER_RUNTIME_BINDING_OK)
       return false;
     wram_w16(w, (uint32_t)records[i] + ACTOR_FLAGS,
