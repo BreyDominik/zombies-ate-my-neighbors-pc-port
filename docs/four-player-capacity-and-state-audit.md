@@ -117,13 +117,13 @@ La política de objetivo debe ser determinista y no introducir cambios en el com
 
 ## 5. Rescates y progresión de nivel
 
-La rutina de actualización de jugador consulta el total de vecinos pendientes y comprueba dos palabras de rescate mediante una operación OR para decidir si el nivel puede continuar cuando no quedan vecinos.
+El encabezado de `src/port/player_frame.h` documenta `W_RESCUED = 0x1f9c` como un contador de vecinos rescatados por jugador, con una palabra para cada uno. Por tanto, el port ya conserva atribución individual de rescates para P1 y P2.
 
-Esto no demuestra que el rescate esté atribuido individualmente a cada jugador. La progresión del nivel se decide con el estado global de rescate y vecinos.
+La progresión del nivel, en cambio, consulta ambas palabras con una operación OR: basta con que uno de los dos jugadores haya rescatado al menos un vecino para que el nivel pueda continuar cuando ya no quedan vecinos pendientes. La misma condición aparece en `player_frame.c` y `mainloop.c`.
 
-**Implicación:** la puntuación individual por rescate debe resolverse en el evento de rescate, identificando al jugador responsable antes de que el estado global avance. No se debe dividir el total al final ni asignar automáticamente el rescate al jugador más cercano sin verificar cómo el motor identifica al actor que ejecutó la interacción.
+**Implicación:** Four Survivors debe conservar un contador de rescates por cada identidad P1–P4 en su estado nativo. El contador heredado de P1/P2 puede seguir alimentando las rutas originales; la condición global de progreso debe consultar el conjunto de cuatro contadores sin confundir atribución individual con condición de finalización.
 
-La semántica exacta de las dos palabras de rescate y sus escritores/lectores necesita una auditoría de flujo adicional antes de modificarla.
+**Pendiente:** todavía no se ha localizado el escritor exacto que incrementa `W_RESCUED`. Antes de cambiar el evento de rescate hay que identificar qué rutina realiza el incremento y cómo determina el jugador responsable. La lectura por jugador está confirmada; la ruta de escritura y la atribución en el momento del rescate no.
 
 ## 6. Inicialización y valores de partida
 
@@ -133,9 +133,9 @@ La semántica exacta de las dos palabras de rescate y sus escritores/lectores ne
 
 ## 7. Riesgo de alias y reutilización de memoria
 
-La auditoría previa detectó que `menus.h` etiqueta `0x1e84` como `W_PLAYERS_CHARACTERS`, mientras que `wram.h` usa esa misma dirección como `W_SCORE_SLOT_SIDE`.
+`menus.c` utiliza `W_PLAYERS_CHARACTERS` durante la pantalla previa a la partida para almacenar dos selecciones de personaje; sus rutinas de intercambio y retrato solo recorren los índices 0 y 1. `wram.h` documenta la misma dirección `0x1e84` como `W_SCORE_SLOT_SIDE`, que `score.c` consulta durante la asignación de puntuación en la partida.
 
-No debe tratarse automáticamente como corrupción: puede ser memoria reutilizada entre la selección de personajes y la partida. Sin embargo, hace falta documentar el ciclo de vida y los momentos en que cada interpretación está activa antes de agregar campos a esa región.
+Esto es consistente con una reutilización temporal de WRAM entre la selección de personajes y el estado de juego, no evidencia por sí solo una colisión simultánea. El inicio de la partida y el momento exacto en que se reescriben los slots de puntuación deben confirmarse antes de modificar esa región.
 
 **Decisión técnica:** no reservar memoria de WRAM para P3/P4. El estado adicional se alojará inicialmente en estructuras nativas administradas por Four Survivors.
 
