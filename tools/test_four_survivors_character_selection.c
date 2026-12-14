@@ -1,0 +1,155 @@
+#include "character_selection.h"
+
+#include <assert.h>
+#include <stdio.h>
+
+static const uint16_t TEST_CHARACTER_IDS[] = {3u, 7u, 11u, 19u};
+
+static CharacterSelectionCatalog catalog(bool allow_duplicates) {
+  CharacterSelectionCatalog value = {
+      TEST_CHARACTER_IDS,
+      sizeof TEST_CHARACTER_IDS / sizeof TEST_CHARACTER_IDS[0],
+      allow_duplicates};
+  return value;
+}
+
+static void test_four_players_select_independently(void) {
+  CharacterSelection selection;
+  const CharacterSelectionCatalog c = catalog(false);
+  uint16_t id = 0;
+
+  assert(character_selection_init(&selection, &c) == CHARACTER_SELECTION_OK);
+  assert(character_selection_set(&selection, PLAYER_ID_P1, 3u) ==
+         CHARACTER_SELECTION_OK);
+  assert(character_selection_set(&selection, PLAYER_ID_P2, 7u) ==
+         CHARACTER_SELECTION_OK);
+  assert(character_selection_set(&selection, PLAYER_ID_P3, 11u) ==
+         CHARACTER_SELECTION_OK);
+  assert(character_selection_set(&selection, PLAYER_ID_P4, 19u) ==
+         CHARACTER_SELECTION_OK);
+  assert(character_selection_selected_count(&selection) == 4u);
+  assert(character_selection_get(&selection, PLAYER_ID_P3, &id) ==
+         CHARACTER_SELECTION_OK);
+  assert(id == 11u);
+}
+
+static void test_duplicate_policy_is_configurable(void) {
+  CharacterSelection selection;
+  CharacterSelectionCatalog unique = catalog(false);
+  CharacterSelectionCatalog duplicates = catalog(true);
+
+  assert(character_selection_init(&selection, &unique) ==
+         CHARACTER_SELECTION_OK);
+  assert(character_selection_set(&selection, PLAYER_ID_P1, 7u) ==
+         CHARACTER_SELECTION_OK);
+  assert(character_selection_set(&selection, PLAYER_ID_P4, 7u) ==
+         CHARACTER_SELECTION_ERROR_DUPLICATE_CHARACTER);
+  assert(character_selection_get(&selection, PLAYER_ID_P4,
+                                 &(uint16_t){0}) ==
+         CHARACTER_SELECTION_ERROR_NOT_SELECTED);
+
+  assert(character_selection_init(&selection, &duplicates) ==
+         CHARACTER_SELECTION_OK);
+  assert(character_selection_set(&selection, PLAYER_ID_P1, 7u) ==
+         CHARACTER_SELECTION_OK);
+  assert(character_selection_set(&selection, PLAYER_ID_P4, 7u) ==
+         CHARACTER_SELECTION_OK);
+}
+
+static void test_reselection_by_same_player_is_allowed(void) {
+  CharacterSelection selection;
+  const CharacterSelectionCatalog c = catalog(false);
+  uint16_t id = 0;
+
+  assert(character_selection_init(&selection, &c) == CHARACTER_SELECTION_OK);
+  assert(character_selection_set(&selection, PLAYER_ID_P2, 3u) ==
+         CHARACTER_SELECTION_OK);
+  assert(character_selection_set(&selection, PLAYER_ID_P2, 19u) ==
+         CHARACTER_SELECTION_OK);
+  assert(character_selection_get(&selection, PLAYER_ID_P2, &id) ==
+         CHARACTER_SELECTION_OK);
+  assert(id == 19u);
+}
+
+static void test_unknown_character_is_rejected_atomically(void) {
+  CharacterSelection selection;
+  const CharacterSelectionCatalog c = catalog(true);
+  uint16_t id = 0;
+
+  assert(character_selection_init(&selection, &c) == CHARACTER_SELECTION_OK);
+  assert(character_selection_set(&selection, PLAYER_ID_P1, 3u) ==
+         CHARACTER_SELECTION_OK);
+  assert(character_selection_set(&selection, PLAYER_ID_P1, 999u) ==
+         CHARACTER_SELECTION_ERROR_UNKNOWN_CHARACTER);
+  assert(character_selection_get(&selection, PLAYER_ID_P1, &id) ==
+         CHARACTER_SELECTION_OK);
+  assert(id == 3u);
+}
+
+static void test_clear_is_player_local(void) {
+  CharacterSelection selection;
+  const CharacterSelectionCatalog c = catalog(true);
+  uint16_t id = 0;
+
+  assert(character_selection_init(&selection, &c) == CHARACTER_SELECTION_OK);
+  assert(character_selection_set(&selection, PLAYER_ID_P1, 3u) ==
+         CHARACTER_SELECTION_OK);
+  assert(character_selection_set(&selection, PLAYER_ID_P3, 11u) ==
+         CHARACTER_SELECTION_OK);
+  assert(character_selection_clear(&selection, PLAYER_ID_P1) ==
+         CHARACTER_SELECTION_OK);
+  assert(character_selection_get(&selection, PLAYER_ID_P1, &id) ==
+         CHARACTER_SELECTION_ERROR_NOT_SELECTED);
+  assert(character_selection_get(&selection, PLAYER_ID_P3, &id) ==
+         CHARACTER_SELECTION_OK);
+  assert(id == 11u);
+}
+
+static void test_invalid_catalogs_are_rejected(void) {
+  CharacterSelection selection;
+  const uint16_t duplicates[] = {1u, 1u};
+  const CharacterSelectionCatalog empty = {TEST_CHARACTER_IDS, 0u, true};
+  const CharacterSelectionCatalog missing = {NULL, 2u, true};
+  const CharacterSelectionCatalog repeated = {duplicates, 2u, true};
+
+  assert(character_selection_init(&selection, &empty) ==
+         CHARACTER_SELECTION_ERROR_INVALID_CATALOG);
+  assert(character_selection_init(&selection, &missing) ==
+         CHARACTER_SELECTION_ERROR_INVALID_CATALOG);
+  assert(character_selection_init(&selection, &repeated) ==
+         CHARACTER_SELECTION_ERROR_INVALID_CATALOG);
+}
+
+static void test_invalid_arguments_are_rejected(void) {
+  CharacterSelection selection;
+  const CharacterSelectionCatalog c = catalog(true);
+
+  assert(character_selection_init(NULL, &c) ==
+         CHARACTER_SELECTION_ERROR_NULL_ARGUMENT);
+  assert(character_selection_init(&selection, NULL) ==
+         CHARACTER_SELECTION_ERROR_NULL_ARGUMENT);
+  assert(character_selection_init(&selection, &c) == CHARACTER_SELECTION_OK);
+  assert(character_selection_set(NULL, PLAYER_ID_P1, 3u) ==
+         CHARACTER_SELECTION_ERROR_NULL_ARGUMENT);
+  assert(character_selection_set(&selection, (PlayerId)4, 3u) ==
+         CHARACTER_SELECTION_ERROR_INVALID_PLAYER);
+  assert(character_selection_clear(&selection, (PlayerId)4) ==
+         CHARACTER_SELECTION_ERROR_INVALID_PLAYER);
+  assert(character_selection_get(&selection, PLAYER_ID_P1, NULL) ==
+         CHARACTER_SELECTION_ERROR_NULL_ARGUMENT);
+  assert(character_selection_get(&selection, (PlayerId)4, &(uint16_t){0}) ==
+         CHARACTER_SELECTION_ERROR_INVALID_PLAYER);
+  assert(character_selection_selected_count(NULL) == 0u);
+}
+
+int main(void) {
+  test_four_players_select_independently();
+  test_duplicate_policy_is_configurable();
+  test_reselection_by_same_player_is_allowed();
+  test_unknown_character_is_rejected_atomically();
+  test_clear_is_player_local();
+  test_invalid_catalogs_are_rejected();
+  test_invalid_arguments_are_rejected();
+  puts("Four Survivors character selection: 7/7 tests passed");
+  return 0;
+}
