@@ -8,7 +8,7 @@ static uint64_t magnitude_i64(int64_t value) {
   return value < 0 ? (uint64_t)(-value) : (uint64_t)value;
 }
 
-static uint64_t distance(int32_t ax, int32_t ay,
+static uint64_t manhattan_distance(int32_t ax, int32_t ay,
                          int32_t bx, int32_t by) {
   const uint64_t dx = magnitude_i64((int64_t)ax - (int64_t)bx);
   const uint64_t dy = magnitude_i64((int64_t)ay - (int64_t)by);
@@ -36,15 +36,15 @@ PlayerTargetResult player_target_select(
     const PlayerTargetCandidate *candidate = &candidates[i];
     if (!eligible(candidate, i)) continue;
 
-    const uint64_t distance =
-        distance(origin_x, origin_y, candidate->x, candidate->y);
+    const uint64_t candidate_distance =
+        manhattan_distance(origin_x, origin_y, candidate->x, candidate->y);
     if (candidate->id == current_target) {
       current = candidate;
-      current_distance = distance;
+      current_distance = candidate_distance;
     }
-    if (best_id == PLAYER_TARGET_NONE || distance < best_distance) {
+    if (best_id == PLAYER_TARGET_NONE || candidate_distance < best_distance) {
       best_id = candidate->id;
-      best_distance = distance;
+      best_distance = candidate_distance;
     }
   }
 
@@ -55,7 +55,7 @@ PlayerTargetResult player_target_select(
         saturating_add(best_distance, switch_margin);
     if (challenger_with_margin >= current_distance) {
       result.target = current_target;
-      result.distance_squared = current_distance;
+      result.distance = current_distance;
       result.found = true;
       return result;
     }
