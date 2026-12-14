@@ -26,6 +26,7 @@ The snapshot is read-only. It does not allocate actors, mutate WRAM, create thre
 - `enemy_spawn_select_from_runtime()` evaluates ready enemy spawn places against all position-valid players using the legacy Chebyshev metric and a caller-supplied strict near threshold.
 - `camera_group_bounds_from_runtime()` passes camera-eligible positions into the four-player bounding-box helper.
 - `camera_group_fit_metric_from_runtime()` computes the padded viewport fit ratio from the same runtime positions, failing closed for empty groups or invalid viewport/padding values.
+- `camera_manager_update_from_runtime()` feeds camera-eligible actor positions into the integrated group-bounds/fit-metric/Shared-Split controller for one coherent frame.
 - `player_spawn_plan_from_runtime()` converts a caller-selected mask of already-positioned players into fixed occupants, then plans P3/P4 candidates without moving them.
 
 This closes the data path from actual actor records to policy decisions without changing the legacy AI or camera loop. The game still needs a runtime coordinator to call these adapters at the correct points in each frame.
@@ -34,7 +35,7 @@ This closes the data path from actual actor records to policy decisions without 
 
 Runtime snapshot: six synthetic-WRAM tests cover actual handle resolution including all four players and eight distinct actor records, unregistered/READY/unbound players, zero health, actor flags, screen-space exclusion and invalid arguments.
 
-Runtime policy adapters: eleven synthetic-WRAM tests cover AI target selection, camera bounds, dead/undrawn eligibility, supplemental spawn planning, null snapshots, Martian vertical checks, enemy spawn-place selection, nearest-player proximity, partner-axis proximity, runtime camera fit and empty/invalid viewport rejection.
+Runtime policy adapters: thirteen synthetic-WRAM tests cover AI target selection, camera bounds, dead/undrawn eligibility, supplemental spawn planning, null snapshots, Martian vertical checks, enemy spawn-place selection, nearest-player proximity, partner-axis proximity, runtime camera fit, full Shared/Split transitions from live actor snapshots and no-player state preservation.
 
 ## Remaining runtime work
 
