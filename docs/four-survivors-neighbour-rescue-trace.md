@@ -17,7 +17,7 @@ The native port does not currently implement the ordinary saved-neighbour routin
 
 The native neighbour-thread code has a further explicit two-side boundary in `neighbour_thread_needs_met()`:
 
-- It derives the side as either `0x0000` or `0x0002) from the emulated CPU's N flag.
+- It derives the side as either `0x0000` or `0x0002` from the emulated CPU's N flag.
 - It searches only `W_SCORE_SLOT_SIDE` and `W_SCORE_SLOT_SIDE + 2`.
 - It accepts only the two known saved-list jump-table targets, `SAVED_SLOT_A_PC` or `SAVED_SLOT_B_PC`.
 
