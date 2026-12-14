@@ -28,11 +28,17 @@ The level collision path reads the expanded tilemap in WRAM bank `$7F` and the l
 
 The adapter is not yet connected to the WRAM actor list. A future runtime collector must enumerate live actors, normalize world coordinates and classify blocking hazards from verified collision semantics before passing this snapshot to the clearance policy. Until then, it is a tested policy component, not proof that a live level has been cleared of enemies or scripted hazards.
 
+## Runtime actor-slot obstacle snapshot
+
+`spawn_actor_snapshot.*` now enumerates all 32 OAM actor slots directly rather than relying on `W_VISIBLE_ACTORS`, which contains only camera-culled records. It includes every active, world-space record with a nonzero collision ID as a conservative blocker, and excludes inactive slots, screen-space records, legacy P1/P2 records and all player/weapon records retained by `PlayerRuntimeRegistry`. This avoids accidentally treating Four Survivors players as obstacles and does not assume that an unknown nonzero collision ID is harmless.
+
+The snapshot deliberately uses a caller-supplied conservative radius. It may reject positions near pickups, neighbours or other collidable actors that are not actual spawn hazards; this is a safe false positive. It does not identify non-colliding scripted hazards/triggers, and it is not yet called by the game frame. Five synthetic-WRAM tests cover all-slot enumeration (including actors absent from the visible list), filtering, player/weapon exclusion, conservative unknown-ID handling and invalid arguments.
+
 ## Test coverage
 
 Target selection: eight ROM-free tests cover nearest eligible target, dead/inactive/untargetable exclusion, deterministic ties, hysteresis retention, threshold switching, invalidated current target, empty/null input and extreme-coordinate saturation.
 
-Spawn planning: nine ROM-free tests cover preservation of existing positions, prevalidated candidate filtering, minimum pair separation, maximin clearance, deterministic tie-breaking, no-safe-pair failure, unoccupied slots, zero-threshold overlap rejection and invalid arguments. Dynamic spawn clearance: eight ROM-free tests cover active/blocking filtering, combined-radius overlap, boundary contact, distant blockers, negative coordinates, overflow-safe arithmetic, fail-closed candidate updates and invalid arguments. Terrain validation: six synthetic-WRAM tests cover open terrain, a solid tile, map edges, coordinate range, the dynamic-hazard boundary and invalid arguments.
+Spawn planning: nine ROM-free tests cover preservation of existing positions, prevalidated candidate filtering, minimum pair separation, maximin clearance, deterministic tie-breaking, no-safe-pair failure, unoccupied slots, zero-threshold overlap rejection and invalid arguments. Actor-slot obstacle snapshot: five synthetic-WRAM tests cover. Dynamic spawn clearance: eight ROM-free tests cover active/blocking filtering, combined-radius overlap, boundary contact, distant blockers, negative coordinates, overflow-safe arithmetic, fail-closed candidate updates and invalid arguments. Terrain validation: six synthetic-WRAM tests cover open terrain, a solid tile, map edges, coordinate range, the dynamic-hazard boundary and invalid arguments.
 
 ## Integration boundary
 
