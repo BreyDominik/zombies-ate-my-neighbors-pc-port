@@ -67,3 +67,12 @@ The teardown path must be equally ordered: stop player execution, free both acto
 ## Validation status
 
 Static source audit only. No ROM, WRAM, scheduler code, actor creation, player defaults, or original P1/P2 behavior was changed.
+
+
+## Native actor-pair allocation primitive
+
+A new Four Survivors runtime helper, `runtime_actor_allocator.*`, reserves the two OAM records required by one player page using the port's existing `actor_slot_alloc()` routine. It requires the exact live low-priority scheduler slot to be the current task, assigns that task as owner of both records, and returns the actual record offsets. It never derives actor-record addresses from PlayerId.
+
+The operation is transactional for allocation: if no first record is available, it returns without mutation; if the first allocation succeeds but the second fails, it frees the first record through the existing owner-checked `actor_slot_free()` path before returning. A rollback failure is reported separately rather than hidden.
+
+Four synthetic-WRAM tests cover successful pair allocation, invalid/dead/non-current scheduler handles, a full actor pool, and rollback when exactly one record remains free. This is a resource-allocation primitive only. It does not initialize player metasprites, collision IDs, positions, direct-page fields, inventory pointers or the player thread body, and it does not make P3/P4 playable.
