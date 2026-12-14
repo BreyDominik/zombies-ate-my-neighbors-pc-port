@@ -20,6 +20,8 @@ This is a snapshot, not a reservation. The caller must serialize preflight with 
 
 If handle validation or binding fails, the bootstrap asks the engine adapter to destroy the newly created runtime and unregisters the logical player. If destruction fails, it retains the exact handles and registered state so teardown can be retried rather than losing ownership of live resources.
 
+After `thread_spawn_low()` returns, the adapter can use `player_runtime_capture_spawned_thread()` to verify and capture the real direct-page address from the new thread's stack frame, cross-checking it against the ROM's per-slot stack and direct-page tables. This prevents reconstructing the direct page from PlayerId or assuming a slot-to-page formula.
+
 ## Stop transaction
 
 1. Deactivate the logical player, which also clears its current input sample.
