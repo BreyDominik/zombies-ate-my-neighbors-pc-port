@@ -19,6 +19,10 @@ Both actor records must be retained independently. The original `player_page_rec
 - Actor display records begin at WRAM offset `0x185e`, with 32 records of `0x14` bytes. Valid record offsets therefore run from `0x185e` through `0x1aca`, inclusive, at that stride. Each player consumes two records (player and hand weapon), so four players require eight of the 32 records before accounting for enemies, projectiles and other actors.
 - Direct-page addresses are treated as opaque 16-bit aligned values. The registry does not derive them from scheduler slots or player IDs.
 
+## Capturing the player thread's actual direct page
+
+`runtime_thread_handle.*` provides a read-only capture helper for the result of `thread_spawn_low(..., PLAYER_THREAD, ...)`. Given the returned doubled scheduler-slot offset, it verifies that the slot is live, that its recorded entry and bank are the player-thread entry `$80:CDF4`, that the saved initial stack pointer matches the ROM's per-slot stack table, and that the direct-page value in the new thread's stack frame matches the ROM's per-slot direct-page table. It also checks the audited low-slot direct-page range/alignment. Six synthetic-ROM tests cover slot zero and a nonzero slot, inactive/invalid slots, wrong thread entry, stack/direct-page mismatch, missing tables and invalid arguments. The helper captures rather than derives the direct page; it does not create the thread or make the player body native.
+
 ## Lifecycle contract
 
 1. The engine creates the player thread and captures the actual scheduler slot.
