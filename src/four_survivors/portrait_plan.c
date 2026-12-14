@@ -18,6 +18,8 @@ FourSurvivorsPortraitPlanResult four_survivors_portrait_plan_build(
   for (size_t i = 0; i < PLAYER_MANAGER_CAPACITY; ++i) {
     if ((tilemap_offsets[i] & 1u) != 0)
       return FOUR_SURVIVORS_PORTRAIT_PLAN_ERROR_INVALID_TILEMAP_OFFSET;
+    next.joined[i] = lobby->joined[i];
+    next.ready[i] = lobby->ready[i];
     next.tilemap_offset[i] = tilemap_offsets[i];
     next.frame_position[i] = frame_positions[i];
     if (!lobby->joined[i]) continue;
