@@ -35,6 +35,16 @@ PlayerProximityResult player_proximity_nearest_chebyshev(
     bool exclude_player, PlayerId excluded);
 
 /*
+ * Exact 16-bit modular absolute-distance variant used by the original SNES
+ * nearest_player_dist() routine. Candidate coordinates outside uint16 range
+ * are ignored. This preserves its subtraction/negation behavior.
+ */
+PlayerProximityResult player_proximity_nearest_chebyshev_u16(
+    uint16_t origin_x, uint16_t origin_y,
+    const PlayerProximityCandidate candidates[PLAYER_MANAGER_CAPACITY],
+    bool exclude_player, PlayerId excluded);
+
+/*
  * Find the nearest present player whose absolute X and Y gaps are each
  * strictly less than axis_span. This matches partner_near()'s two-axis gate.
  */
