@@ -23,6 +23,7 @@ These are logical actions, not SDL button constants, keyboard keys or SNES port 
 - The session exposes the per-frame pressed mask to a future native player-frame consumer.
 - A rising CYCLE_WEAPON bit adds one forward weapon-cycle request for that PlayerId.
 - A rising CYCLE_ITEM bit adds one forward item-cycle request for that PlayerId.
+- At the next session frame boundary, one pending step per player/channel is consumed into the native PlayerGameplayStateStore, which selects only inventory slots with nonzero counts.
 - FIRE and USE_ITEM remain semantic edge bits for the future native player-frame consumer; this module does not execute combat or item-use behavior.
 - Deactivation and unregistration clear the player's previous action mask and pending cycle requests, so a held control cannot leak across a lifecycle boundary.
 
