@@ -165,6 +165,31 @@ static void test_nonempty_output_handles_are_not_overwritten(void) {
   assert(wram_r16(&wram, W_ACTOR_LIST_HEAD) == 0u);
 }
 
+
+static void test_overlapping_and_wrapping_destinations_are_rejected(void) {
+  Wram wram;
+  PortCpu cpu;
+  uint16_t records[4] = {0};
+  uint8_t rom_bytes[ROM_SIZE] = {0};
+  Rom rom = {rom_bytes, sizeof rom_bytes};
+  FourSurvivorsPortraitPlan plan = {0};
+  setup_thread(&wram, &cpu);
+  plan.tilemap_offset[0] = 0x0200u;
+  plan.tilemap_offset[1] = 0x0228u; /* overlaps row 1 of slot 0 */
+  plan.tilemap_offset[2] = 0x0600u;
+  plan.tilemap_offset[3] = 0x0800u;
+  assert(four_survivors_portrait_render_apply(
+             &wram, &rom, &cpu, 0x3000, 0x80, &plan, records) ==
+         FOUR_SURVIVORS_PORTRAIT_RENDER_ERROR_INVALID_PLAN);
+  plan.tilemap_offset[1] = 0x0400u;
+  plan.tilemap_offset[0] = 0x9726u; /* full image would wrap 16-bit offset */
+  assert(four_survivors_portrait_render_apply(
+             &wram, &rom, &cpu, 0x3000, 0x80, &plan, records) ==
+         FOUR_SURVIVORS_PORTRAIT_RENDER_ERROR_INVALID_PLAN);
+  assert(wram_r16(&wram, W_ACTOR_LIST_HEAD) == 0u);
+  for (size_t i = 0; i < 4; ++i) assert(records[i] == 0u);
+}
+
 static void test_null_inputs_fail_closed(void) {
   Wram wram;
   PortCpu cpu;
@@ -183,6 +208,7 @@ int main(void) {
   test_overlapping_portrait_destinations_fail_before_allocation();
   test_invalid_slot_visibility_and_readiness_fail_closed();
   test_nonempty_output_handles_are_not_overwritten();
+  test_overlapping_and_wrapping_destinations_are_rejected();
   test_null_inputs_fail_closed();
   puts("Four Survivors portrait render integration: 6/6 tests passed");
   return 0;
