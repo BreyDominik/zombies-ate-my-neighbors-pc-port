@@ -20,6 +20,7 @@ Duplicate portrait selections are controlled by an explicit catalog policy. This
 - Replace a player's own selection without treating it as a conflict.
 - Clear one player's selection without affecting the others.
 - Read a selected ID and count selected players.
+- Cycle forward/backward with wraparound, skipping characters already claimed when duplicates are disabled; return an explicit no-available-character result when every catalog entry is occupied.
 
 Failed updates are atomic: an unknown or conflicting character leaves the previous selection unchanged.
 
@@ -30,8 +31,8 @@ Failed updates are atomic: an unknown or conflicting character leaves the previo
 - No mapping from portrait ID to unique gameplay side/score ownership; logical PlayerId and runtime ownership remain separate.
 - The built-in roster contains only the two portrait IDs verified by `portrait_copy_supported()`; it is not evidence that all gameplay character data has been mapped.
 - No default duplicate-selection policy; the caller must choose it explicitly.
-- Not yet composed into the session or a live lobby. The original two-player menu remains untouched.
+- Composed into the ROM-independent lobby state, but not connected to live device input or gameplay. The original two-player menu remains untouched.
 
 ## Tests
 
-Nine ROM-free tests cover independent P1–P4 selections, configurable duplicate policy, same-player reselection, rejection of unknown IDs without mutation, per-player clearing, invalid catalogs, invalid arguments, assigning the two original portrait IDs (0 and 2) across four players when duplicates are enabled, and rejection of duplicates when that policy is disabled. The target is included in the headless CI workflow.
+Thirteen ROM-free tests additionally cover forward/reverse cycling, wraparound, skipping occupied IDs, no-available-character atomic failure and invalid cycle directions. The target is included in the headless CI workflow.
