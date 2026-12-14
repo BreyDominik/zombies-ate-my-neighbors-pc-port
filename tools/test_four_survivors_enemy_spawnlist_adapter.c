@@ -1,6 +1,7 @@
 #include "enemy_spawnlist_adapter.h"
 
 #include "port/thread.h"
+#include "port/step.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -176,6 +177,41 @@ static void test_legacy_u16_distance_wrap_is_preserved(void) {
   assert(wram_r16(&w, TEST_PAGE + SPAWNLIST_DP_DISTANCE) == 1u);
 }
 
+static void test_four_player_distance_matches_original_two_player_routine(void) {
+  const uint16_t cases[][6] = {
+      {0, 0, 100, 200, 400, 500},
+      {0, 0, 65535, 0, 32768, 0},
+      {100, 100, 90, 90, 110, 110}};
+  for (size_t i = 0; i < sizeof cases / sizeof cases[0]; ++i) {
+    Wram w;
+    FourSurvivorsRuntimeSnapshot snapshot;
+    uint8_t rom_bytes[ROM_BANK_SIZE];
+    Rom rom;
+    SpawnlistLog log;
+    setup(&w, &snapshot, rom_bytes, &rom);
+    const uint16_t a_record = 0x185e;
+    const uint16_t b_record = 0x1872;
+    wram_w16(&w, W_PLAYER_A_RECORD, a_record);
+    wram_w16(&w, W_PLAYER_B_RECORD, b_record);
+    wram_w16(&w, a_record + ACTOR_X, cases[i][2]);
+    wram_w16(&w, a_record + ACTOR_Y, cases[i][3]);
+    wram_w16(&w, b_record + ACTOR_X, cases[i][4]);
+    wram_w16(&w, b_record + ACTOR_Y, cases[i][5]);
+    add_player(&snapshot, PLAYER_ID_P1, cases[i][2], cases[i][3]);
+    add_player(&snapshot, PLAYER_ID_P2, cases[i][4], cases[i][5]);
+    wram_w16(&w, TEST_PAGE + NEAREST_PLAYER_DP_X, cases[i][0]);
+    wram_w16(&w, TEST_PAGE + NEAREST_PLAYER_DP_Y, cases[i][1]);
+    NearestRegs legacy;
+    nearest_player_dist(&w, TEST_PAGE, 0, &legacy);
+    write_place(rom_bytes, 0, 5, cases[i][0], cases[i][1]);
+
+    assert(four_survivors_spawnlist_frame(&w, &rom, TEST_PAGE, 0x80,
+                                          &snapshot, &log) == SPAWNLIST_SLEEPS);
+    assert(log.measured);
+    assert(wram_r16(&w, TEST_PAGE + SPAWNLIST_DP_DISTANCE) == legacy.a);
+  }
+}
+
 static void test_invalid_snapshot_or_list_fails_closed(void) {
   Wram w;
   FourSurvivorsRuntimeSnapshot snapshot;
@@ -198,7 +234,8 @@ int main(void) {
   test_no_present_players_never_selects_a_spawn_place();
   test_four_player_path_does_not_require_legacy_a_b_records();
   test_legacy_u16_distance_wrap_is_preserved();
+  test_four_player_distance_matches_original_two_player_routine();
   test_invalid_snapshot_or_list_fails_closed();
-  puts("Four Survivors enemy spawnlist adapter: 8/8 tests passed");
+  puts("Four Survivors enemy spawnlist adapter: 9/9 tests passed");
   return 0;
 }
