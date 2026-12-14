@@ -9,7 +9,7 @@ For each registered PlayerId it:
 1. Reads lifecycle state from `FourSurvivorsSession`.
 2. Reads current health from the native gameplay state store.
 3. Resolves the player display-record offset only through `PlayerRuntimeRegistry`; the registry also retains the separate hand-weapon record for ownership and teardown.
-4. Reads `ACTOR_X`, `ACTOR_Y` and `ACTOR_FLAGS` from that exact record.
+4. Retains both the player and weapon record handles in the snapshot, and reads `ACTOR_X`, `ACTOR_Y` and `ACTOR_FLAGS` from the player record.
 5. Marks a world position valid only when the player is active, has nonzero health, the actor has `ACTOR_ACTIVE`, and it is not a screen-space record.
 6. Marks a player targetable only when the world position is valid and `ACTOR_DRAW` is set.
 
