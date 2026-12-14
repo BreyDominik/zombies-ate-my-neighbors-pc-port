@@ -104,6 +104,44 @@ static void test_invalid_plan_fails_before_allocating_frames(void) {
   for (size_t i = 0; i < 4; ++i) assert(records[i] == 0);
 }
 
+static void test_invalid_slot_visibility_and_readiness_fail_closed(void) {
+  Wram wram;
+  PortCpu cpu;
+  uint16_t records[4] = {0};
+  uint8_t rom_bytes[ROM_SIZE] = {0};
+  Rom rom = {rom_bytes, sizeof rom_bytes};
+  FourSurvivorsPortraitPlan plan = {0};
+  setup_thread(&wram, &cpu);
+  plan.portrait_visible[2] = true;
+  plan.portrait_x[2] = 0u;
+  plan.tilemap_offset[2] = 0x0200u;
+  assert(four_survivors_portrait_render_apply(
+             &wram, &rom, &cpu, 0x3000, 0x80, &plan, records) ==
+         FOUR_SURVIVORS_PORTRAIT_RENDER_ERROR_INVALID_PLAN);
+  plan.portrait_visible[2] = false;
+  plan.ready[2] = true;
+  assert(four_survivors_portrait_render_apply(
+             &wram, &rom, &cpu, 0x3000, 0x80, &plan, records) ==
+         FOUR_SURVIVORS_PORTRAIT_RENDER_ERROR_INVALID_PLAN);
+  assert(wram_r16(&wram, W_ACTOR_LIST_HEAD) == 0u);
+  for (size_t i = 0; i < 4; ++i) assert(records[i] == 0u);
+}
+
+static void test_nonempty_output_handles_are_not_overwritten(void) {
+  Wram wram;
+  PortCpu cpu;
+  uint16_t records[4] = {0x1234u, 0u, 0u, 0u};
+  uint8_t rom_bytes[ROM_SIZE] = {0};
+  Rom rom = {rom_bytes, sizeof rom_bytes};
+  FourSurvivorsPortraitPlan plan = {0};
+  setup_thread(&wram, &cpu);
+  assert(four_survivors_portrait_render_apply(
+             &wram, &rom, &cpu, 0x3000, 0x80, &plan, records) ==
+         FOUR_SURVIVORS_PORTRAIT_RENDER_ERROR_OUTPUT_NOT_EMPTY);
+  assert(records[0] == 0x1234u);
+  assert(wram_r16(&wram, W_ACTOR_LIST_HEAD) == 0u);
+}
+
 static void test_null_inputs_fail_closed(void) {
   Wram wram;
   PortCpu cpu;
@@ -119,7 +157,9 @@ static void test_null_inputs_fail_closed(void) {
 int main(void) {
   test_lobby_plan_renders_original_portraits_for_four_slots();
   test_invalid_plan_fails_before_allocating_frames();
+  test_invalid_slot_visibility_and_readiness_fail_closed();
+  test_nonempty_output_handles_are_not_overwritten();
   test_null_inputs_fail_closed();
-  puts("Four Survivors portrait render integration: 3/3 tests passed");
+  puts("Four Survivors portrait render integration: 5/5 tests passed");
   return 0;
 }
