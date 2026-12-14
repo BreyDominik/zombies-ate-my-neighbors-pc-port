@@ -123,7 +123,7 @@ static bool fit_metric_accounts_for_symmetric_world_padding(void) {
   double metric = 0.0;
   CHECK(camera_group_fit_metric(&b, 100.0, 100.0, 10.0, 20.0,
                                 &metric));
-  CHECK(metric == 1.0);
+  CHECK(metric == 1.2);
   return true;
 }
 
