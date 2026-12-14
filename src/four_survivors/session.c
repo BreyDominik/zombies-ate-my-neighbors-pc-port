@@ -17,6 +17,34 @@ static bool player_active(const FourSurvivorsSession *session,
   return entry != NULL && entry->state == PLAYER_LIFECYCLE_ACTIVE;
 }
 
+static FourSurvivorsSessionResult consume_selection_requests(
+    FourSurvivorsSession *session) {
+  for (size_t i = 0; i < PLAYER_MANAGER_CAPACITY; ++i) {
+    const PlayerId player = (PlayerId)i;
+    if (!player_active(session, player)) continue;
+
+    for (unsigned int channel = 0; channel < SELECTION_CYCLE_CHANNEL_COUNT;
+         ++channel) {
+      const int pending =
+          selection_cycle_pending(&session->selection_cycle, player, channel);
+      if (pending == 0) continue;
+
+      const int direction = pending > 0 ? 1 : -1;
+      const PlayerGameplayResult result =
+          channel == SELECTION_CYCLE_WEAPON
+              ? player_gameplay_cycle_weapon(&session->gameplay, player,
+                                             direction)
+              : player_gameplay_cycle_item(&session->gameplay, player,
+                                           direction);
+      if (result != PLAYER_GAMEPLAY_OK)
+        return FOUR_SURVIVORS_SESSION_ERROR_STATE_REJECTED;
+
+      (void)selection_cycle_take(&session->selection_cycle, player, channel);
+    }
+  }
+  return FOUR_SURVIVORS_SESSION_OK;
+}
+
 void four_survivors_session_init(FourSurvivorsSession *session) {
   if (session == NULL) return;
   player_manager_init(&session->players);
@@ -209,9 +237,9 @@ FourSurvivorsSessionResult four_survivors_session_begin_frame(
   if (input_manager_begin_frame(&session->input) != INPUT_MANAGER_OK)
     return FOUR_SURVIVORS_SESSION_ERROR_INPUT_REJECTED;
   player_action_dispatcher_begin_frame(&session->action_dispatcher);
-  return selection_cycle_age(&session->selection_cycle) == SELECTION_CYCLE_OK
-             ? FOUR_SURVIVORS_SESSION_OK
-             : FOUR_SURVIVORS_SESSION_ERROR_STATE_REJECTED;
+  if (selection_cycle_age(&session->selection_cycle) != SELECTION_CYCLE_OK)
+    return FOUR_SURVIVORS_SESSION_ERROR_STATE_REJECTED;
+  return consume_selection_requests(session);
 }
 
 FourSurvivorsSessionResult four_survivors_session_publish_input(
