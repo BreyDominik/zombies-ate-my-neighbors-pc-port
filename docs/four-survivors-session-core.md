@@ -31,13 +31,13 @@ All calls are synchronous. The owner must serialize access; this module introduc
 - It does not read/write WRAM, alter `MOVIE_PORTS`, alter movie/replay files, or write SNES controller state.
 - It does not assign gameplay defaults or caps. The caller provides initial score, lives and health.
 - Semantic action bits are backend-neutral. The original game uses B for weapon cycling, A for item cycling, X for item use and Y for firing; the native backend must map physical controls to those actions.
-- The selection-cycle queue preserves the legacy three-step saturation and 12-frame expiry and is now fed by normalized rising edges, but it is not yet consumed by live player-thread execution or actual inventory selection.
+- The selection-cycle queue preserves the legacy three-step saturation and 12-frame expiry and is fed by normalized rising edges. `four_survivors_session_apply_selection_cycles` applies at most one pending step per channel to each active player's native inventory, skipping empty slots and wrapping at the inventory boundary. This is native session behavior; it is not yet connected to the live player-thread execution path.
 - FIRE and USE_ITEM edges are exposed by the action dispatcher but no combat/item-use behavior is executed yet.
 - It does not decide how an active player joins/leaves a level or how an actor is spawned.
 
 ## Tests
 
-The eight tests cover coordinated initialization, active-state input gating, teardown of input bindings/state/selection/action requests, per-frame selection expiry, normalized action dispatch and lifecycle reset, gamepad-disconnect cleanup/recovery, four-player independence, and invalid arguments. The headless CI builds the module with warnings as errors and runs the suite without ROM or SDL.
+The nine tests cover coordinated initialization, active-state input gating, teardown of input bindings/state/selection/action requests, per-frame selection expiry, normalized action dispatch and lifecycle reset, gamepad-disconnect cleanup/recovery, queued selection application to independent inventories, four-player independence, and invalid arguments. The headless CI builds the module with warnings as errors and runs the suite without ROM or SDL.
 
 ## Integration status
 
