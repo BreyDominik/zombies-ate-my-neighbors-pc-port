@@ -314,7 +314,7 @@ static bool queued_cycle_requests_update_individual_gameplay_selection(void) {
         FOUR_SURVIVORS_SESSION_OK);
   CHECK(player_gameplay_get(&session.gameplay, PLAYER_ID_P1)->selected_weapon ==
         PLAYER_GAMEPLAY_SELECTION_NONE);
-  CHECK(four_survivors_session_begin_frame(&session) ==
+  CHECK(four_survivors_session_apply_selection_cycles(&session) ==
         FOUR_SURVIVORS_SESSION_OK);
   CHECK(player_gameplay_get(&session.gameplay, PLAYER_ID_P1)->selected_weapon ==
         2u);
@@ -324,7 +324,7 @@ static bool queued_cycle_requests_update_individual_gameplay_selection(void) {
   sample.actions = PLAYER_ACTION_CYCLE_ITEM;
   CHECK(four_survivors_session_publish_input(&session, PLAYER_ID_P2, &sample) ==
         FOUR_SURVIVORS_SESSION_OK);
-  CHECK(four_survivors_session_begin_frame(&session) ==
+  CHECK(four_survivors_session_apply_selection_cycles(&session) ==
         FOUR_SURVIVORS_SESSION_OK);
   CHECK(player_gameplay_get(&session.gameplay, PLAYER_ID_P2)->selected_item ==
         11u);
@@ -337,7 +337,7 @@ static bool queued_cycle_requests_update_individual_gameplay_selection(void) {
   sample.actions = PLAYER_ACTION_CYCLE_WEAPON;
   CHECK(four_survivors_session_publish_input(&session, PLAYER_ID_P1, &sample) ==
         FOUR_SURVIVORS_SESSION_OK);
-  CHECK(four_survivors_session_begin_frame(&session) ==
+  CHECK(four_survivors_session_apply_selection_cycles(&session) ==
         FOUR_SURVIVORS_SESSION_OK);
   CHECK(player_gameplay_get(&session.gameplay, PLAYER_ID_P1)->selected_weapon ==
         5u);
