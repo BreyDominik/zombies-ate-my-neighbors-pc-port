@@ -41,6 +41,7 @@ int main(void) {
   CHECK(player_gameplay_get(&store, PLAYER_ID_P1)->selected_weapon == 5u);
   CHECK(player_gameplay_cycle_item(&store, PLAYER_ID_P2, 1) == PLAYER_GAMEPLAY_OK);
   CHECK(player_gameplay_get(&store, PLAYER_ID_P2)->selected_item == 11u);
+  CHECK(player_gameplay_select_item(&store, PLAYER_ID_P2, PLAYER_GAMEPLAY_SELECTION_NONE) == PLAYER_GAMEPLAY_OK);
   CHECK(player_gameplay_cycle_weapon(&store, PLAYER_ID_P3, 1) == PLAYER_GAMEPLAY_OK);
   CHECK(player_gameplay_get(&store, PLAYER_ID_P3)->selected_weapon == PLAYER_GAMEPLAY_SELECTION_NONE);
   CHECK(player_gameplay_cycle_item(&store, PLAYER_ID_P2, 0) == PLAYER_GAMEPLAY_ERROR_INVALID_DIRECTION);
