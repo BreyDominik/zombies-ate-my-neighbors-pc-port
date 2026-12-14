@@ -54,5 +54,6 @@ jobs:
           ./build/zamn_test_four_survivors_spawn_clearance
           ./build/zamn_test_four_survivors_spawn_actor_snapshot
           ./build/zamn_test_four_survivors_runtime_bootstrap
+          ./build/zamn_test_four_survivors_spawn_candidate_validation
           ./build/zamn_test_four_survivors_camera_group
           ./build/zamn_test_four_survivors_hud_snapshot
