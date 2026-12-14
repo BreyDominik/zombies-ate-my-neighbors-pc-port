@@ -69,6 +69,8 @@ const PlayerState *four_survivors_session_get_score_lives(
     const FourSurvivorsSession *session, PlayerId player);
 const PlayerGameplayState *four_survivors_session_get_gameplay(
     const FourSurvivorsSession *session, PlayerId player);
+uint32_t four_survivors_session_get_pressed_actions(
+    const FourSurvivorsSession *session, PlayerId player);
 const PlayerInputSample *four_survivors_session_get_input(
     const FourSurvivorsSession *session, PlayerId player);
 
