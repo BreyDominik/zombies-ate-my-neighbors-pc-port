@@ -23,20 +23,20 @@ typedef struct {
 
 typedef struct {
   PlayerId target;
-  uint64_t distance_squared;
+  uint64_t distance;
   bool found;
 } PlayerTargetResult;
 
 /*
- * Select the nearest eligible player using squared Euclidean distance.
+ * Select the nearest eligible player using Manhattan distance (|dx| + |dy|).
  * Ties resolve in stable P1-to-P4 order. If current_target is still eligible,
- * retain it unless the challenger is closer by more than switch_margin_sq.
+ * retain it unless the challenger is closer by more than switch_margin.
  * Coordinates are caller-supplied world coordinates; no engine state is read.
  */
 PlayerTargetResult player_target_select(
     int32_t origin_x, int32_t origin_y,
     const PlayerTargetCandidate candidates[PLAYER_MANAGER_CAPACITY],
-    PlayerId current_target, uint64_t switch_margin_sq);
+    PlayerId current_target, uint64_t switch_margin);
 
 #ifdef __cplusplus
 }
