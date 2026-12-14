@@ -19,4 +19,4 @@ The helper validates that visible portrait row spans do not overlap and that des
 
 ## Tests
 
-Six synthetic tests verify a three-player lobby using the two original portrait images, preservation of the unjoined fourth slot, invalid-plan rejection before allocation, overlapping-destination rejection, inconsistent joined/ready/visibility rejection, nonempty-handle protection and null-input handling.
+Seven synthetic tests verify a three-player lobby using the two original portrait images, preservation of the unjoined fourth slot, invalid-plan rejection before allocation, overlapping-destination rejection, out-of-range destination rejection, inconsistent joined/ready/visibility rejection, nonempty-handle protection and null-input handling.
