@@ -85,6 +85,25 @@ static void test_any_above_uses_strict_vertical_comparison(void) {
   assert(!player_proximity_any_above(0, NULL));
 }
 
+static void test_u16_chebyshev_preserves_legacy_modular_absolute_distance(void) {
+  PlayerProximityCandidate players[PLAYER_MANAGER_CAPACITY] = {
+      candidate(PLAYER_ID_P1, 65535, 0, true),
+      candidate(PLAYER_ID_P2, 32768, 0, true),
+      candidate(PLAYER_ID_P3, -1, 0, true),
+      candidate(PLAYER_ID_P4, 0, 0, false)};
+  const PlayerProximityResult wrapped =
+      player_proximity_nearest_chebyshev_u16(0, 0, players, false,
+                                             PLAYER_ID_P4);
+  assert(wrapped.found && wrapped.player == PLAYER_ID_P1);
+  assert(wrapped.distance == 1u);
+  players[0].present = false;
+  const PlayerProximityResult half_range =
+      player_proximity_nearest_chebyshev_u16(0, 0, players, false,
+                                             PLAYER_ID_P4);
+  assert(half_range.found && half_range.player == PLAYER_ID_P2);
+  assert(half_range.distance == 32768u);
+}
+
 static void test_tether_requires_strict_manhattan_closure(void) {
   assert(player_tether_step_closes(0, 0, 4, 0, 10, 0));
   assert(!player_tether_step_closes(0, 0, 0, 0, 10, 0));
@@ -129,9 +148,10 @@ int main(void) {
   test_axis_span_is_strict_on_both_axes();
   test_axis_span_returns_nearest_eligible_partner();
   test_any_above_uses_strict_vertical_comparison();
+  test_u16_chebyshev_preserves_legacy_modular_absolute_distance();
   test_tether_requires_strict_manhattan_closure();
   test_extreme_coordinates_do_not_overflow();
   test_null_candidates_and_zero_span_fail_closed();
-  puts("Four Survivors player proximity: 9/9 tests passed");
+  puts("Four Survivors player proximity: 10/10 tests passed");
   return 0;
 }
