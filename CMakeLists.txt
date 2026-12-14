@@ -620,6 +620,18 @@ add_executable(zamn_test_four_survivors_spawn_terrain
 target_link_libraries(zamn_test_four_survivors_spawn_terrain
   PRIVATE zamn_four_survivors_spawn_terrain)
 
+add_library(zamn_four_survivors_spawn_clearance STATIC
+  src/four_survivors/spawn_clearance.c)
+target_include_directories(zamn_four_survivors_spawn_clearance
+  PUBLIC src/four_survivors)
+target_link_libraries(zamn_four_survivors_spawn_clearance
+  PUBLIC zamn_four_survivors_spawn_plan)
+
+add_executable(zamn_test_four_survivors_spawn_clearance
+  tools/test_four_survivors_spawn_clearance.c)
+target_link_libraries(zamn_test_four_survivors_spawn_clearance
+  PRIVATE zamn_four_survivors_spawn_clearance)
+
 add_library(zamn_four_survivors_camera_group STATIC
   src/four_survivors/camera_group.c)
 target_include_directories(zamn_four_survivors_camera_group
