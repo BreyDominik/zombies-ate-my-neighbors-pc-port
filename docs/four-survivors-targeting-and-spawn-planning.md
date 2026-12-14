@@ -10,7 +10,7 @@ The module does not read actor state, choose a game-specific target priority, mu
 
 ## Supplemental P3/P4 spawn planning
 
-`spawn_plan.*` selects two distinct candidates for supplemental players while preserving all existing player positions. The map adapter supplies candidates and must mark each one `map_valid` and `hazard_free` only after checking the real level's collision/terrain and hazard state.
+`spawn_plan.*` selects two distinct candidates for supplemental players while preserving all existing player positions. A candidate must pass three independent gates: `map_valid` (terrain), `actors_clear` (active collidable actor clearance), and `hazard_free` (caller-owned scripted/non-colliding hazard checks).
 
 Among eligible pairs, the planner maximizes the minimum squared distance to every occupied player and between the two new players. It enforces the caller-supplied minimum separation and resolves equal scores by candidate order. It does not invent coordinates, parse ROM level records, or decide what constitutes safe terrain.
 
@@ -24,9 +24,13 @@ The level collision path reads the expanded tilemap in WRAM bank `$7F` and the l
 
 ## Dynamic actor and hazard clearance
 
-`spawn_clearance.*` adds a fail-closed geometric policy adapter for dynamic blockers. The caller supplies each active actor/hazard's world position, conservative radius, and an explicit `blocks_spawn` classification. The candidate is marked `hazard_free` only when every relevant blocker lies strictly outside the combined candidate/obstacle radii; touching the boundary is blocked. Inactive and explicitly nonblocking actors are ignored. The adapter never interprets collision IDs or decides which actor classes are dangerous, because those classifications still require source/runtime tracing. It preserves `map_valid` independently and clears `hazard_free` before validation so invalid input cannot leave a stale safe flag.
+`spawn_clearance.*` adds a fail-closed geometric policy adapter for dynamic blockers. The caller supplies each active actor/hazard's world position, conservative radius, and an explicit `blocks_spawn` classification. The dynamic-clearance result is stored separately in `actors_clear` only when every relevant blocker lies strictly outside the combined candidate/obstacle radii; touching the boundary is blocked. The caller-owned `hazard_free` flag is not overwritten. Inactive and explicitly nonblocking actors are ignored. The adapter never interprets collision IDs or decides which actor classes are dangerous, because those classifications still require source/runtime tracing. It preserves `map_valid` independently and clears `hazard_free` before validation so invalid input cannot leave a stale safe flag.
 
 The adapter is not yet connected to the WRAM actor list. A future runtime collector must enumerate live actors, normalize world coordinates and classify blocking hazards from verified collision semantics before passing this snapshot to the clearance policy. Until then, it is a tested policy component, not proof that a live level has been cleared of enemies or scripted hazards.
+
+## Combined candidate validation
+
+`spawn_candidate_validation.*` composes the native terrain validator, all-slot actor snapshot and dynamic clearance policy. It takes candidate coordinates and radii, snapshots the 32 actor slots once, then sets `map_valid` and `actors_clear` independently for each candidate. It preserves `hazard_free` so a separate scripted-hazard/trigger pass must explicitly approve that third gate. The planner now rejects a candidate unless all three flags are true. Five synthetic-WRAM tests cover the combined pipeline, terrain rejection, legacy-player exclusion, preservation of the scripted-hazard gate and fail-closed inputs.
 
 ## Runtime actor-slot obstacle snapshot
 
