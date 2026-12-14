@@ -13,6 +13,7 @@ typedef struct {
   int32_t x;
   int32_t y;
   bool map_valid;
+  bool actors_clear;
   bool hazard_free;
 } PlayerSpawnCandidate;
 
