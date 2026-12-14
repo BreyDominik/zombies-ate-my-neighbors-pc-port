@@ -16,6 +16,8 @@ typedef struct {
   bool fail_create;
   unsigned destroy_failures_remaining;
   bool alias_second_player;
+  bool invalid_slot_enabled;
+  PlayerId invalid_slot_player;
   PlayerRuntimeHandles destroyed[PLAYER_MANAGER_CAPACITY];
 } MockEngine;
 
@@ -33,6 +35,8 @@ static bool mock_create(void *context, PlayerId player,
       (uint16_t)(handles->actor_record + PLAYER_RUNTIME_ACTOR_RECORD_STRIDE);
   if (engine->alias_second_player && player == PLAYER_ID_P2)
     handles->scheduler_slot = 0;
+  if (engine->invalid_slot_enabled && player == engine->invalid_slot_player)
+    handles->scheduler_slot = 30;
   return true;
 }
 
@@ -99,24 +103,22 @@ static bool engine_create_failure_rolls_back_session_registration(void) {
   return true;
 }
 
-static bool invalid_engine_handles_trigger_cleanup_and_rollback(void) {
+static bool invalid_and_aliased_handles_trigger_cleanup_and_rollback(void) {
   PlayerRuntimeBootstrap bootstrap;
   FourSurvivorsSession session;
   PlayerRuntimeRegistry registry;
-  MockEngine engine = {0};
+  MockEngine engine = {
+      .invalid_slot_enabled = true,
+      .invalid_slot_player = PLAYER_ID_P1};
   CHECK(setup(&bootstrap, &session, &registry, &engine));
-  /* A valid engine callback result with an out-of-range scheduler handle. */
-  engine.alias_second_player = false;
   CHECK(player_runtime_bootstrap_start(
             &bootstrap, PLAYER_ID_P1, 0, 2, 100) ==
-        PLAYER_RUNTIME_BOOTSTRAP_OK);
-  CHECK(player_runtime_bootstrap_stop(&bootstrap, PLAYER_ID_P1) ==
-        PLAYER_RUNTIME_BOOTSTRAP_OK);
-  /* Reuse a slot with a callback that returns an invalid scheduler slot. */
-  engine.fail_create = false;
-  PlayerRuntimeBootstrapOps ops = {mock_create, mock_destroy};
-  (void)ops;
-  /* A second player aliases P1's scheduler slot and must be rejected. */
+        PLAYER_RUNTIME_BOOTSTRAP_ERROR_BINDING_REJECTED);
+  CHECK(engine.create_calls == 1u && engine.destroy_calls == 1u);
+  CHECK(player_runtime_registry_bound_count(&registry) == 0u);
+  CHECK(four_survivors_session_get_player(&session, PLAYER_ID_P1) == NULL);
+
+  engine.invalid_slot_enabled = false;
   CHECK(player_runtime_bootstrap_start(
             &bootstrap, PLAYER_ID_P1, 0, 2, 100) ==
         PLAYER_RUNTIME_BOOTSTRAP_OK);
@@ -129,6 +131,7 @@ static bool invalid_engine_handles_trigger_cleanup_and_rollback(void) {
   CHECK(player_runtime_registry_get(&registry, PLAYER_ID_P1) != NULL);
   CHECK(player_runtime_bootstrap_stop(&bootstrap, PLAYER_ID_P1) ==
         PLAYER_RUNTIME_BOOTSTRAP_OK);
+  CHECK(engine.destroy_calls == 3u);
   return true;
 }
 
@@ -206,7 +209,7 @@ int main(void) {
   const struct { const char *name; bool (*run)(void); } tests[] = {
       {"starts_and_stops_one_player_transactionally", starts_and_stops_one_player_transactionally},
       {"engine_create_failure_rolls_back_session_registration", engine_create_failure_rolls_back_session_registration},
-      {"invalid_engine_handles_trigger_cleanup_and_rollback", invalid_engine_handles_trigger_cleanup_and_rollback},
+      {"invalid_and_aliased_handles_trigger_cleanup_and_rollback", invalid_and_aliased_handles_trigger_cleanup_and_rollback},
       {"failed_engine_teardown_retains_handles_for_safe_retry", failed_engine_teardown_retains_handles_for_safe_retry},
       {"can_start_four_independent_players", can_start_four_independent_players},
       {"rejects_duplicate_start_and_invalid_arguments", rejects_duplicate_start_and_invalid_arguments},
