@@ -16,7 +16,7 @@ Both actor records must be retained independently. The original `player_page_rec
 ## Validated geometry
 
 - Low-priority player-thread allocation scans 15 slots and returns doubled byte offsets 0 through 28, inclusive.
-- Actor display records begin at WRAM offset `0x185e`, with 32 records of `0x14` bytes. Valid record offsets therefore run from `0x185e` through `0x1aca`, inclusive, at that stride.
+- Actor display records begin at WRAM offset `0x185e`, with 32 records of `0x14` bytes. Valid record offsets therefore run from `0x185e` through `0x1aca`, inclusive, at that stride. Each player consumes two records (player and hand weapon), so four players require eight of the 32 records before accounting for enemies, projectiles and other actors.
 - Direct-page addresses are treated as opaque 16-bit aligned values. The registry does not derive them from scheduler slots or player IDs.
 
 ## Lifecycle contract
