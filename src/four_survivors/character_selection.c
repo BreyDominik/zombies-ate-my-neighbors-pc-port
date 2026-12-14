@@ -1,0 +1,101 @@
+#include "character_selection.h"
+
+#include <string.h>
+
+static bool player_valid(PlayerId player) {
+  return (unsigned)player < PLAYER_MANAGER_CAPACITY;
+}
+
+static bool catalog_valid(const CharacterSelectionCatalog *catalog) {
+  if (catalog == NULL || catalog->character_ids == NULL ||
+      catalog->character_count == 0u)
+    return false;
+
+  for (size_t i = 0; i < catalog->character_count; ++i) {
+    for (size_t j = i + 1u; j < catalog->character_count; ++j) {
+      if (catalog->character_ids[i] == catalog->character_ids[j])
+        return false;
+    }
+  }
+  return true;
+}
+
+static bool catalog_contains(const CharacterSelectionCatalog *catalog,
+                             uint16_t character_id) {
+  for (size_t i = 0; i < catalog->character_count; ++i) {
+    if (catalog->character_ids[i] == character_id) return true;
+  }
+  return false;
+}
+
+CharacterSelectionResult character_selection_init(
+    CharacterSelection *selection, const CharacterSelectionCatalog *catalog) {
+  if (selection == NULL || catalog == NULL)
+    return CHARACTER_SELECTION_ERROR_NULL_ARGUMENT;
+  if (!catalog_valid(catalog))
+    return CHARACTER_SELECTION_ERROR_INVALID_CATALOG;
+
+  memset(selection, 0, sizeof *selection);
+  selection->catalog = *catalog;
+  return CHARACTER_SELECTION_OK;
+}
+
+CharacterSelectionResult character_selection_set(
+    CharacterSelection *selection, PlayerId player, uint16_t character_id) {
+  if (selection == NULL) return CHARACTER_SELECTION_ERROR_NULL_ARGUMENT;
+  if (!player_valid(player))
+    return CHARACTER_SELECTION_ERROR_INVALID_PLAYER;
+  if (!catalog_valid(&selection->catalog))
+    return CHARACTER_SELECTION_ERROR_INVALID_CATALOG;
+  if (!catalog_contains(&selection->catalog, character_id))
+    return CHARACTER_SELECTION_ERROR_UNKNOWN_CHARACTER;
+
+  if (!selection->catalog.allow_duplicates) {
+    for (size_t i = 0; i < PLAYER_MANAGER_CAPACITY; ++i) {
+      if (i != (size_t)player && selection->selected[i] &&
+          selection->selected_id[i] == character_id)
+        return CHARACTER_SELECTION_ERROR_DUPLICATE_CHARACTER;
+    }
+  }
+
+  selection->selected_id[player] = character_id;
+  selection->selected[player] = true;
+  return CHARACTER_SELECTION_OK;
+}
+
+CharacterSelectionResult character_selection_clear(
+    CharacterSelection *selection, PlayerId player) {
+  if (selection == NULL) return CHARACTER_SELECTION_ERROR_NULL_ARGUMENT;
+  if (!player_valid(player))
+    return CHARACTER_SELECTION_ERROR_INVALID_PLAYER;
+
+  selection->selected[player] = false;
+  selection->selected_id[player] = 0;
+  return CHARACTER_SELECTION_OK;
+}
+
+CharacterSelectionResult character_selection_get(
+    const CharacterSelection *selection, PlayerId player,
+    uint16_t *character_id) {
+  if (selection == NULL || character_id == NULL)
+    return CHARACTER_SELECTION_ERROR_NULL_ARGUMENT;
+  if (!player_valid(player))
+    return CHARACTER_SELECTION_ERROR_INVALID_PLAYER;
+  if (!catalog_valid(&selection->catalog))
+    return CHARACTER_SELECTION_ERROR_INVALID_CATALOG;
+  if (!selection->selected[player])
+    return CHARACTER_SELECTION_ERROR_NOT_SELECTED;
+
+  *character_id = selection->selected_id[player];
+  return CHARACTER_SELECTION_OK;
+}
+
+size_t character_selection_selected_count(
+    const CharacterSelection *selection) {
+  if (selection == NULL || !catalog_valid(&selection->catalog)) return 0u;
+
+  size_t count = 0u;
+  for (size_t i = 0; i < PLAYER_MANAGER_CAPACITY; ++i)
+    if (selection->selected[i]) ++count;
+  return count;
+}
