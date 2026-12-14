@@ -13,7 +13,7 @@
 - `tilemap_offset`: the caller-supplied even destination offset.
 - `frame_position`: the caller-supplied screen-space frame position.
 
-A joined player without a selected portrait makes plan construction fail atomically. Unjoined slots keep their frame positions but have no portrait to copy. Unsupported portrait IDs and odd tilemap offsets are rejected.
+A joined player without a selected portrait remains in the plan with `joined = true`, `ready = false` as applicable, and `portrait_visible = false`, allowing the lobby to display a placeholder. Unjoined slots also keep their frame positions but have no portrait to copy. Unsupported portrait IDs and odd tilemap offsets are rejected.
 
 ## Identity and layout boundaries
 
