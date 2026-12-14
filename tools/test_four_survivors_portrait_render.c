@@ -83,7 +83,7 @@ static void test_lobby_plan_renders_original_portraits_for_four_slots(void) {
 }
 
 
-static void test_third_visible_portrait_exceeds_legacy_dma_capacity(void) {
+static void test_third_visible_portrait_exceeds_legacy_copy_region(void) {
   Wram wram;
   PortCpu cpu;
   uint16_t records[4] = {0};
