@@ -16,11 +16,17 @@ Among eligible pairs, the planner maximizes the minimum squared distance to ever
 
 This design intentionally leaves original P1/P2 start positions untouched. The actual per-level candidate generator and separation thresholds remain unimplemented until the 56 level maps and collision semantics can be inspected with the user's local reference ROM.
 
+## Terrain-backed candidate validation
+
+`spawn_terrain.*` now calls the port's native `terrain_out_of_bounds()` and `terrain_blocked()` routines. It validates the player's actual 3x2 tile footprint against the expanded level tilemap and the solid-terrain attribute bit. It marks `map_valid` only when the point is in bounds and the six-tile footprint is not blocked. It deliberately does not set `hazard_free`: dynamic actor overlap, active hazards, scripted triggers and other occupancy rules must be checked independently before a candidate can be passed to the pair planner.
+
+The level collision path reads the expanded tilemap in WRAM bank `$7F` and the level's 512-word tile-attribute table; the source block map alone is not sufficient. The player footprint has six probes (three tiles across, two rows), and the separate enemy-solid bit is not a substitute for the player's bit-0 check.
+
 ## Test coverage
 
 Target selection: eight ROM-free tests cover nearest eligible target, dead/inactive/untargetable exclusion, deterministic ties, hysteresis retention, threshold switching, invalidated current target, empty/null input and extreme-coordinate saturation.
 
-Spawn planning: nine ROM-free tests cover preservation of existing positions, prevalidated candidate filtering, minimum pair separation, maximin clearance, deterministic tie-breaking, no-safe-pair failure, unoccupied slots, zero-threshold overlap rejection and invalid arguments.
+Spawn planning: nine ROM-free tests cover preservation of existing positions, prevalidated candidate filtering, minimum pair separation, maximin clearance, deterministic tie-breaking, no-safe-pair failure, unoccupied slots, zero-threshold overlap rejection and invalid arguments. Terrain validation: six synthetic-WRAM tests cover open terrain, a solid tile, map edges, coordinate range, the dynamic-hazard boundary and invalid arguments.
 
 ## Integration boundary
 
