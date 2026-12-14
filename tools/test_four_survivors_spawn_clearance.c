@@ -86,7 +86,7 @@ static bool saturates_extreme_distance_and_radius_arithmetic(void) {
 }
 
 static bool candidate_adapter_fails_closed_and_preserves_map_validity(void) {
-  PlayerSpawnCandidate candidate = {100, 100, true, true};
+  PlayerSpawnCandidate candidate = {100, 100, true, true, true};
   const PlayerSpawnObstacle obstacle = {104, 100, 2, true, true};
   PlayerSpawnClearance result;
   CHECK(player_spawn_candidate_set_dynamic_safety(
