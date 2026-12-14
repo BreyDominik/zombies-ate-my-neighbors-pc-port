@@ -2,6 +2,20 @@
 
 #include <stddef.h>
 
+static bool portrait_plan_valid(const FourSurvivorsPortraitPlan *plan) {
+  for (size_t i = 0; i < PLAYER_MANAGER_CAPACITY; ++i) {
+    if ((plan->ready[i] && !plan->joined[i]) ||
+        (plan->portrait_visible[i] && !plan->joined[i]) ||
+        (plan->tilemap_offset[i] & 1u) != 0u)
+      return false;
+    if (plan->portrait_visible[i] &&
+        !portrait_copy_at_supported(plan->portrait_x[i],
+                                    plan->tilemap_offset[i]))
+      return false;
+  }
+  return true;
+}
+
 FourSurvivorsPortraitRenderResult four_survivors_portrait_render_apply(
     Wram *w, const Rom *rom, PortCpu *cpu, uint16_t page, uint8_t db,
     const FourSurvivorsPortraitPlan *plan, uint16_t frame_records[4]) {
@@ -9,15 +23,12 @@ FourSurvivorsPortraitRenderResult four_survivors_portrait_render_apply(
       frame_records == NULL)
     return FOUR_SURVIVORS_PORTRAIT_RENDER_ERROR_NULL_ARGUMENT;
 
-  for (size_t i = 0; i < PLAYER_MANAGER_CAPACITY; ++i)
-    frame_records[i] = 0;
-
   for (size_t i = 0; i < PLAYER_MANAGER_CAPACITY; ++i) {
-    if (plan->portrait_visible[i] &&
-        !portrait_copy_at_supported(plan->portrait_x[i],
-                                    plan->tilemap_offset[i]))
-      return FOUR_SURVIVORS_PORTRAIT_RENDER_ERROR_INVALID_PLAN;
+    if (frame_records[i] != 0u)
+      return FOUR_SURVIVORS_PORTRAIT_RENDER_ERROR_OUTPUT_NOT_EMPTY;
   }
+  if (!portrait_plan_valid(plan))
+    return FOUR_SURVIVORS_PORTRAIT_RENDER_ERROR_INVALID_PLAN;
 
   const PortraitSpritePosition positions[PLAYER_MANAGER_CAPACITY] = {
       {plan->frame_position[0].x, plan->frame_position[0].y},
