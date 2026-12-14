@@ -1,6 +1,7 @@
 #include "portrait_render.h"
 
 #include "port/thread.h"
+#include "port/oam.h"
 
 #include <assert.h>
 #include <stdio.h>
