@@ -31,6 +31,8 @@ static void test_maps_original_character_ids_to_portrait_copy_offsets(void) {
          FOUR_SURVIVORS_PORTRAIT_PLAN_OK);
   const uint16_t expected_x[4] = {0, 4, 0, 4};
   for (size_t i = 0; i < 4; ++i) {
+    assert(plan.joined[i]);
+    assert(!plan.ready[i]);
     assert(plan.portrait_visible[i]);
     assert(plan.portrait_x[i] == expected_x[i]);
     assert(plan.tilemap_offset[i] == offsets[i]);
@@ -53,6 +55,8 @@ static void test_unjoined_slots_keep_frame_positions_without_portraits(void) {
   assert(four_survivors_portrait_plan_build(&lobby, offsets, positions,
                                              &plan) ==
          FOUR_SURVIVORS_PORTRAIT_PLAN_OK);
+  assert(!plan.joined[0] && !plan.joined[1]);
+  assert(!plan.ready[0] && !plan.ready[1]);
   assert(!plan.portrait_visible[0] && !plan.portrait_visible[1]);
   assert(plan.portrait_visible[2] && plan.portrait_x[2] == 4);
   assert(!plan.portrait_visible[3]);
@@ -107,12 +111,35 @@ static void test_invalid_arguments_and_uninitialized_lobby_fail_closed(void) {
          FOUR_SURVIVORS_PORTRAIT_PLAN_ERROR_NULL_ARGUMENT);
 }
 
+
+static void test_ready_state_is_included_in_render_plan(void) {
+  FourSurvivorsLobby lobby;
+  setup_lobby(&lobby);
+  for (unsigned i = 0; i < 2u; ++i) {
+    assert(four_survivors_lobby_select_character(&lobby, (PlayerId)i,
+                                                  (uint16_t)(i * 2u)) ==
+           FOUR_SURVIVORS_LOBBY_OK);
+  }
+  assert(four_survivors_lobby_set_ready(&lobby, PLAYER_ID_P1, true) ==
+         FOUR_SURVIVORS_LOBBY_OK);
+  const uint16_t offsets[4] = {0x0200, 0x0400, 0x0600, 0x0800};
+  const FourSurvivorsPortraitFramePosition positions[4] = {{0}};
+  FourSurvivorsPortraitPlan plan;
+  assert(four_survivors_portrait_plan_build(&lobby, offsets, positions,
+                                             &plan) ==
+         FOUR_SURVIVORS_PORTRAIT_PLAN_OK);
+  assert(plan.joined[0] && plan.joined[1]);
+  assert(plan.ready[0] && !plan.ready[1]);
+  assert(plan.portrait_visible[0] && plan.portrait_visible[1]);
+}
+
 int main(void) {
   test_maps_original_character_ids_to_portrait_copy_offsets();
   test_unjoined_slots_keep_frame_positions_without_portraits();
   test_joined_player_without_selection_is_rejected_atomically();
   test_odd_tilemap_offset_is_rejected_atomically();
   test_invalid_arguments_and_uninitialized_lobby_fail_closed();
-  puts("Four Survivors portrait render plan: 5/5 tests passed");
+  test_ready_state_is_included_in_render_plan();
+  puts("Four Survivors portrait render plan: 6/6 tests passed");
   return 0;
 }
