@@ -27,7 +27,8 @@ Failed updates are atomic: an unknown or conflicting character leaves the previo
 ## Deliberate limits
 
 - No ROM table parsing or asset extraction.
-- No four-position portrait rendering, sprite/metasprite loading or in-level character animation.
+- The current lobby renderer can allocate four frame actors and copy up to two portrait images into the legacy 0x400-byte map. It does not yet provide four simultaneously visible portrait images; that requires a larger, separately audited map/VRAM/DMA path.
+- No gameplay sprite/metasprite loading or in-level character animation.
 - No mapping from portrait ID to unique gameplay side/score ownership; logical PlayerId and runtime ownership remain separate.
 - The built-in roster contains only the two portrait IDs verified by `portrait_copy_supported()`; it is not evidence that all gameplay character data has been mapped.
 - No default duplicate-selection policy; the caller must choose it explicitly.
