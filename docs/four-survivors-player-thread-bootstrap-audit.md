@@ -26,7 +26,7 @@ The thread header documents the direct-page table as the scheduler's per-slot pa
 
 The generic native `record_begin()` in `src/port/begin.c` can allocate a display record, set its position, clear its collision ID, and associate it with the currently running scheduler thread. `neighbour_begin()` extends that generic path with neighbour graphics, collision classification and handler registration.
 
-There is no corresponding native `player_begin()` routine in `begin.c`. The player-specific actor record setup is therefore still on the emulated-ROM side. The native weapon-selection code later reads the player's record from `ACTOR_DP_RECORD` and updates its metasprite bank, but that is not a substitute for initial actor creation.
+There is no corresponding native `player_begin()` routine in `begin.c`. The player-specific actor record setup is therefore still on the emulated-ROM side. The existing `player_page_records()` routine documents two separate actor allocations: the player display record at `PAGE_DP_RECORD` and the hand-weapon record at `PAGE_DP_WEAPON_RECORD`. It assigns the player record's position, thread owner, collision ID and draw flag; it separately assigns the weapon record's thread owner and collision ID, then clears the weapon collision ID and may set its metasprite bank. The native weapon-selection code later reads the player's record from `ACTOR_DP_RECORD` and updates its metasprite bank, but that is not a substitute for initial actor creation.
 
 ## Initial state
 
@@ -42,12 +42,12 @@ A native player runtime bootstrap must own these operations as one transaction:
 2. Allocate a low-priority scheduler thread and retain the actual returned slot.
 3. Obtain and retain the direct-page address selected by the scheduler's ROM table.
 4. Initialize the player page's complete required fields, not merely the first five inherited words.
-5. Allocate an actor display record and retain the actual record offset.
-6. Set the correct metasprite, collision classification, player handler, ownership field and draw flags.
-7. Initialize the native Player State Store and bind the three runtime handles to the logical PlayerId.
+5. Allocate the player display record and the separate hand-weapon display record; retain both actual offsets.
+6. Set the correct metasprite, both collision classifications, player handler, ownership fields and draw flags.
+7. Initialize the native Player State Store and bind the scheduler slot, direct page, player record and weapon record to the logical PlayerId.
 8. If any step fails, unwind every resource already acquired before exposing the player as active.
 
-The teardown path must be equally ordered: stop player execution, free the actor record through its owning thread, release the scheduler slot through the actual thread lifecycle, then clear the runtime binding. The existing actor free routine refuses to free a record unless the current scheduler task owns it.
+The teardown path must be equally ordered: stop player execution, free both actor records through their owning thread, release the scheduler slot through the actual thread lifecycle, then clear the runtime binding. The existing actor free routine refuses to free a record unless the current scheduler task owns it.
 
 ## Constraints and unresolved details
 
