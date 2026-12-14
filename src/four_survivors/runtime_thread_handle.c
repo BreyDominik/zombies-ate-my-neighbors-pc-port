@@ -2,6 +2,7 @@
 
 #include "port/level_scene.h"
 #include "port/thread.h"
+#include "runtime_binding.h"
 
 static bool low_slot_valid(int scheduler_slot) {
   return scheduler_slot >= 0 &&
