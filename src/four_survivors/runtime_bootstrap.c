@@ -92,7 +92,9 @@ PlayerRuntimeBootstrapResult player_runtime_bootstrap_start(
 
 PlayerRuntimeBootstrapResult player_runtime_bootstrap_stop(
     PlayerRuntimeBootstrap *bootstrap, PlayerId player) {
-  if (bootstrap == NULL) return PLAYER_RUNTIME_BOOTSTRAP_ERROR_NULL_ARGUMENT;
+  if (bootstrap == NULL || bootstrap->session == NULL ||
+      bootstrap->registry == NULL || !ops_valid(bootstrap->ops))
+    return PLAYER_RUNTIME_BOOTSTRAP_ERROR_NULL_ARGUMENT;
   if (!player_valid(player))
     return PLAYER_RUNTIME_BOOTSTRAP_ERROR_INVALID_PLAYER;
   PlayerRuntimeBootstrapSlot *slot = &bootstrap->slots[player];
@@ -149,8 +151,8 @@ size_t player_runtime_bootstrap_live_count(
   if (bootstrap == NULL) return 0u;
   size_t count = 0u;
   for (size_t i = 0; i < PLAYER_MANAGER_CAPACITY; ++i)
-    if (bootstrap->slots[i].engine_live || bootstrap->slots[i].bound ||
-        bootstrap->slots[i].active)
+    if (bootstrap->slots[i].registered || bootstrap->slots[i].engine_live ||
+        bootstrap->slots[i].bound || bootstrap->slots[i].active)
       ++count;
   return count;
 }
