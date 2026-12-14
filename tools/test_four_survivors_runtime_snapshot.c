@@ -23,8 +23,9 @@ static bool add_player(FourSurvivorsSession *session, PlayerId id,
 }
 
 static bool bind_player(PlayerRuntimeRegistry *registry, PlayerId id,
-                        int slot, uint16_t dp, uint16_t record) {
-  return player_runtime_registry_bind(registry, id, slot, dp, record) ==
+                        int slot, uint16_t dp, uint16_t record, uint16_t weapon_record) {
+  return player_runtime_registry_bind(registry, id, slot, dp, record,
+                                      weapon_record) ==
          PLAYER_RUNTIME_BINDING_OK;
 }
 
@@ -45,8 +46,8 @@ static bool resolves_actual_actor_handles_and_positions(void) {
   player_runtime_registry_init(&registry);
   CHECK(add_player(&session, PLAYER_ID_P1, 10, true));
   CHECK(add_player(&session, PLAYER_ID_P3, 10, true));
-  CHECK(bind_player(&registry, PLAYER_ID_P1, 0, 0x2000, 0x185e));
-  CHECK(bind_player(&registry, PLAYER_ID_P3, 4, 0x2100, 0x1886));
+  CHECK(bind_player(&registry, PLAYER_ID_P1, 0, 0x2000, 0x185e, 0x1872));
+  CHECK(bind_player(&registry, PLAYER_ID_P3, 4, 0x2100, 0x1886, 0x189a));
   set_actor(&w, 0x185e, ACTOR_ACTIVE | ACTOR_DRAW, 321, 654);
   set_actor(&w, 0x1886, ACTOR_ACTIVE | ACTOR_DRAW, 900, 700);
   CHECK(four_survivors_runtime_snapshot_build(&session, &registry, &w,
@@ -94,7 +95,7 @@ static bool health_zero_and_missing_actor_flags_remove_targetability(void) {
   CHECK(add_player(&session, PLAYER_ID_P1, 0, true));
   CHECK(add_player(&session, PLAYER_ID_P2, 10, true));
   CHECK(bind_player(&registry, PLAYER_ID_P1, 0, 0x2000, 0x185e));
-  CHECK(bind_player(&registry, PLAYER_ID_P2, 2, 0x2080, 0x1872));
+  CHECK(bind_player(&registry, PLAYER_ID_P2, 2, 0x2080, 0x1872, 0x1886));
   set_actor(&w, 0x185e, ACTOR_ACTIVE | ACTOR_DRAW, 100, 100);
   set_actor(&w, 0x1872, ACTOR_ACTIVE, 200, 200);
   CHECK(four_survivors_runtime_snapshot_build(&session, &registry, &w,
@@ -115,7 +116,7 @@ static bool screen_space_actor_is_not_a_world_position(void) {
   four_survivors_session_init(&session);
   player_runtime_registry_init(&registry);
   CHECK(add_player(&session, PLAYER_ID_P4, 10, true));
-  CHECK(bind_player(&registry, PLAYER_ID_P4, 6, 0x2180, 0x1aca));
+  CHECK(bind_player(&registry, PLAYER_ID_P4, 6, 0x2180, 0x1aca, 0x1ab6));
   set_actor(&w, 0x1aca, ACTOR_ACTIVE | ACTOR_DRAW | ACTOR_SCREEN_SPACE,
             500, 500);
   CHECK(four_survivors_runtime_snapshot_build(&session, &registry, &w,
