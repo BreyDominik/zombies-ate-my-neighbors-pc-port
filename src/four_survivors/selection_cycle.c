@@ -37,6 +37,16 @@ SelectionCycleResult selection_cycle_request(SelectionCycleQueue *queue,
   return SELECTION_CYCLE_OK;
 }
 
+SelectionCycleResult selection_cycle_clear_player(SelectionCycleQueue *queue,
+                                                   PlayerId player) {
+  if (queue == NULL) return SELECTION_CYCLE_ERROR_NULL_ARGUMENT;
+  if (!player_valid(player)) return SELECTION_CYCLE_ERROR_INVALID_PLAYER;
+  queue->steps[(size_t)player][SELECTION_CYCLE_WEAPON] = 0;
+  queue->steps[(size_t)player][SELECTION_CYCLE_ITEM] = 0;
+  queue->ttl[(size_t)player] = 0;
+  return SELECTION_CYCLE_OK;
+}
+
 SelectionCycleResult selection_cycle_age(SelectionCycleQueue *queue) {
   size_t player;
   if (queue == NULL) return SELECTION_CYCLE_ERROR_NULL_ARGUMENT;
