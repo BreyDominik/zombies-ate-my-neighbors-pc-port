@@ -158,6 +158,34 @@ static bool failed_engine_teardown_retains_handles_for_safe_retry(void) {
   return true;
 }
 
+static bool failed_cleanup_after_binding_rejection_retains_orphan_for_retry(void) {
+  PlayerRuntimeBootstrap bootstrap;
+  FourSurvivorsSession session;
+  PlayerRuntimeRegistry registry;
+  MockEngine engine = {
+      .alias_second_player = true,
+      .destroy_failures_remaining = 1u};
+  CHECK(setup(&bootstrap, &session, &registry, &engine));
+  CHECK(player_runtime_bootstrap_start(
+            &bootstrap, PLAYER_ID_P1, 0, 2, 100) ==
+        PLAYER_RUNTIME_BOOTSTRAP_OK);
+  CHECK(player_runtime_bootstrap_start(
+            &bootstrap, PLAYER_ID_P2, 0, 2, 100) ==
+        PLAYER_RUNTIME_BOOTSTRAP_ERROR_ENGINE_TEARDOWN_PENDING);
+  const PlayerRuntimeBootstrapSlot *pending =
+      player_runtime_bootstrap_get(&bootstrap, PLAYER_ID_P2);
+  CHECK(pending != NULL && pending->registered && pending->engine_live &&
+        !pending->bound && !pending->active);
+  CHECK(player_runtime_bootstrap_live_count(&bootstrap) == 2u);
+  CHECK(player_runtime_bootstrap_stop(&bootstrap, PLAYER_ID_P2) ==
+        PLAYER_RUNTIME_BOOTSTRAP_OK);
+  CHECK(four_survivors_session_get_player(&session, PLAYER_ID_P2) == NULL);
+  CHECK(player_runtime_registry_get(&registry, PLAYER_ID_P1) != NULL);
+  CHECK(player_runtime_bootstrap_stop(&bootstrap, PLAYER_ID_P1) ==
+        PLAYER_RUNTIME_BOOTSTRAP_OK);
+  return true;
+}
+
 static bool can_start_four_independent_players(void) {
   PlayerRuntimeBootstrap bootstrap;
   FourSurvivorsSession session;
@@ -202,6 +230,8 @@ static bool rejects_duplicate_start_and_invalid_arguments(void) {
         PLAYER_RUNTIME_BOOTSTRAP_OK);
   CHECK(player_runtime_bootstrap_stop(&bootstrap, PLAYER_ID_P4) ==
         PLAYER_RUNTIME_BOOTSTRAP_ERROR_NOT_STARTED);
+  CHECK(player_runtime_bootstrap_stop(NULL, PLAYER_ID_P1) ==
+        PLAYER_RUNTIME_BOOTSTRAP_ERROR_NULL_ARGUMENT);
   return true;
 }
 
@@ -211,6 +241,7 @@ int main(void) {
       {"engine_create_failure_rolls_back_session_registration", engine_create_failure_rolls_back_session_registration},
       {"invalid_and_aliased_handles_trigger_cleanup_and_rollback", invalid_and_aliased_handles_trigger_cleanup_and_rollback},
       {"failed_engine_teardown_retains_handles_for_safe_retry", failed_engine_teardown_retains_handles_for_safe_retry},
+      {"failed_cleanup_after_binding_rejection_retains_orphan_for_retry", failed_cleanup_after_binding_rejection_retains_orphan_for_retry},
       {"can_start_four_independent_players", can_start_four_independent_players},
       {"rejects_duplicate_start_and_invalid_arguments", rejects_duplicate_start_and_invalid_arguments},
   };
