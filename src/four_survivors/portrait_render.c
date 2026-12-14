@@ -2,7 +2,7 @@
 
 #include <stddef.h>
 
-static bool portrait_destination_fits_legacy_map(uint16_t offset) {
+static bool portrait_destination_fits_legacy_copy_region(uint16_t offset) {
   const uint32_t end = (uint32_t)offset +
       (uint32_t)(PORTRAIT_ROWS - 1) * PORTRAIT_MAP_ROW +
       PORTRAIT_ROW_BYTES;
