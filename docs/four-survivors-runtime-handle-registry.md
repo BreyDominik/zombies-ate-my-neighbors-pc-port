@@ -23,6 +23,10 @@ Both actor records must be retained independently. The original `player_page_rec
 
 `runtime_thread_handle.*` provides a read-only capture helper for the result of `thread_spawn_low(..., PLAYER_THREAD, ...)`. Given the returned doubled scheduler-slot offset, it verifies that the slot is live, that its recorded entry and bank are the player-thread entry `$80:CDF4`, that the saved initial stack pointer matches the ROM's per-slot stack table, and that the direct-page value in the new thread's stack frame matches the ROM's per-slot direct-page table. It also checks the audited low-slot direct-page range/alignment. Six synthetic-ROM tests cover slot zero and a nonzero slot, inactive/invalid slots, wrong thread entry, stack/direct-page mismatch, missing tables and invalid arguments. The helper captures rather than derives the direct page; it does not create the thread or make the player body native.
 
+## Validating the player/weapon actor pair
+
+`runtime_actor_pair.*` validates the two returned actor-record offsets against live WRAM before they are bound: the scheduler slot must still be live, both offsets must be aligned members of the 32-record array, both records must carry the active flag, both `ACTOR_THREAD` fields must equal the exact scheduler-slot offset, and both records must be reachable from `W_ACTOR_LIST_HEAD`. The list walk is bounded to 32 entries and fails closed on invalid links or cycles. Seven synthetic-WRAM tests cover valid ownership, invalid/inactive threads, invalid/aliased/inactive records, foreign ownership, unlinked records and corrupt lists. This validates ownership and list membership; it does not initialize player behavior or collision semantics.
+
 ## Lifecycle contract
 
 1. The engine creates the player thread and captures the actual scheduler slot.
