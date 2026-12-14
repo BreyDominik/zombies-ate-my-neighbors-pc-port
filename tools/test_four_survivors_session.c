@@ -195,6 +195,42 @@ static bool published_actions_dispatch_once_and_reset_on_deactivate(void) {
   return true;
 }
 
+static bool gamepad_disconnect_clears_action_edges_and_pending_cycles(void) {
+  FourSurvivorsSession session;
+  PlayerInputSample sample = {0};
+  four_survivors_session_init(&session);
+  CHECK(four_survivors_session_register_player(&session, PLAYER_ID_P3, 0u,
+                                               2u, 10u) ==
+        FOUR_SURVIVORS_SESSION_OK);
+  CHECK(four_survivors_session_activate_player(&session, PLAYER_ID_P3) ==
+        FOUR_SURVIVORS_SESSION_OK);
+  CHECK(four_survivors_session_assign_gamepad(&session, PLAYER_ID_P3, 33) ==
+        FOUR_SURVIVORS_SESSION_OK);
+  CHECK(four_survivors_session_begin_frame(&session) ==
+        FOUR_SURVIVORS_SESSION_OK);
+  sample.valid = true;
+  sample.actions = PLAYER_ACTION_CYCLE_WEAPON;
+  CHECK(four_survivors_session_publish_input(&session, PLAYER_ID_P3, &sample) ==
+        FOUR_SURVIVORS_SESSION_OK);
+  CHECK(selection_cycle_pending(&session.selection_cycle, PLAYER_ID_P3,
+                                SELECTION_CYCLE_WEAPON) == 1);
+  CHECK(four_survivors_session_disconnect_gamepad(&session, 33) ==
+        FOUR_SURVIVORS_SESSION_OK);
+  CHECK(selection_cycle_pending(&session.selection_cycle, PLAYER_ID_P3,
+                                SELECTION_CYCLE_WEAPON) == 0);
+  CHECK(session.action_dispatcher.previous_actions[PLAYER_ID_P3] == 0u);
+  CHECK(four_survivors_session_get_input(&session, PLAYER_ID_P3) == NULL);
+  CHECK(four_survivors_session_assign_gamepad(&session, PLAYER_ID_P3, 33) ==
+        FOUR_SURVIVORS_SESSION_OK);
+  CHECK(four_survivors_session_begin_frame(&session) ==
+        FOUR_SURVIVORS_SESSION_OK);
+  CHECK(four_survivors_session_publish_input(&session, PLAYER_ID_P3, &sample) ==
+        FOUR_SURVIVORS_SESSION_OK);
+  CHECK(selection_cycle_pending(&session.selection_cycle, PLAYER_ID_P3,
+                                SELECTION_CYCLE_WEAPON) == 1);
+  return true;
+}
+
 int main(void) {
   const struct { const char *name; bool (*run)(void); } tests[] = {
       {"registration_initializes_all_player_stores", registration_initializes_all_player_stores},
@@ -204,6 +240,7 @@ int main(void) {
       {"session_frame_ages_selection_requests", session_frame_ages_selection_requests},
       {"invalid_arguments_are_rejected", invalid_arguments_are_rejected},
       {"published_actions_dispatch_once_and_reset_on_deactivate", published_actions_dispatch_once_and_reset_on_deactivate},
+      {"gamepad_disconnect_clears_action_edges_and_pending_cycles", gamepad_disconnect_clears_action_edges_and_pending_cycles},
   };
   unsigned passed = 0;
   for (size_t i = 0; i < sizeof tests / sizeof tests[0]; ++i) {
