@@ -2,6 +2,13 @@
 
 #include <stddef.h>
 
+static bool portrait_destination_fits_legacy_map(uint16_t offset) {
+  const uint32_t end = (uint32_t)offset +
+      (uint32_t)(PORTRAIT_ROWS - 1) * PORTRAIT_MAP_ROW +
+      PORTRAIT_ROW_BYTES;
+  return end <= 0x0400u;
+}
+
 static bool portrait_map_regions_overlap(uint16_t a, uint16_t b) {
   for (uint32_t row_a = 0; row_a < PORTRAIT_ROWS; ++row_a) {
     const uint32_t start_a = (uint32_t)a + row_a * PORTRAIT_MAP_ROW;
@@ -42,18 +49,13 @@ static bool portrait_destinations_overlap(
 static bool portrait_plan_valid(const FourSurvivorsPortraitPlan *plan) {
   for (size_t i = 0; i < PLAYER_MANAGER_CAPACITY; ++i) {
     if ((plan->ready[i] && !plan->joined[i]) ||
-        (plan->portrait_visible[i] && !plan->joined[i]) ||
-        !portrait_copy_at_supported(0, plan->tilemap_offset[i]))
+        (plan->portrait_visible[i] && !plan->joined[i]))
       return false;
     if (plan->portrait_visible[i] &&
-        !portrait_copy_at_supported(plan->portrait_x[i],
-                                    plan->tilemap_offset[i]))
+        (!portrait_copy_at_supported(plan->portrait_x[i],
+                                     plan->tilemap_offset[i]) ||
+         !portrait_destination_fits_legacy_map(plan->tilemap_offset[i])))
       return false;
-    for (size_t j = 0; j < i; ++j) {
-      if (portrait_map_regions_overlap(plan->tilemap_offset[i],
-                                       plan->tilemap_offset[j]))
-        return false;
-    }
   }
   return !portrait_destinations_overlap(plan);
 }
