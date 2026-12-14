@@ -56,6 +56,21 @@ static void test_request_refreshes_only_its_player_ttl(void) {
   assert(selection_cycle_pending(&q, PLAYER_ID_P2, SELECTION_CYCLE_ITEM) == 0);
 }
 
+static void test_clear_player_isolated_and_resets_expiry(void) {
+  SelectionCycleQueue q;
+  selection_cycle_init(&q);
+  selection_cycle_request(&q, PLAYER_ID_P1, SELECTION_CYCLE_WEAPON, 1);
+  selection_cycle_request(&q, PLAYER_ID_P3, SELECTION_CYCLE_ITEM, -1);
+  assert(selection_cycle_clear_player(&q, PLAYER_ID_P1) == SELECTION_CYCLE_OK);
+  assert(selection_cycle_pending(&q, PLAYER_ID_P1, SELECTION_CYCLE_WEAPON) == 0);
+  assert(selection_cycle_pending(&q, PLAYER_ID_P3, SELECTION_CYCLE_ITEM) == -1);
+  for (int i = 0; i < SELECTION_CYCLE_TTL_FRAMES; ++i)
+    selection_cycle_age(&q);
+  assert(selection_cycle_pending(&q, PLAYER_ID_P3, SELECTION_CYCLE_ITEM) == 0);
+  assert(selection_cycle_clear_player(&q, (PlayerId)9) ==
+         SELECTION_CYCLE_ERROR_INVALID_PLAYER);
+}
+
 static void test_take_consumes_one_step_toward_zero(void) {
   SelectionCycleQueue q;
   selection_cycle_init(&q);
@@ -78,7 +93,7 @@ static void test_save_restore_and_validation_are_atomic(void) {
   assert(selection_cycle_restore(&q, saved) == SELECTION_CYCLE_OK);
   assert(selection_cycle_pending(&q, PLAYER_ID_P3, SELECTION_CYCLE_ITEM) == -1);
   invalid[PLAYER_ID_P3][SELECTION_CYCLE_ITEM] = 4;
-  assert(selection_cycle_restore(&q, invalid) == SELECTION_CYCLE_ERROR_INVALID_DIRECTION);
+  assert(selection_cycle_restore(&q, invalid) == SELECTION_CYCLE_ERROR_INVALID_SNAPSHOT);
   assert(selection_cycle_pending(&q, PLAYER_ID_P3, SELECTION_CYCLE_ITEM) == -1);
 }
 
@@ -99,8 +114,9 @@ int main(void) {
   test_ttl_expiry_is_per_player();
   test_request_refreshes_only_its_player_ttl();
   test_take_consumes_one_step_toward_zero();
+  test_clear_player_isolated_and_resets_expiry();
   test_save_restore_and_validation_are_atomic();
   test_invalid_arguments();
-  puts("Four Survivors selection cycle: 7/7 tests passed");
+  puts("Four Survivors selection cycle: 8/8 tests passed");
   return 0;
 }
