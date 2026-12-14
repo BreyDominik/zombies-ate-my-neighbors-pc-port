@@ -182,6 +182,7 @@ FourSurvivorsSessionResult four_survivors_session_begin_frame(
   if (session == NULL) return FOUR_SURVIVORS_SESSION_ERROR_NULL_ARGUMENT;
   if (input_manager_begin_frame(&session->input) != INPUT_MANAGER_OK)
     return FOUR_SURVIVORS_SESSION_ERROR_INPUT_REJECTED;
+  player_action_dispatcher_begin_frame(&session->action_dispatcher);
   return selection_cycle_age(&session->selection_cycle) == SELECTION_CYCLE_OK
              ? FOUR_SURVIVORS_SESSION_OK
              : FOUR_SURVIVORS_SESSION_ERROR_STATE_REJECTED;
@@ -230,6 +231,15 @@ const PlayerGameplayState *four_survivors_session_get_gameplay(
       !player_registered(session, player))
     return NULL;
   return player_gameplay_get(&session->gameplay, player);
+}
+
+uint32_t four_survivors_session_get_pressed_actions(
+    const FourSurvivorsSession *session, PlayerId player) {
+  if (session == NULL || !player_id_valid(player) ||
+      !player_active(session, player))
+    return 0u;
+  return player_action_dispatcher_get_pressed(&session->action_dispatcher,
+                                              player);
 }
 
 const PlayerInputSample *four_survivors_session_get_input(
