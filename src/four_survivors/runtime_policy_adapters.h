@@ -2,6 +2,7 @@
 #define ZAMN_FOUR_SURVIVORS_RUNTIME_POLICY_ADAPTERS_H
 
 #include "camera_group.h"
+#include "camera_manager.h"
 #include "enemy_spawn_select.h"
 #include "runtime_snapshot.h"
 #include "spawn_plan.h"
@@ -39,6 +40,10 @@ PlayerTargetResult player_target_select_from_runtime(
     int32_t origin_x, int32_t origin_y,
     const FourSurvivorsRuntimeSnapshot *snapshot,
     PlayerId current_target, uint64_t switch_margin);
+
+CameraManagerResult camera_manager_update_from_runtime(
+    CameraManager *manager, const FourSurvivorsRuntimeSnapshot *snapshot,
+    CameraManagerFrame *out_frame);
 
 bool camera_group_fit_metric_from_runtime(
     const FourSurvivorsRuntimeSnapshot *snapshot,
