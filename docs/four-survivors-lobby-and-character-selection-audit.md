@@ -41,6 +41,18 @@ menus_portraits_first() and menus_portraits_second() each read exactly one of th
 
 The native `portrait_copy_supported(x, y)` guard accepts only doubled character indices `x = 0` or `x = 4`, with portrait screen sides `y = 0` or `y = 2`. Since `portrait_ask()` doubles the selected character ID before the copy call, the two IDs accepted by this portrait path are 0 and 2. `portrait_sprites_begin()` also allocates exactly two display records, and `portrait_copy()` obtains the destination map offset from the two-entry `PORTRAIT_PLACES` table. Four Survivors has a ROM-independent selection-state helper exposing the two verified portrait IDs, with duplicate policy supplied explicitly by its caller. The existing renderer therefore does not support P3/P4 portrait positions; a separate four-position lobby renderer/layout is required.
 
+### Portrait-copy data contract
+
+The port's `frontend.h` identifies the original tables and copy geometry:
+
+- `PORTRAIT_PICTURES = $9AA4`: one four-byte far pointer per portrait; the character index is doubled before the routine, so supported X offsets are 0 and 4.
+- `PORTRAIT_PLACES = $9AAC`: destination map offsets indexed by doubled screen side, with only Y offsets 0 and 2 accepted.
+- The table bank is supplied by the caller as DB; the copy routine reads the source far pointer from that bank.
+- Copy destination begins at `PORTRAIT_MAP_AT = $6502` plus the table-provided offset.
+- Each portrait copies 16 rows of 0x1A bytes, advancing the destination by 0x40 bytes per row.
+
+The pointer/table addresses and copy dimensions are source-audited; actual pointer contents and the exact tilemap destinations still require the user's local ROM for extraction. A future four-position renderer can reuse the verified source portrait IDs and copy dimensions, but must provide independently validated destination offsets and a layout that does not overlap other menu data. It must not index `PORTRAIT_PLACES` with y=4 or y=6, because the original guard and table only define two destinations.
+
 ## 3. WRAM lifetime alias: character choices become score-side ownership
 
 W_PLAYERS_CHARACTERS (menus.h) and W_SCORE_SLOT_SIDE (wram.h) both name WRAM address 0x1e84.
