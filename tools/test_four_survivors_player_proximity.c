@@ -128,7 +128,8 @@ int main(void) {
   test_ties_resolve_in_stable_player_order();
   test_axis_span_is_strict_on_both_axes();
   test_axis_span_returns_nearest_eligible_partner();
-  test_any_above_uses_strict_vertical_comparison();\n  test_tether_requires_strict_manhattan_closure();
+  test_any_above_uses_strict_vertical_comparison();
+  test_tether_requires_strict_manhattan_closure();
   test_extreme_coordinates_do_not_overflow();
   test_null_candidates_and_zero_span_fail_closed();
   puts("Four Survivors player proximity: 9/9 tests passed");
