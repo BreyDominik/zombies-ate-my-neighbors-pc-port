@@ -23,6 +23,7 @@ void four_survivors_session_init(FourSurvivorsSession *session) {
   player_state_store_init(&session->score_lives);
   player_gameplay_store_init(&session->gameplay);
   input_manager_init(&session->input);
+  player_action_dispatcher_init(&session->action_dispatcher);
   selection_cycle_init(&session->selection_cycle);
 }
 
@@ -68,6 +69,7 @@ FourSurvivorsSessionResult four_survivors_session_unregister_player(
 
   (void)input_frame_clear_player(&session->input.frame, player);
   (void)selection_cycle_clear_player(&session->selection_cycle, player);
+  player_action_dispatcher_clear_player(&session->action_dispatcher, player);
   const InputPlayerBinding *binding =
       input_manager_get_binding(&session->input, player);
   if (binding != NULL && binding->gamepad_assigned)
@@ -106,6 +108,7 @@ FourSurvivorsSessionResult four_survivors_session_deactivate_player(
 
   (void)input_frame_clear_player(&session->input.frame, player);
   (void)selection_cycle_clear_player(&session->selection_cycle, player);
+  player_action_dispatcher_clear_player(&session->action_dispatcher, player);
   return player_manager_deactivate(&session->players, player) == PLAYER_MANAGER_OK
              ? FOUR_SURVIVORS_SESSION_OK
              : FOUR_SURVIVORS_SESSION_ERROR_STATE_REJECTED;
@@ -166,10 +169,17 @@ FourSurvivorsSessionResult four_survivors_session_publish_input(
     return FOUR_SURVIVORS_SESSION_ERROR_NOT_REGISTERED;
   if (!player_active(session, player))
     return FOUR_SURVIVORS_SESSION_ERROR_NOT_ACTIVE;
-  return input_manager_publish_sample(&session->input, player, sample) ==
-                 INPUT_MANAGER_OK
+  if (input_manager_publish_sample(&session->input, player, sample) !=
+      INPUT_MANAGER_OK)
+    return FOUR_SURVIVORS_SESSION_ERROR_INPUT_REJECTED;
+
+  uint32_t pressed_actions = 0;
+  return player_action_dispatch(&session->action_dispatcher,
+                                &session->selection_cycle, player,
+                                sample->actions, &pressed_actions) ==
+                 PLAYER_ACTION_DISPATCH_OK
              ? FOUR_SURVIVORS_SESSION_OK
-             : FOUR_SURVIVORS_SESSION_ERROR_INPUT_REJECTED;
+             : FOUR_SURVIVORS_SESSION_ERROR_STATE_REJECTED;
 }
 
 const Player *four_survivors_session_get_player(
