@@ -142,6 +142,32 @@ static void test_invalid_arguments_are_rejected(void) {
   assert(character_selection_selected_count(NULL) == 0u);
 }
 
+static void test_original_two_portrait_ids_can_be_shared_by_four_players(void) {
+  static const uint16_t original_ids[] = {0u, 2u};
+  const CharacterSelectionCatalog original_catalog = {
+      original_ids, sizeof original_ids / sizeof original_ids[0], true};
+  CharacterSelection selection;
+  uint16_t id = 0;
+
+  assert(character_selection_init(&selection, &original_catalog) ==
+         CHARACTER_SELECTION_OK);
+  assert(character_selection_set(&selection, PLAYER_ID_P1, 0u) ==
+         CHARACTER_SELECTION_OK);
+  assert(character_selection_set(&selection, PLAYER_ID_P2, 2u) ==
+         CHARACTER_SELECTION_OK);
+  assert(character_selection_set(&selection, PLAYER_ID_P3, 0u) ==
+         CHARACTER_SELECTION_OK);
+  assert(character_selection_set(&selection, PLAYER_ID_P4, 2u) ==
+         CHARACTER_SELECTION_OK);
+  assert(character_selection_selected_count(&selection) == 4u);
+  assert(character_selection_get(&selection, PLAYER_ID_P3, &id) ==
+         CHARACTER_SELECTION_OK);
+  assert(id == 0u);
+  assert(character_selection_get(&selection, PLAYER_ID_P4, &id) ==
+         CHARACTER_SELECTION_OK);
+  assert(id == 2u);
+}
+
 int main(void) {
   test_four_players_select_independently();
   test_duplicate_policy_is_configurable();
@@ -150,6 +176,7 @@ int main(void) {
   test_clear_is_player_local();
   test_invalid_catalogs_are_rejected();
   test_invalid_arguments_are_rejected();
-  puts("Four Survivors character selection: 7/7 tests passed");
+  test_original_two_portrait_ids_can_be_shared_by_four_players();
+  puts("Four Survivors character selection: 8/8 tests passed");
   return 0;
 }
