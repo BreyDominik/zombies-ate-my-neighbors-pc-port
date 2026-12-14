@@ -13,6 +13,7 @@
 - The age operation is called once per game frame. When one player's timer expires, both of that player's channels are cleared; other players are unaffected.
 - `take()` consumes exactly one step in the pending direction and moves the count one unit toward zero.
 - Save/restore copies pending steps. Restore validates the entire matrix before changing queue state and resets expiry to 12 for players with pending work.
+- The queue is owned by `FourSurvivorsSession`; session frame advancement ages it, and player deactivation/unregistration clears that player's pending requests.
 - Invalid player/channel/direction inputs fail closed; invalid restore is atomic.
 
 The 12-frame expiry and three-request saturation match the constants documented for the original frontend queue. The implementation gives Four Survivors four independent logical entries rather than reusing the legacy two-entry array.
