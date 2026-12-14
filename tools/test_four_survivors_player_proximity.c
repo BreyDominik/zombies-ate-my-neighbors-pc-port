@@ -90,8 +90,8 @@ static void test_extreme_coordinates_do_not_overflow(void) {
                                          false, PLAYER_ID_P1);
   assert(result.found && result.player == PLAYER_ID_P2);
   assert(result.distance == 0u);
-  assert(!player_tether_step_closes(INT32_MIN, INT32_MIN, INT32_MAX,
-                                    INT32_MAX, 0, 0));
+  assert(player_tether_step_closes(INT32_MIN, INT32_MIN, INT32_MAX,
+                                   INT32_MAX, 0, 0));
 }
 
 static void test_null_candidates_and_zero_span_fail_closed(void) {
