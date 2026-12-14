@@ -1,0 +1,45 @@
+# Player runtime handle registry
+
+## Purpose
+
+The engine allocates three different resources for a live player actor:
+
+- a scheduler slot returned by `thread_spawn_low`;
+- a direct-page address obtained from the scheduler's ROM-backed thread tables;
+- an actor display-record offset returned by the OAM allocator.
+
+These are runtime handles, not values derivable from logical PlayerId. The registry retains the actual values after the engine has allocated them and rejects aliasing between players.
+
+## Validated geometry
+
+- Low-priority player-thread allocation scans 15 slots and returns doubled byte offsets 0 through 28, inclusive.
+- Actor display records begin at WRAM offset `0x185e`, with 32 records of `0x14` bytes. Valid record offsets therefore run from `0x185e` through `0x1aca`, inclusive, at that stride.
+- Direct-page addresses are treated as opaque 16-bit aligned values. The registry does not derive them from scheduler slots or player IDs.
+
+## Lifecycle contract
+
+1. The engine creates the player thread and captures the actual scheduler slot.
+2. The engine obtains the direct-page address from the actual thread allocation/runtime table.
+3. The actor's own thread allocates its display record and captures the returned record offset.
+4. Only after all three handles exist does the caller bind them to the logical PlayerId.
+5. If any allocation fails, the caller must unwind already-created resources before exposing the player as runtime-bound.
+6. During teardown, the engine must first free the actor record through its owner thread and terminate/release the scheduler thread using the real scheduler lifecycle. Only after successful teardown should it call registry unbind with all three exact handles.
+
+The registry's unbind operation compares all handles. A stale teardown request cannot erase a newer binding that reused the same logical PlayerId.
+
+## Safety properties
+
+- Rejects scheduler slots outside the low-spawn range or with invalid alignment.
+- Rejects direct-page addresses that are not word-aligned.
+- Rejects actor record offsets outside the audited 32-record array or not on a record boundary.
+- Prevents two logical players from sharing a scheduler slot, direct page or actor record.
+- Does not modify an existing binding if a duplicate or invalid bind is attempted.
+- Does not permit stale handle tuples to unbind a current player.
+
+## Explicit non-goals
+
+This module does not allocate or free engine resources, read/write WRAM, start threads, create actors, configure collision IDs, draw OAM, or provide a native player-thread entry point. It is an ownership registry for a future engine adapter, not evidence that P3/P4 actors can already run.
+
+## Tests
+
+Six ROM-free tests cover binding real opaque values, invalid handles, alias prevention, duplicate identity, stale teardown and invalid arguments. The headless workflow compiles with warnings as errors and runs the tests without SDL or a ROM.
