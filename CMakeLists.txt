@@ -658,6 +658,20 @@ add_executable(zamn_test_four_survivors_runtime_bootstrap
 target_link_libraries(zamn_test_four_survivors_runtime_bootstrap
   PRIVATE zamn_four_survivors_runtime_bootstrap)
 
+add_library(zamn_four_survivors_spawn_candidate_validation STATIC
+  src/four_survivors/spawn_candidate_validation.c)
+target_include_directories(zamn_four_survivors_spawn_candidate_validation
+  PUBLIC src/four_survivors)
+target_link_libraries(zamn_four_survivors_spawn_candidate_validation
+  PUBLIC zamn_four_survivors_spawn_actor_snapshot
+         zamn_four_survivors_spawn_terrain
+         zamn_four_survivors_spawn_clearance)
+
+add_executable(zamn_test_four_survivors_spawn_candidate_validation
+  tools/test_four_survivors_spawn_candidate_validation.c)
+target_link_libraries(zamn_test_four_survivors_spawn_candidate_validation
+  PRIVATE zamn_four_survivors_spawn_candidate_validation)
+
 add_library(zamn_four_survivors_camera_group STATIC
   src/four_survivors/camera_group.c)
 target_include_directories(zamn_four_survivors_camera_group
