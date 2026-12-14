@@ -56,6 +56,8 @@ CameraLayoutResult camera_layout_validate(
         return CAMERA_LAYOUT_ERROR_OVERLAPPING_VIEWPORTS;
     }
   }
+  if ((assigned & (uint8_t)~required_player_mask) != 0u)
+    return CAMERA_LAYOUT_ERROR_UNEXPECTED_PLAYER;
   if (assigned != required_player_mask)
     return CAMERA_LAYOUT_ERROR_MISSING_PLAYER;
   return CAMERA_LAYOUT_OK;
