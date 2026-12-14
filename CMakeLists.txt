@@ -578,7 +578,8 @@ target_include_directories(zamn_four_survivors_runtime_policy_adapters
 target_link_libraries(zamn_four_survivors_runtime_policy_adapters
   PUBLIC zamn_four_survivors_runtime_snapshot
          zamn_four_survivors_target_select
-         zamn_four_survivors_camera_group)
+         zamn_four_survivors_camera_group
+         zamn_four_survivors_spawn_plan)
 
 add_executable(zamn_test_four_survivors_runtime_policy_adapters
   tools/test_four_survivors_runtime_policy_adapters.c)
