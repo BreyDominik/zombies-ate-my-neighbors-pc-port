@@ -149,3 +149,12 @@ No iniciar la expansión de `players_begin`, `players_seed`, `player_page_record
 ## Estado de ejecución
 
 Esta entrega es una auditoría estática basada en los archivos del repositorio y en los hallazgos técnicos documentados previamente. No afirma que el port compile, que las pruebas pasen ni que Four Survivors funcione dentro del juego. Esas comprobaciones requieren ejecutar el entorno y, para la validación integral, disponer de la ROM original local del usuario sin incorporarla al repositorio ni distribuirla.
+
+
+## Actualización de la auditoría: rescates y puntos de aparición
+
+La inspección de `src/assets/level.h` y `src/assets/level.c` confirma que el encabezado de cada nivel solo define dos pares de coordenadas de inicio: P1 en `+0x2a/+0x2c` y P2 en `+0x2e/+0x30`. Los campos siguientes ya corresponden a música y banco de muestras. P3/P4 necesitarán un sistema de aparición nativo con validación de terreno y colisiones.
+
+Respecto a rescates, `player_frame.c::level_goes_on()` solo consulta los contadores P1/P2. `level_end.c` contiene un incremento secundario en `$82:D492`, ligado a la bonificación que concede un vecino adicional al superar el umbral de puntuación. No es el evento ordinario de rescate. `victim_collide()` registra el reclamante y cierra la colisión, pero no incrementa esos contadores. El escritor ordinario sigue pendiente de trazado en la ROM de referencia.
+
+El procedimiento y los hallazgos completos están en `docs/rescue-and-spawn-record-trace.md`.
