@@ -5,6 +5,7 @@
 #include "player_gameplay_state.h"
 #include "player_manager.h"
 #include "player_state.h"
+#include "selection_cycle.h"
 
 #include <stdint.h>
 
@@ -21,6 +22,7 @@ typedef struct {
   PlayerStateStore score_lives;
   PlayerGameplayStateStore gameplay;
   InputManager input;
+  SelectionCycleQueue selection_cycle;
 } FourSurvivorsSession;
 
 typedef enum {
