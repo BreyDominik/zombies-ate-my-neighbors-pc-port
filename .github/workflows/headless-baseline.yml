@@ -49,3 +49,4 @@ jobs:
           ./build/zamn_test_four_survivors_target_select
           ./build/zamn_test_four_survivors_spawn_plan
           ./build/zamn_test_four_survivors_camera_group
+          ./build/zamn_test_four_survivors_hud_snapshot
