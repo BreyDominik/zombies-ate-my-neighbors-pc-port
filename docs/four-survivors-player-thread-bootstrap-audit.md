@@ -28,6 +28,12 @@ The generic native `record_begin()` in `src/port/begin.c` can allocate a display
 
 There is no corresponding native `player_begin()` routine in `begin.c`. The player-specific actor record setup is therefore still on the emulated-ROM side. The existing `player_page_records()` routine documents two separate actor allocations: the player display record at `PAGE_DP_RECORD` and the hand-weapon record at `PAGE_DP_WEAPON_RECORD`. It assigns the player record's position, thread owner, collision ID and draw flag; it separately assigns the weapon record's thread owner and collision ID, then clears the weapon collision ID and may set its metasprite bank. The native weapon-selection code later reads the player's record from `ACTOR_DP_RECORD` and updates its metasprite bank, but that is not a substitute for initial actor creation.
 
+### Player-page asset and identity tables
+
+`player_page_records_supported()` is an explicit two-player guard: it accepts only doubled side/player values 0 or 2 and rejects record pointers outside the actor-record area. `player_page_records()` then indexes ROM-resident tables for collision IDs (`PAGE_COLLIDE_IDS`, separately by side and player), inventory bases (`PAGE_INVENTORIES`), item bases (`PAGE_ITEMS`) and weapon-picture tables (`PAGE_WEAPON_PICTURES`, by side). These tables have only the original A/B entries. Simply relaxing the guard would read unrelated ROM data for P3/P4.
+
+The player page also retains distinct direct-page fields for the player record, weapon record, facing, selected weapon-picture table, position, weapon inventory and item inventory. A native four-player bootstrap therefore needs a native asset/identity configuration for each supplemental player and a native input/weapon/item path; it cannot be achieved by extending the current two-element WRAM index or by changing the guard alone.
+
 ## Initial state
 
 The native `players_seed()` routine currently handles two players and initializes the original defaults documented in `level_scene.h`: health 10, two lives, selected first weapon and eighth item, 150 shots of the first weapon, and one first-aid kit. The current code's two-player loop and its existing seed-copy behavior must remain unchanged for original sessions.
