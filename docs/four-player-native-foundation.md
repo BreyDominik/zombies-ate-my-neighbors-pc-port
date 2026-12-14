@@ -70,3 +70,13 @@ executable, compiled with `-Wall -Wextra -Wpedantic -Werror` on GCC/Clang.
 The store is not yet connected to the game's score, death, continue or rescue
 events. In particular, the legacy score/extra-life rules must be mapped before
 it becomes authoritative during gameplay.
+
+
+## Build finding during CI
+
+The first full headless CI attempt configured successfully and compiled the new
+Player Manager target, but stopped in the pre-existing
+`src/sound/driver.c::sound_use_driver()`: the file used `NULL` without
+including `<stddef.h>`. This was unrelated to Four Survivors. The independent
+port branch now adds the missing standard header so the complete headless build
+can proceed. A new CI run is pending; no successful full build is claimed yet.
