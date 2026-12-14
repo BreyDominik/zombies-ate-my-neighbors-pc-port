@@ -735,7 +735,7 @@ target_link_libraries(zamn_test_four_survivors_runtime_actor_pair
 add_library(zamn_four_survivors_runtime_actor_allocator STATIC
   src/four_survivors/runtime_actor_allocator.c)
 target_include_directories(zamn_four_survivors_runtime_actor_allocator
-  PUBLIC src)
+  PUBLIC src src/four_survivors)
 target_link_libraries(zamn_four_survivors_runtime_actor_allocator
   PUBLIC zamn_port)
 
