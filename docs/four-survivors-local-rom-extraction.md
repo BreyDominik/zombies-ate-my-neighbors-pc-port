@@ -33,7 +33,7 @@ The script runs the existing `zamn_assets level` and `zamn_assets actors` comman
 - All actor, victim, victim-tail spawn and object placement records.
 - ROM and asset-tool SHA-256 hashes for reproducibility.
 
-It writes 112 text reports, a manifest and `four-survivors-local-extracts.zip`. The archive contains reports only; it does not contain the ROM, extracted graphics, music or other copyrighted assets.
+It writes 112 non-empty text reports, a manifest and `four-survivors-local-extracts.zip`. Before creating the archive, the script verifies the report count and rejects empty outputs or nonzero tool exits. The archive contains reports only; it does not contain the ROM, extracted graphics, music or other copyrighted assets.
 
 Send the ZIP back in this conversation when it is available. The reports will let us inspect all original level start positions and placement data in one pass, without asking you to run 56 separate commands.
 
