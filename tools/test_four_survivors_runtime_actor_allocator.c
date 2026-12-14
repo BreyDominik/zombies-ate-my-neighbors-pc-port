@@ -127,12 +127,44 @@ static bool rollback_failure_returns_diagnostic_record(void) {
   return true;
 }
 
+
+static bool rejects_corrupt_actor_lists_without_mutation(void) {
+  Wram wram;
+  PlayerRuntimeActorAllocation allocation = {0};
+  setup_thread(&wram);
+  wram_w16(&wram, W_ACTOR_LIST_HEAD, 0x1234u);
+  CHECK(player_runtime_allocate_actor_pair(&wram, OWNER_SLOT, 0x80,
+                                           &allocation) ==
+        PLAYER_RUNTIME_ACTOR_ALLOCATOR_ERROR_CORRUPT_ACTOR_LIST);
+  CHECK(wram_r16(&wram, W_ACTOR_LIST_HEAD) == 0x1234u);
+
+  setup_thread(&wram);
+  wram_w16(&wram, FIRST_RECORD + ACTOR_FLAGS, ACTOR_ACTIVE);
+  wram_w16(&wram, FIRST_RECORD + ACTOR_THREAD, OWNER_SLOT);
+  CHECK(player_runtime_allocate_actor_pair(&wram, OWNER_SLOT, 0x80,
+                                           &allocation) ==
+        PLAYER_RUNTIME_ACTOR_ALLOCATOR_ERROR_CORRUPT_ACTOR_LIST);
+  CHECK(wram_r16(&wram, W_ACTOR_LIST_HEAD) == 0u);
+
+  setup_thread(&wram);
+  wram_w16(&wram, FIRST_RECORD + ACTOR_FLAGS, ACTOR_ACTIVE);
+  wram_w16(&wram, FIRST_RECORD + ACTOR_THREAD, OWNER_SLOT);
+  wram_w16(&wram, W_ACTOR_LIST_HEAD, FIRST_RECORD);
+  wram_w16(&wram, FIRST_RECORD + ACTOR_NEXT, FIRST_RECORD);
+  CHECK(player_runtime_allocate_actor_pair(&wram, OWNER_SLOT, 0x80,
+                                           &allocation) ==
+        PLAYER_RUNTIME_ACTOR_ALLOCATOR_ERROR_CORRUPT_ACTOR_LIST);
+  CHECK(wram_r16(&wram, W_ACTOR_LIST_HEAD) == FIRST_RECORD);
+  return true;
+}
+
 int main(void) {
   const struct { const char *name; bool (*run)(void); } tests[] = {
       {"allocates_two_distinct_owned_records", allocates_two_distinct_owned_records},
       {"rejects_invalid_or_unowned_scheduler", rejects_invalid_or_unowned_scheduler},
       {"full_actor_pool_leaves_list_unchanged", full_actor_pool_leaves_list_unchanged},
       {"second_allocation_failure_rolls_back_first", second_allocation_failure_rolls_back_first},
+      {"rejects_corrupt_actor_lists_without_mutation", rejects_corrupt_actor_lists_without_mutation},
       {"rollback_failure_returns_diagnostic_record", rollback_failure_returns_diagnostic_record},
   };
   unsigned passed = 0;
