@@ -661,6 +661,11 @@ add_executable(zamn_test_four_survivors_player_proximity
 target_link_libraries(zamn_test_four_survivors_player_proximity
   PRIVATE zamn_four_survivors_player_proximity)
 
+add_executable(zamn_test_four_survivors_portrait
+  tools/test_four_survivors_portrait.c)
+target_link_libraries(zamn_test_four_survivors_portrait
+  PRIVATE zamn_port)
+
 add_library(zamn_four_survivors_spawn_plan STATIC
   src/four_survivors/spawn_plan.c)
 target_include_directories(zamn_four_survivors_spawn_plan
