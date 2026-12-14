@@ -165,9 +165,11 @@ level of behavior it claims to preserve.
 
 ## 10. Current status
 
-- Gate A: Player Manager v0.1 implemented in isolation; CI test added, pending
-  execution.
-- Gate A: Input Manager, Player State Store integration, Spawn Manager,
-  Cooperative Logic, Camera Manager and HUD Manager remain separate tasks.
+- Gate A: Player Manager v0.1 and Player State Store v0.1 implemented in
+  isolation; their ROM-free test executables are included in headless CI,
+  pending execution.
+- Gate A: Input Manager, Spawn Manager, Cooperative Logic, Camera Manager and
+  HUD Manager remain separate tasks. Player State Store is not yet wired to
+  gameplay events.
 - Gates B–E: not started.
 - The existing P1/P2 engine path is unchanged by the native registry PR.
