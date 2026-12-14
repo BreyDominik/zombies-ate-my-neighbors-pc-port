@@ -40,3 +40,8 @@ Send the ZIP back in this conversation when it is available. The reports will le
 ## What this does not extract
 
 It does not extract the full character animation/metasprite tables, determine new P3/P4 spawn coordinates, or validate gameplay. Those require additional ROM-backed tracing after the level data is reviewed. No P3/P4 coordinates are invented by this script.
+
+
+## Automated validation
+
+The PowerShell parser check and a Windows CI end-to-end run with a mock asset executable both pass. The mock run exercises all 112 command invocations, report-count/nonempty checks, ZIP creation and verification that the ROM is not archived. This validates the script mechanics, not the user's ROM contents or the correctness of ROM-derived data. The actual extraction against the local cartridge remains pending.
