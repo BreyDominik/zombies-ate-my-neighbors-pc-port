@@ -32,8 +32,8 @@ Five synthetic tests cover portrait data copied from a synthetic ROM into a call
 
 ## Lobby-to-portrait render plan
 
-`portrait_plan.*` bridges the ROM-independent four-player lobby state to the frontend rendering primitives. For each joined player it reads the selected original portrait ID and maps ID 0 to the native copy selector 0, and ID 2 to selector 4. It carries caller-supplied tilemap offsets and four frame positions without inventing a layout. Unjoined slots retain their frame position but request no portrait copy.
+`portrait_plan.*` bridges the ROM-independent four-player lobby state to the frontend rendering primitives. For each joined player with a selected original character it maps ID 0 to native copy selector 0, and ID 2 to selector 4. Joined-but-unselected slots remain placeholders; unjoined slots retain their frame position but request no portrait copy. The plan also carries each slot's joined/ready state and caller-supplied tilemap offsets and four frame positions without inventing a layout.
 
-The plan builder is read-only and transactional: it validates all offsets and all joined-player selections into a temporary result, then publishes the plan only after every slot is valid. The caller can use the resulting plan with `portrait_copy_at()` and `portrait_sprites_begin_four()`. It does not copy ROM data, allocate actor records, or choose screen/tilemap coordinates.
+The plan builder is read-only and transactional: it validates all offsets and every available joined-player selection into a temporary result, then publishes the plan only after every slot is valid. Missing selections are an expected placeholder state, not an error. The caller can use the resulting plan with `portrait_copy_at()` and `portrait_sprites_begin_four()`. It does not copy ROM data, allocate actor records, or choose screen/tilemap coordinates.
 
-Five ROM-free tests cover original-ID mapping across P1–P4, unjoined slots, joined-but-unselected rejection, odd-offset rejection and invalid/uninitialized inputs.
+Six ROM-free tests cover original-ID mapping across P1–P4, unjoined slots, joined-but-unselected placeholders, ready-state propagation, odd-offset rejection and invalid/uninitialized inputs.
