@@ -37,7 +37,9 @@ typedef enum {
   CHARACTER_SELECTION_ERROR_INVALID_CATALOG,
   CHARACTER_SELECTION_ERROR_UNKNOWN_CHARACTER,
   CHARACTER_SELECTION_ERROR_DUPLICATE_CHARACTER,
-  CHARACTER_SELECTION_ERROR_NOT_SELECTED
+  CHARACTER_SELECTION_ERROR_NOT_SELECTED,
+  CHARACTER_SELECTION_ERROR_INVALID_DIRECTION,
+  CHARACTER_SELECTION_ERROR_NO_AVAILABLE_CHARACTER
 } CharacterSelectionResult;
 
 #define CHARACTER_SELECTION_ORIGINAL_CHARACTER_COUNT 2u
@@ -57,6 +59,10 @@ CharacterSelectionResult character_selection_set(
 
 CharacterSelectionResult character_selection_clear(
     CharacterSelection *selection, PlayerId player);
+
+CharacterSelectionResult character_selection_cycle(
+    CharacterSelection *selection, PlayerId player, int direction,
+    uint16_t *character_id);
 
 CharacterSelectionResult character_selection_get(
     const CharacterSelection *selection, PlayerId player,
