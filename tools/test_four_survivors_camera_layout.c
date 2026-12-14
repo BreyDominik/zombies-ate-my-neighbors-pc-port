@@ -97,6 +97,15 @@ static void test_rejects_invalid_masks_counts_and_numbers(void) {
          CAMERA_LAYOUT_ERROR_INVALID_SCREEN);
 }
 
+
+static void test_rejects_unexpected_player_assignments(void) {
+  const CameraViewportLayout layout = {
+      .viewport_count = 1u,
+      .viewports = {{0.0, 0.0, 1280.0, 720.0, 0x03u}}};
+  assert(camera_layout_validate(&layout, 1280.0, 720.0, 0x01u) ==
+         CAMERA_LAYOUT_ERROR_UNEXPECTED_PLAYER);
+}
+
 static void test_null_and_empty_requirements_fail_closed(void) {
   const CameraViewportLayout layout = {
       .viewport_count = 1u,
@@ -116,6 +125,7 @@ int main(void) {
   test_rejects_duplicate_and_missing_player_assignments();
   test_rejects_invalid_masks_counts_and_numbers();
   test_null_and_empty_requirements_fail_closed();
-  puts("Four Survivors camera layout validation: 8/8 tests passed");
+  test_rejects_unexpected_player_assignments();
+  puts("Four Survivors camera layout validation: 9/9 tests passed");
   return 0;
 }
