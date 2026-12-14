@@ -54,6 +54,7 @@ jobs:
           ./build/zamn_test_four_survivors_runtime_policy_adapters
           ./build/zamn_test_four_survivors_target_select
           ./build/zamn_test_four_survivors_player_proximity
+          ./build/zamn_test_four_survivors_enemy_spawn_select
           ./build/zamn_test_four_survivors_portrait
           ./build/zamn_test_four_survivors_spawn_plan
           ./build/zamn_test_four_survivors_spawn_terrain
