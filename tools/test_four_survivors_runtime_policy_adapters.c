@@ -214,6 +214,25 @@ static bool camera_fit_metric_adapter_fails_closed_without_players(void) {
   return true;
 }
 
+
+static bool proximity_u16_partner_adapter_preserves_world_wrap(void) {
+  FourSurvivorsRuntimeSnapshot snapshot = {0};
+  snapshot.players[PLAYER_ID_P1].id = PLAYER_ID_P1;
+  snapshot.players[PLAYER_ID_P1].position_valid = true;
+  snapshot.players[PLAYER_ID_P1].x = 65530;
+  snapshot.players[PLAYER_ID_P1].y = 0;
+  snapshot.players[PLAYER_ID_P2].id = PLAYER_ID_P2;
+  snapshot.players[PLAYER_ID_P2].position_valid = true;
+  snapshot.players[PLAYER_ID_P2].x = 4;
+  snapshot.players[PLAYER_ID_P2].y = 0;
+  const PlayerProximityResult partner =
+      player_proximity_nearest_within_axis_span_u16_from_runtime(
+          65530u, 0u, &snapshot, true, PLAYER_ID_P1, 0x80u);
+  CHECK(partner.found && partner.player == PLAYER_ID_P2);
+  CHECK(partner.distance == 10u);
+  return true;
+}
+
 int main(void) {
   const struct { const char *name; bool (*run)(void); } tests[] = {
       {"feeds_real_player_positions_into_ai_target_policy", feeds_real_player_positions_into_ai_target_policy},
@@ -227,6 +246,7 @@ int main(void) {
       {"proximity_partner_adapter_uses_strict_axis_span", proximity_partner_adapter_uses_strict_axis_span},
       {"camera_fit_metric_adapter_uses_all_runtime_players", camera_fit_metric_adapter_uses_all_runtime_players},
       {"camera_fit_metric_adapter_fails_closed_without_players", camera_fit_metric_adapter_fails_closed_without_players},
+      {"proximity_u16_partner_adapter_preserves_world_wrap", proximity_u16_partner_adapter_preserves_world_wrap},
   };
   unsigned passed = 0;
   for (size_t i = 0; i < sizeof tests / sizeof tests[0]; ++i) {
