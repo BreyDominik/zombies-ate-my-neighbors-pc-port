@@ -145,6 +145,23 @@ static bool proximity_partner_adapter_uses_strict_axis_span(void) {
   return true;
 }
 
+static bool martian_vertical_query_uses_all_present_runtime_players(void) {
+  FourSurvivorsRuntimeSnapshot snapshot = {0};
+  snapshot.players[0] = (PlayerRuntimeSnapshot){
+      .id = PLAYER_ID_P1, .position_valid = true, .y = 100};
+  snapshot.players[1] = (PlayerRuntimeSnapshot){
+      .id = PLAYER_ID_P2, .position_valid = true, .y = 200};
+  snapshot.players[2] = (PlayerRuntimeSnapshot){
+      .id = PLAYER_ID_P3, .position_valid = true, .y = 99};
+  snapshot.players[3] = (PlayerRuntimeSnapshot){
+      .id = PLAYER_ID_P4, .position_valid = false, .y = 0};
+  CHECK(player_proximity_any_above_from_runtime(100, &snapshot));
+  snapshot.players[2].position_valid = false;
+  CHECK(!player_proximity_any_above_from_runtime(100, &snapshot));
+  CHECK(!player_proximity_any_above_from_runtime(100, NULL));
+  return true;
+}
+
 static bool null_snapshot_returns_empty_policy_results(void) {
   PlayerTargetResult target =
       player_target_select_from_runtime(0, 0, NULL, PLAYER_TARGET_NONE, 0);
@@ -160,7 +177,7 @@ int main(void) {
       {"camera_bounds_include_all_camera_eligible_players", camera_bounds_include_all_camera_eligible_players},
       {"dead_and_undrawn_players_are_excluded_by_policy", dead_and_undrawn_players_are_excluded_by_policy},
       {"supplemental_spawn_planning_uses_fixed_runtime_positions", supplemental_spawn_planning_uses_fixed_runtime_positions},
-      {"null_snapshot_returns_empty_policy_results", null_snapshot_returns_empty_policy_results},
+      {"null_snapshot_returns_empty_policy_results", null_snapshot_returns_empty_policy_results},\n      {"martian_vertical_query_uses_all_present_runtime_players", martian_vertical_query_uses_all_present_runtime_players},
       {"proximity_adapter_uses_present_runtime_positions", proximity_adapter_uses_present_runtime_positions},
       {"proximity_partner_adapter_uses_strict_axis_span", proximity_partner_adapter_uses_strict_axis_span},
   };
