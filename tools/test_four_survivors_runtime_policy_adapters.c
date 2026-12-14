@@ -231,8 +231,9 @@ static bool camera_manager_adapter_preserves_state_when_no_players(void) {
   FourSurvivorsRuntimeSnapshot snapshot;
   Wram w;
   CHECK(setup(&session, &registry, &w));
-  for (size_t i = 0; i < PLAYER_MANAGER_CAPACITY; ++i)
-    CHECK(player_gameplay_set_health(&session.gameplay, (PlayerId)i, 0) ==
+  const PlayerId registered[] = {PLAYER_ID_P1, PLAYER_ID_P3, PLAYER_ID_P4};
+  for (size_t i = 0; i < sizeof registered / sizeof registered[0]; ++i)
+    CHECK(player_gameplay_set_health(&session.gameplay, registered[i], 0) ==
           PLAYER_GAMEPLAY_OK);
   CHECK(four_survivors_runtime_snapshot_build(&session, &registry, &w,
                                                &snapshot));
