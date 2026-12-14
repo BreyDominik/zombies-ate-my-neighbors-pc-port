@@ -6,7 +6,7 @@
 
 ## Lifecycle
 
-- Require an empty output-handle array so existing actor ownership cannot be overwritten.\n- Validate joined/ready/visibility consistency, all even tilemap offsets and all visible portrait IDs before allocating any actor records.
+- Require an empty output-handle array so existing actor ownership cannot be overwritten.\n- Validate joined/ready/visibility consistency, all even tilemap offsets, visible portrait IDs, destination bounds and pairwise row-span overlap before allocating any actor records.
 - Allocate all four frame records transactionally through `portrait_sprites_begin_four()`.
 - Copy visible portraits using `portrait_copy_at()`, reusing the original ROM pointer table and image bytes.
 - Return the four actor handles to the caller. The caller retains them for the lifetime of the lobby presentation and releases them through `portrait_sprites_end_four()`.
@@ -15,8 +15,8 @@ If an unexpected copy failure occurs after frame allocation, the helper attempts
 
 ## Boundaries
 
-The helper does not choose or validate the visual layout beyond the low-level even-offset/source-ID checks. The caller must supply four non-overlapping tilemap destinations and four suitable screen positions based on ROM-backed UI inspection. It does not draw names, join prompts, cursors or ready indicators; those can consume the same plan's joined/ready fields separately. It does not create in-level player actors or change the original two-player menu.
+The helper validates that visible portrait row spans do not overlap and that destinations remain inside WRAM, but it does not choose their layout. The caller must still supply suitable non-overlapping tilemap offsets and four screen positions based on ROM-backed UI inspection. It does not draw names, join prompts, cursors or ready indicators; those can consume the same plan's joined/ready fields separately. It does not create in-level player actors or change the original two-player menu.
 
 ## Tests
 
-Five synthetic tests verify a three-player lobby using the two original portrait images, preservation of the unjoined fourth slot, invalid-plan rejection before allocation, rejection of inconsistent joined/ready/visibility state, nonempty-handle protection and null-input handling.
+Six synthetic tests verify a three-player lobby using the two original portrait images, preservation of the unjoined fourth slot, invalid-plan rejection before allocation, overlapping-destination rejection, inconsistent joined/ready/visibility rejection, nonempty-handle protection and null-input handling.
