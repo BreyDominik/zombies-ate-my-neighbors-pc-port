@@ -161,6 +161,21 @@ static void test_four_player_path_does_not_require_legacy_a_b_records(void) {
   assert(wram_r16(&w, TEST_PAGE + SPAWNLIST_DP_DISTANCE) == 100u);
 }
 
+static void test_legacy_u16_distance_wrap_is_preserved(void) {
+  Wram w;
+  FourSurvivorsRuntimeSnapshot snapshot;
+  uint8_t rom_bytes[ROM_BANK_SIZE];
+  Rom rom;
+  SpawnlistLog log;
+  setup(&w, &snapshot, rom_bytes, &rom);
+  add_player(&snapshot, PLAYER_ID_P3, 65535, 0);
+  write_place(rom_bytes, 0, 5, 0, 0);
+  assert(four_survivors_spawnlist_frame(&w, &rom, TEST_PAGE, 0x80,
+                                        &snapshot, &log) == SPAWNLIST_SLEEPS);
+  assert(log.measured && log.nearer);
+  assert(wram_r16(&w, TEST_PAGE + SPAWNLIST_DP_DISTANCE) == 1u);
+}
+
 static void test_invalid_snapshot_or_list_fails_closed(void) {
   Wram w;
   FourSurvivorsRuntimeSnapshot snapshot;
@@ -182,7 +197,8 @@ int main(void) {
   test_capacity_gate_is_preserved();
   test_no_present_players_never_selects_a_spawn_place();
   test_four_player_path_does_not_require_legacy_a_b_records();
+  test_legacy_u16_distance_wrap_is_preserved();
   test_invalid_snapshot_or_list_fails_closed();
-  puts("Four Survivors enemy spawnlist adapter: 7/7 tests passed");
+  puts("Four Survivors enemy spawnlist adapter: 8/8 tests passed");
   return 0;
 }
