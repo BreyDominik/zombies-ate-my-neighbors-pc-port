@@ -648,6 +648,18 @@ add_executable(zamn_test_four_survivors_target_select
 target_link_libraries(zamn_test_four_survivors_target_select
   PRIVATE zamn_four_survivors_target_select)
 
+add_library(zamn_four_survivors_player_proximity STATIC
+  src/four_survivors/player_proximity.c)
+target_include_directories(zamn_four_survivors_player_proximity
+  PUBLIC src/four_survivors)
+target_link_libraries(zamn_four_survivors_player_proximity
+  PUBLIC zamn_four_survivors_player_manager)
+
+add_executable(zamn_test_four_survivors_player_proximity
+  tools/test_four_survivors_player_proximity.c)
+target_link_libraries(zamn_test_four_survivors_player_proximity
+  PRIVATE zamn_four_survivors_player_proximity)
+
 add_library(zamn_four_survivors_spawn_plan STATIC
   src/four_survivors/spawn_plan.c)
 target_include_directories(zamn_four_survivors_spawn_plan
