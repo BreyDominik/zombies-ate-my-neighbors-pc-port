@@ -23,4 +23,4 @@ The helper's supported check validates bank and list bounds but deliberately doe
 
 ## Tests
 
-Eight synthetic-WRAM/ROM tests cover nearest-of-four measurement, end-of-list start and cooldown write, rest countdown, capacity gate, no-player fail-closed behavior, independence from legacy A/B record pointers, legacy 16-bit distance wrap and invalid inputs.
+Nine synthetic-WRAM/ROM tests cover nearest-of-four measurement, end-of-list start and cooldown write, rest countdown, capacity gate, no-player fail-closed behavior, independence from legacy A/B record pointers, legacy 16-bit distance wrap, parity against the original `nearest_player_dist()` routine for normal/tie/wrap coordinates, and invalid inputs.
