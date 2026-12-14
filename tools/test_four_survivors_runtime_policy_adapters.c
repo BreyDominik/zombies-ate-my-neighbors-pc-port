@@ -1,0 +1,120 @@
+#include "runtime_policy_adapters.h"
+
+#include "port/oam.h"
+
+#include <stdio.h>
+#include <string.h>
+
+#define CHECK(condition) do { \
+  if (!(condition)) { \
+    fprintf(stderr, "%s:%d: check failed: %s\n", __FILE__, __LINE__, #condition); \
+    return false; \
+  } \
+} while (0)
+
+static bool setup(FourSurvivorsSession *session, PlayerRuntimeRegistry *registry,
+                  Wram *w) {
+  memset(w, 0, sizeof *w);
+  four_survivors_session_init(session);
+  player_runtime_registry_init(registry);
+  const PlayerId ids[] = {PLAYER_ID_P1, PLAYER_ID_P3, PLAYER_ID_P4};
+  const uint16_t records[] = {0x185e, 0x1886, 0x1aca};
+  const int slots[] = {0, 4, 6};
+  const uint16_t pages[] = {0x2000, 0x2100, 0x2180};
+  const uint16_t xs[] = {100, 300, 900};
+  const uint16_t ys[] = {100, 200, 800};
+  for (size_t i = 0; i < 3; ++i) {
+    if (four_survivors_session_register_player(session, ids[i], 0, 2, 10) !=
+            FOUR_SURVIVORS_SESSION_OK ||
+        four_survivors_session_activate_player(session, ids[i]) !=
+            FOUR_SURVIVORS_SESSION_OK ||
+        player_runtime_registry_bind(registry, ids[i], slots[i], pages[i],
+                                      records[i]) !=
+            PLAYER_RUNTIME_BINDING_OK)
+      return false;
+    wram_w16(w, (uint32_t)records[i] + ACTOR_FLAGS,
+             ACTOR_ACTIVE | ACTOR_DRAW);
+    wram_w16(w, (uint32_t)records[i] + ACTOR_X, xs[i]);
+    wram_w16(w, (uint32_t)records[i] + ACTOR_Y, ys[i]);
+  }
+  return true;
+}
+
+static bool feeds_real_player_positions_into_ai_target_policy(void) {
+  FourSurvivorsSession session;
+  PlayerRuntimeRegistry registry;
+  FourSurvivorsRuntimeSnapshot snapshot;
+  Wram w;
+  CHECK(setup(&session, &registry, &w));
+  CHECK(four_survivors_runtime_snapshot_build(&session, &registry, &w,
+                                               &snapshot));
+  PlayerTargetResult result =
+      player_target_select_from_runtime(0, 0, &snapshot, PLAYER_TARGET_NONE, 0);
+  CHECK(result.found && result.target == PLAYER_ID_P1 && result.distance == 200);
+  return true;
+}
+
+static bool camera_bounds_include_all_camera_eligible_players(void) {
+  FourSurvivorsSession session;
+  PlayerRuntimeRegistry registry;
+  FourSurvivorsRuntimeSnapshot snapshot;
+  Wram w;
+  CHECK(setup(&session, &registry, &w));
+  CHECK(four_survivors_runtime_snapshot_build(&session, &registry, &w,
+                                               &snapshot));
+  CameraGroupBounds bounds = camera_group_bounds_from_runtime(&snapshot);
+  CHECK(bounds.found && bounds.player_count == 3);
+  CHECK(bounds.min_x == 100 && bounds.max_x == 900);
+  CHECK(bounds.min_y == 100 && bounds.max_y == 800);
+  CHECK(bounds.center_x == 500 && bounds.center_y == 450);
+  return true;
+}
+
+static bool dead_and_undrawn_players_are_excluded_by_policy(void) {
+  FourSurvivorsSession session;
+  PlayerRuntimeRegistry registry;
+  FourSurvivorsRuntimeSnapshot snapshot;
+  Wram w;
+  CHECK(setup(&session, &registry, &w));
+  CHECK(player_gameplay_set_health(&session.gameplay, PLAYER_ID_P1, 0) ==
+        PLAYER_GAMEPLAY_OK);
+  wram_w16(&w, 0x1886 + ACTOR_FLAGS, ACTOR_ACTIVE);
+  CHECK(four_survivors_runtime_snapshot_build(&session, &registry, &w,
+                                               &snapshot));
+  PlayerTargetResult target =
+      player_target_select_from_runtime(0, 0, &snapshot, PLAYER_TARGET_NONE, 0);
+  CHECK(target.found && target.target == PLAYER_ID_P4);
+  CameraGroupBounds bounds = camera_group_bounds_from_runtime(&snapshot);
+  CHECK(bounds.found && bounds.player_count == 2);
+  CHECK(bounds.min_x == 300 && bounds.max_x == 900);
+  return true;
+}
+
+static bool null_snapshot_returns_empty_policy_results(void) {
+  PlayerTargetResult target =
+      player_target_select_from_runtime(0, 0, NULL, PLAYER_TARGET_NONE, 0);
+  CameraGroupBounds bounds = camera_group_bounds_from_runtime(NULL);
+  CHECK(!target.found && target.target == PLAYER_TARGET_NONE);
+  CHECK(!bounds.found && bounds.player_count == 0);
+  return true;
+}
+
+int main(void) {
+  const struct { const char *name; bool (*run)(void); } tests[] = {
+      {"feeds_real_player_positions_into_ai_target_policy", feeds_real_player_positions_into_ai_target_policy},
+      {"camera_bounds_include_all_camera_eligible_players", camera_bounds_include_all_camera_eligible_players},
+      {"dead_and_undrawn_players_are_excluded_by_policy", dead_and_undrawn_players_are_excluded_by_policy},
+      {"null_snapshot_returns_empty_policy_results", null_snapshot_returns_empty_policy_results},
+  };
+  unsigned passed = 0;
+  for (size_t i = 0; i < sizeof tests / sizeof tests[0]; ++i) {
+    if (!tests[i].run()) {
+      fprintf(stderr, "FAILED: %s\n", tests[i].name);
+      return 1;
+    }
+    ++passed;
+  }
+  printf("runtime policy adapters: %u/%zu tests passed\n", passed,
+         sizeof tests / sizeof tests[0]);
+  return 0;
+}
