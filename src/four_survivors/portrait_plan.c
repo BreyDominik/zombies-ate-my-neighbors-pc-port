@@ -25,8 +25,11 @@ FourSurvivorsPortraitPlanResult four_survivors_portrait_plan_build(
     if (!lobby->joined[i]) continue;
 
     uint16_t character_id = 0;
-    if (four_survivors_lobby_get_character(
-            lobby, (PlayerId)i, &character_id) != FOUR_SURVIVORS_LOBBY_OK)
+    const FourSurvivorsLobbyResult selection =
+        four_survivors_lobby_get_character(lobby, (PlayerId)i, &character_id);
+    if (selection == FOUR_SURVIVORS_LOBBY_ERROR_CHARACTER_NOT_SELECTED)
+      continue;
+    if (selection != FOUR_SURVIVORS_LOBBY_OK)
       return FOUR_SURVIVORS_PORTRAIT_PLAN_ERROR_CHARACTER_NOT_SELECTED;
     if (character_id == CHARACTER_SELECTION_ORIGINAL_CHARACTER_ID_1)
       next.portrait_x[i] = 0;
