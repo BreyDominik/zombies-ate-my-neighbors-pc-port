@@ -43,6 +43,11 @@ PlayerProximityResult player_proximity_nearest_within_axis_span(
     const PlayerProximityCandidate candidates[PLAYER_MANAGER_CAPACITY],
     bool exclude_player, PlayerId excluded, uint64_t axis_span);
 
+/* True when any present player is strictly above the supplied world Y. */
+bool player_proximity_any_above(
+    int32_t world_y,
+    const PlayerProximityCandidate candidates[PLAYER_MANAGER_CAPACITY]);
+
 /*
  * The legacy tether permits a proposed step only when it strictly reduces
  * Manhattan distance to the caller-selected anchor. Anchor selection and the
