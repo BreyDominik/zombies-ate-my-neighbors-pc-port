@@ -28,4 +28,4 @@ The 12-frame expiry and three-request saturation match the constants documented 
 
 ## Tests
 
-Seven ROM-free tests cover four-player isolation, channel independence, saturation, per-player expiry, TTL refresh, one-step consumption, save/restore atomicity and invalid arguments. The target is included in the headless CI workflow.
+Eight ROM-free tests cover four-player isolation, channel independence, saturation, per-player expiry, TTL refresh, one-step consumption, save/restore atomicity, per-player clearing and invalid arguments. The target is included in the headless CI workflow.
