@@ -14,6 +14,27 @@ bool player_proximity_any_above_from_runtime(
   return player_proximity_any_above(world_y, candidates);
 }
 
+EnemySpawnSelection enemy_spawn_select_from_runtime(
+    const FourSurvivorsRuntimeSnapshot *snapshot,
+    const EnemySpawnPlace *places, size_t place_count,
+    uint64_t near_threshold) {
+  if (snapshot == NULL) {
+    EnemySpawnSelection none = {
+        UINT16_MAX, PLAYER_PROXIMITY_NONE, UINT64_MAX, false, false};
+    return none;
+  }
+  PlayerProximityCandidate candidates[PLAYER_MANAGER_CAPACITY] = {0};
+  for (size_t i = 0; i < PLAYER_MANAGER_CAPACITY; ++i) {
+    const PlayerRuntimeSnapshot *player = &snapshot->players[i];
+    candidates[i].id = (PlayerId)i;
+    candidates[i].x = player->x;
+    candidates[i].y = player->y;
+    candidates[i].present = player->position_valid;
+  }
+  return enemy_spawn_select_nearest(places, place_count, candidates,
+                                    near_threshold);
+}
+
 PlayerProximityResult player_proximity_nearest_from_runtime(
     int32_t origin_x, int32_t origin_y,
     const FourSurvivorsRuntimeSnapshot *snapshot,
