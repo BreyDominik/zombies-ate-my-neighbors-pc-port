@@ -16,7 +16,7 @@ static void test_nearest_ready_place_uses_all_players(void) {
       player(PLAYER_ID_P3, 0, 0, false),
       player(PLAYER_ID_P4, 1000, 0, true)};
   const EnemySpawnPlace places[] = {
-      {3, 300, 0, true}, {7, 800, 0, true}, {9, 900, 0, true}};
+      {3, 300, 0, true}, {7, 800, 0, true}, {9, 1300, 0, true}};
   const EnemySpawnSelection result =
       enemy_spawn_select_nearest(places, 3, players, 256);
   assert(result.found && result.starts);
