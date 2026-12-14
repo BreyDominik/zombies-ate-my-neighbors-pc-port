@@ -52,7 +52,7 @@ The existing `actor_obstacle_at_point()` is not a drop-in validator: it walks th
 - Implement a native PlayerId-based actor enumeration and target query over real runtime bindings.
 - Replace hard-coded A/B proximity and tether queries only for Four Survivors sessions; preserve the original one/two-player route.
 - Route Martian arrival-state vertical checks through the four-player runtime policy for Four Survivors sessions; preserve the original A/B routine for legacy sessions.\n- Extend other enemy AI queries that enumerate A/B directly.
-- Extend enemy spawn-list distance selection to four active players using the legacy Chebyshev metric and existing cooldown rules.
+- Integrate the tested four-player enemy spawn-place selector into the Four Survivors spawn-list frame while preserving the original rest counters, ROM decoding and capacity gates.
 - Implement dynamic spawn occupancy/hazard checks against actual runtime actor records.
 - Validate AI target changes against original ROM traces and representative gameplay.
 
