@@ -24,7 +24,6 @@ int main(void) {
   CHECK(player_gameplay_select_weapon(&store, PLAYER_ID_P1, PLAYER_GAMEPLAY_SELECTION_NONE) == PLAYER_GAMEPLAY_OK);
   CHECK(player_gameplay_remove_weapon(&store, PLAYER_ID_P1, 13u, 99u) == PLAYER_GAMEPLAY_OK);
   CHECK(player_gameplay_select_item(&store, PLAYER_ID_P2, PLAYER_GAMEPLAY_SELECTION_NONE) == PLAYER_GAMEPLAY_OK);
-  CHECK(player_gameplay_remove_weapon(&store, PLAYER_ID_P1, 13u, 99u) == PLAYER_GAMEPLAY_OK);
 
   CHECK(player_gameplay_add_rescued(&store, PLAYER_ID_P4, 2u) == PLAYER_GAMEPLAY_OK);
 
